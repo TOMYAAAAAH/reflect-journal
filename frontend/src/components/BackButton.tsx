@@ -17,21 +17,20 @@ export default function BackButton() {
     }
     else if (currentPage.startsWith('/day')) {
         const month = parseInt(currentPage.split('/')[2]);
-        url = `/month#${month}`
+        url = `/month#${month}`;
         label = getMonthFromNumber(month);
     }
-    else if (currentPage === '/profile') {
-        url = `/`;
-        label = 'Retour';
-    }
     else if (currentPage.startsWith('/month')) {
-        url = `/year`
+        url = `/year`;
         label = 'Année';
+    } else if (['/profile', '/register', '/login'].includes(currentPage)) {
+        url = '/';
+        label = 'Retour';
     }
 
     const navigate = useNavigate();
 
-    if (url === '') return null;
+    if (url === '') return null
 
     function navigateTo(url: string) {
         if (url === '/year') {

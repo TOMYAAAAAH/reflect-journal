@@ -24,8 +24,12 @@ export default function Profile() {
     return (
         <>
             {isAuthenticated && !isAuthLoading &&
-                <p className={"text-center text-green-500 mt-6"}
-                >Vous êtes connecté <i className={"pi pi-check"}></i></p>
+                <p className={"text-center text-green-500 mt-6 flex gap-2 w-full justify-center items-center"}
+                ><i className={"pi pi-check"}></i>Vous êtes connecté</p>
+            }
+            {!isAuthenticated && !isAuthLoading &&
+                <p className={"text-center text-red-500 mt-6 flex gap-2 w-full justify-center items-center"}
+                ><i className={"pi pi-times"}></i>Vous n'êtes pas connecté </p>
             }
 
             <h2 className={'text-3xl my-4'}>Préférences</h2>
@@ -36,16 +40,15 @@ export default function Profile() {
             </div>
 
 
-            <Link className={"j-btn rounded-full px-6 h-12"} to={'/welcome'}>Revoir la bienvenue</Link>
-
-            <hr className={'text-gray-500/20 my-2'}/>
-
-            <h2 className={'text-3xl my-4'}>Compte</h2>
+            <Link className={"j-btn rounded-full px-6 h-12 flex items-center w-fit mt-4"} to={'/welcome'}>Revoir la bienvenue</Link>
 
 
             {isAuthenticated && !isLoading &&
 
                 <>
+                    <hr className={'text-gray-500/20 my-2'}/>
+                    <h2 className={'text-3xl my-4'}>Compte</h2>
+
                     <div className="flex items-center justify-between w-full">
                         <span>Email</span>
                         <span>{data?.user?.email}</span>
@@ -71,15 +74,15 @@ export default function Profile() {
 
             <div className="flex items-center justify-between w-full">
                 <span>Version</span>
-                <span>Alpha 1.1</span>
+                <span>Alpha 1.2</span>
             </div>
 
             <hr className={'text-gray-500/20 my-2'}/>
 
-            <button className={'j-btn rounded-full px-6 h-12'} onClick={disconnect}>Me déconnecter</button>
+            {isAuthenticated && !isLoading &&
 
-
-
+                <button className={'j-btn rounded-full px-6 h-12'} onClick={disconnect}>Me déconnecter</button>
+            }
 
         </>
     )
