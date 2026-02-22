@@ -138,7 +138,7 @@ export default function AnswerInput({answers, questionId, month, day}: {
     const inputRefs = useRef<Record<number, HTMLTextAreaElement | null>>({});
 
     return (
-        <div className={'flex flex-col gap-4'}>
+        <div className={'flex flex-col-reverse gap-4'}>
 
             {answers.map((answer: Answer) => (
 

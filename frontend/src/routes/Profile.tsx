@@ -18,7 +18,7 @@ export default function Profile() {
     function getFormatedDate(input: Date | undefined) {
         if (!input) return '';
         const date = new Date(input);
-        return date.getDay() + ' ' + getMonthFromNumber(date.getMonth()) + ' ' + date.getFullYear()
+        return date.getDay() + ' ' + getMonthFromNumber(date.getMonth() + 1) + ' ' + date.getFullYear()
     }
 
     return (

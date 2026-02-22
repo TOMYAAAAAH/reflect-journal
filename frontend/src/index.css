@@ -6,7 +6,7 @@
 
 :root {
 
-    background-color: #242424;
+    @apply bg-amber-100 dark:bg-amber-950 text-black dark:text-white;
 
     font-synthesis: none;
     text-rendering: optimizeLegibility;

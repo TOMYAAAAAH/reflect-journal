@@ -44,7 +44,7 @@ export default function BackButton() {
     }
 
     return (
-        <button onClick={() => navigateTo(url)} className={'j-btn flex items-center gap-2 rounded-full px-6 h-12 justify-center cursor-pointer'}>
-            <i className={`pi pi-angle-left text-3xl`}></i>{label}</button>
+        <button onClick={() => navigateTo(url)} className={'j-btn flex items-center gap-1 rounded-full px-6 h-12 justify-center cursor-pointer'}>
+            <i className={`pi pi-angle-left text-xl`}></i>{label}</button>
     )
 }
