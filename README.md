@@ -1,7 +1,11 @@
 # 5 Ans de Reflexion
 
-how to run
-backend / npx ts-node server.ts
+How to run
+
+```bash
+pnpm --dir backend dev
+pnpm --dir frontend dev
+```
 
 
 ## TODO

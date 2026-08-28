@@ -22,20 +22,25 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
       - name: Install backend dependencies
         working-directory: ./backend
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
-      - name: Build backend (TS -> JS)
+      - name: Build backend
         working-directory: ./backend
-        run: npm run build
+        run: pnpm run build
 
       - name: Prepare deploy folder
         run: |
           mkdir -p staging/backend/src
           cp -R backend/dist/* staging/backend/src/
           cp backend/package.json staging/backend/
-          cp backend/package-lock.json staging/backend/
+          cp backend/pnpm-lock.yaml staging/backend/
 
       - name: Deploy backend via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5

@@ -17,18 +17,26 @@ import type * as Prisma from "./prismaNamespace"
 
 const config: runtime.GetPrismaClientConfig = {
   "previewFeatures": [],
-  "clientVersion": "7.1.0",
-  "engineVersion": "ab635e6b9d606fa5c8fb8b1a7f909c3c3c1c98ba",
+  "clientVersion": "7.10.0",
+  "engineVersion": "0edf323efd1d98336f3f0a68684b56f689b900d3",
   "activeProvider": "mysql",
   "inlineSchema": "generator client {\n  provider = \"prisma-client\"\n  output   = \"./generated/prisma\"\n}\n\ndatasource db {\n  provider = \"mysql\"\n}\n\nmodel answers {\n  id          Int       @id @default(autoincrement())\n  user_id     Int\n  question_id Int\n  answer_text String    @db.Text\n  year        Int\n  created_at  DateTime  @default(now()) @db.Timestamp(0)\n  users       users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: \"answers_ibfk_1\")\n  questions   questions @relation(fields: [question_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: \"answers_ibfk_2\")\n\n  @@unique([user_id, question_id, year], map: \"unique_answer\")\n  @@index([question_id], map: \"idx_answers_question\")\n  @@index([user_id], map: \"idx_answers_user\")\n  @@index([year], map: \"idx_answers_year\")\n}\n\n/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.\nmodel questions {\n  id            Int       @id @default(autoincrement())\n  day           Int\n  month         Int\n  question_text String    @db.Text\n  playlist_id   Int       @default(1)\n  answers       answers[]\n\n  @@unique([day, month, playlist_id], map: \"unique_question\")\n  @@index([day, month], map: \"idx_day_month\")\n  @@index([playlist_id], map: \"idx_questions_playlist\")\n}\n\nmodel users {\n  id                  Int       @id @default(autoincrement())\n  email               String    @unique(map: \"email\") @db.VarChar(255)\n  password            String    @db.VarChar(255)\n  name                String?   @db.VarChar(255)\n  default_playlist_id Int       @default(1)\n  created_at          DateTime  @default(now()) @db.Timestamp(0)\n  answers             answers[]\n}\n",
   "runtimeDataModel": {
     "models": {},
     "enums": {},
     "types": {}
+  },
+  "parameterizationSchema": {
+    "strings": [],
+    "graph": ""
   }
 }
 
-config.runtimeDataModel = JSON.parse("{\"models\":{\"answers\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"user_id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"question_id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"answer_text\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"year\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"created_at\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"users\",\"kind\":\"object\",\"type\":\"users\",\"relationName\":\"answersTousers\"},{\"name\":\"questions\",\"kind\":\"object\",\"type\":\"questions\",\"relationName\":\"answersToquestions\"}],\"dbName\":null},\"questions\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"day\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"month\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"question_text\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"playlist_id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"answers\",\"kind\":\"object\",\"type\":\"answers\",\"relationName\":\"answersToquestions\"}],\"dbName\":null},\"users\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"password\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"default_playlist_id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"created_at\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"answers\",\"kind\":\"object\",\"type\":\"answers\",\"relationName\":\"answersTousers\"}],\"dbName\":null}},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"answers\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"user_id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"question_id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"answer_text\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"year\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"created_at\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"users\",\"kind\":\"object\",\"type\":\"users\",\"relationName\":\"answersTousers\"},{\"name\":\"questions\",\"kind\":\"object\",\"type\":\"questions\",\"relationName\":\"answersToquestions\"}],\"dbName\":null,\"schema\":null},\"questions\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"day\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"month\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"question_text\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"playlist_id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"answers\",\"kind\":\"object\",\"type\":\"answers\",\"relationName\":\"answersToquestions\"}],\"dbName\":null,\"schema\":null},\"users\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"password\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"default_playlist_id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"created_at\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"answers\",\"kind\":\"object\",\"type\":\"answers\",\"relationName\":\"answersTousers\"}],\"dbName\":null,\"schema\":null}},\"enums\":{},\"types\":{}}")
+config.parameterizationSchema = {
+  strings: JSON.parse("[\"where\",\"orderBy\",\"cursor\",\"answers\",\"_count\",\"users\",\"questions\",\"answers.findUnique\",\"answers.findUniqueOrThrow\",\"answers.findFirst\",\"answers.findFirstOrThrow\",\"answers.findMany\",\"data\",\"answers.createOne\",\"answers.createMany\",\"answers.updateOne\",\"answers.updateMany\",\"create\",\"update\",\"answers.upsertOne\",\"answers.deleteOne\",\"answers.deleteMany\",\"having\",\"_avg\",\"_sum\",\"_min\",\"_max\",\"answers.groupBy\",\"answers.aggregate\",\"questions.findUnique\",\"questions.findUniqueOrThrow\",\"questions.findFirst\",\"questions.findFirstOrThrow\",\"questions.findMany\",\"questions.createOne\",\"questions.createMany\",\"questions.updateOne\",\"questions.updateMany\",\"questions.upsertOne\",\"questions.deleteOne\",\"questions.deleteMany\",\"questions.groupBy\",\"questions.aggregate\",\"users.findUnique\",\"users.findUniqueOrThrow\",\"users.findFirst\",\"users.findFirstOrThrow\",\"users.findMany\",\"users.createOne\",\"users.createMany\",\"users.updateOne\",\"users.updateMany\",\"users.upsertOne\",\"users.deleteOne\",\"users.deleteMany\",\"users.groupBy\",\"users.aggregate\",\"AND\",\"OR\",\"NOT\",\"id\",\"email\",\"password\",\"name\",\"default_playlist_id\",\"created_at\",\"equals\",\"in\",\"notIn\",\"lt\",\"lte\",\"gt\",\"gte\",\"not\",\"contains\",\"startsWith\",\"endsWith\",\"search\",\"every\",\"some\",\"none\",\"day\",\"month\",\"question_text\",\"playlist_id\",\"day_month_playlist_id\",\"user_id\",\"question_id\",\"answer_text\",\"year\",\"user_id_question_id_year\",\"is\",\"isNot\",\"connectOrCreate\",\"upsert\",\"createMany\",\"set\",\"disconnect\",\"delete\",\"connect\",\"updateMany\",\"deleteMany\",\"_relevance\",\"increment\",\"decrement\",\"multiply\",\"divide\"]"),
+  graph: "qQEbKgwFAABkACAGAABlACA5AABjADA6AAADABA7AABjADA8AgAAAAFBQABdACFWAgBaACFXAgBaACFYAQBbACFZAgBaACFaAABmACABAAAAAQAgCwUAAGQAIAYAAGUAIDkAAGMAMDoAAAMAEDsAAGMAMDwCAFoAIUFAAF0AIVYCAFoAIVcCAFoAIVgBAFsAIVkCAFoAIQMFAACbAQAgBgAAnAEAIGYAAJ0BACADAAAAAwAgAQAABAAwAgAAAQAgAQAAAAMAIAMAAAADACABAAAEADACAAABACABAAAAAwAgAQAAAAEAIAMAAAADACABAAAEADACAAABACADAAAAAwAgAQAABAAwAgAAAQAgAwAAAAMAIAEAAAQAMAIAAAEAIAgFAACTAQAgBgAAfwAgPAIAAAABQUAAAAABVgIAAAABVwIAAAABWAEAAAABWQIAAAABAQwAAA0AIAY8AgAAAAFBQAAAAAFWAgAAAAFXAgAAAAFYAQAAAAFZAgAAAAEBDAAADwAwCAUAAJEBACAGAAB9ACA8AgBvACFBQABwACFWAgBvACFXAgBvACFYAQBtACFZAgBvACECAAAAAQAgDAAAEQAgBjwCAG8AIUFAAHAAIVYCAG8AIVcCAG8AIVgBAG0AIVkCAG8AIQIAAAADACAMAAATACADAAAAAQAgEQAADQAgEgAAEQAgAQAAAAEAIAEAAAADACAFBAAAlgEAIBcAAJcBACAYAACaAQAgGQAAmQEAIBoAAJgBACAJOQAAYgAwOgAAGQAQOwAAYgAwPAIASwAhQUAATgAhVgIASwAhVwIASwAhWAEATAAhWQIASwAhAwAAAAMAIAEAABgAMBYAABkAIAMAAAADACABAAAEADACAAABACAKAwAAXgAgOQAAYAAwOgAAHwAQOwAAYAAwPAIAAAABUQIAWgAhUgIAWgAhUwEAWwAhVAIAWgAhVQAAYQAgAQAAABwAIAEAAAAcACAJAwAAXgAgOQAAYAAwOgAAHwAQOwAAYAAwPAIAWgAhUQIAWgAhUgIAWgAhUwEAWwAhVAIAWgAhAgMAAIEBACBmAACVAQAgAwAAAB8AIAEAACAAMAIAABwAIAMAAAAfACABAAAgADACAAAcACADAAAAHwAgAQAAIAAwAgAAHAAgBgMAAJQBACA8AgAAAAFRAgAAAAFSAgAAAAFTAQAAAAFUAgAAAAEBDAAAJAAgBTwCAAAAAVECAAAAAVICAAAAAVMBAAAAAVQCAAAAAQEMAAAmADAGAwAAiAEAIDwCAG8AIVECAG8AIVICAG8AIVMBAG0AIVQCAG8AIQIAAAAcACAMAAAoACAFPAIAbwAhUQIAbwAhUgIAbwAhUwEAbQAhVAIAbwAhAgAAAB8AIAwAACoAIAMAAAAcACARAAAkACASAAAoACABAAAAHAAgAQAAAB8AIAUEAACDAQAgFwAAhAEAIBgAAIcBACAZAACGAQAgGgAAhQEAIAg5AABfADA6AAAwABA7AABfADA8AgBLACFRAgBLACFSAgBLACFTAQBMACFUAgBLACEDAAAAHwAgAQAALwAwFgAAMAAgAwAAAB8AIAEAACAAMAIAABwAIAoDAABeACA5AABZADA6AAA2ABA7AABZADA8AgAAAAE9AQAAAAE-AQBbACE_AQBcACFAAgBaACFBQABdACEBAAAAMwAgAQAAADMAIAoDAABeACA5AABZADA6AAA2ABA7AABZADA8AgBaACE9AQBbACE-AQBbACE_AQBcACFAAgBaACFBQABdACEDAwAAgQEAID8AAGcAIGYAAIIBACADAAAANgAgAQAANwAwAgAAMwAgAwAAADYAIAEAADcAMAIAADMAIAMAAAA2ACABAAA3ADACAAAzACAHAwAAgAEAIDwCAAAAAT0BAAAAAT4BAAAAAT8BAAAAAUACAAAAAUFAAAAAAQEMAAA7ACAGPAIAAAABPQEAAAABPgEAAAABPwEAAAABQAIAAAABQUAAAAABAQwAAD0AMAcDAABxACA8AgBvACE9AQBtACE-AQBtACE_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_ACA8AgAAAAFBQAAAAAFXAgAAAAFYAQAAAAFZAgAAAAECAAAAAQAgEQAAfgAgAwAAAAEAIBEAAH4AIBIAAHwAIAEMAACpAQAwDAUAAGQAIAYAAGUAIDkAAGMAMDoAAAMAEDsAAGMAMDwCAAAAAUFAAF0AIVYCAFoAIVcCAFoAIVgBAFsAIVkCAFoAIVoAAGYAIAIAAAABACAMAAB8ACACAAAAegAgDAAAewAgCTkAAHkAMDoAAHoAEDsAAHkAMDwCAFoAIUFAAF0AIVYCAFoAIVcCAFoAIVgBAFsAIVkCAFoAIQk5AAB5ADA6AAB6ABA7AAB5ADA8AgBaACFBQABdACFWAgBaACFXAgBaACFYAQBbACFZAgBaACEFPAIAbwAhQUAAcAAhVwIAbwAhWAEAbQAhWQIAbwAhBgYAAH0AIDwCAG8AIUFAAHAAIVcCAG8AIVgBAG0AIVkCAG8AIQURAACkAQAgEgAApwEAIF0AAKUBACBeAACmAQAgYwAAHAAgBgYAAH8AIDwCAAAAAUFAAAAAAVcCAAAAAVgBAAAAAVkCAAAAAQMRAACkAQAgXQAApQEAIGMAABwAIAQRAAByADBdAABzADBfAAB1ACBjAAB2ADAAAU0BAAAAAQAAAAAACxEAAIkBADASAACNAQAwXQAAigEAMF4AAIsBADBfAACMAQAgYAAAdgAwYQAAdgAwYgAAdgAwYwAAdgAwZAAAjgEAMGUAAHkAMAYFAACTAQAgPAIAAAABQUAAAAABVgIAAAABWAEAAAABWQIAAAABAgAAAAEAIBEAAJIBACADAAAAAQAgEQAAkgEAIBIAAJABACABDAAAowEAMAIAAAABACAMAACQAQAgAgAAAHoAIAwAAI8BACAFPAIAbwAhQUAAcAAhVgIAbwAhWAEAbQAhWQIAbwAhBgUAAJEBACA8AgBvACFBQABwACFWAgBvACFYAQBtACFZAgBvACEFEQAAngEAIBIAAKEBACBdAACfAQAgXgAAoAEAIGMAADMAIAYFAACTAQAgPAIAAAABQUAAAAABVgIAAAABWAEAAAABWQIAAAABAxEAAJ4BACBdAACfAQAgYwAAMwAgBBEAAIkBADBdAACKAQAwXwAAjAEAIGMAAHYAMAFNAQAAAAEAAAAAAAMDAACBAQAgPwAAZwAgZgAAggEAIAIDAACBAQAgZgAAlQEAIAFNAQAAAAEGPAIAAAABPQEAAAABPgEAAAABPwEAAAABQAIAAAABQUAAAAABAgAAADMAIBEAAJ4BACADAAAANgAgEQAAngEAIBIAAKIBACAIAAAANgAgDAAAogEAIDwCAG8AIT0BAG0AIT4BAG0AIT8BAG4AIUACAG8AIUFAAHAAIQY8AgBvACE9AQBtACE-AQBtACE_AQBuACFAAgBvACFBQABwACEFPAIAAAABQUAAAAABVgIAAAABWAEAAAABWQIAAAABBTwCAAAAAVECAAAAAVICAAAAAVMBAAAAAVQCAAAAAQIAAAAcACARAACkAQAgAwAAAB8AIBEAAKQBACASAACoAQAgBwAAAB8AIAwAAKgBACA8AgBvACFRAgBvACFSAgBvACFTAQBtACFUAgBvACEFPAIAbwAhUQIAbwAhUgIAbwAhUwEAbQAhVAIAbwAhBTwCAAAAAUFAAAAAAVcCAAAAAVgBAAAAAVkCAAAAAQIFAAIGAAQCAwUBBAADAQMGAAIDBwEEAAUBAwgAAAUEAAgXAAkYAAoZAAsaAAwAAAAAAAUEAAgXAAkYAAoZAAsaAAwFBAAPFwAQGAARGQASGgATAAAAAAAFBAAPFwAQGAARGQASGgATBQQAFhcAFxgAGBkAGRoAGgAAAAAABQQAFhcAFxgAGBkAGRoAGgcCAQgJAQkKAQoLAQsMAQ0OAQ4QBg8SARAUBhMVARQWARUXBhsaBxwbDR0dBB4eBB8hBCAiBCEjBCIlBCMnBiQpBCUrBiYsBCctBCguBikxDioyFCs0Aiw1Ai04Ai45Ai86AjA8AjE-BjJAAjNCBjRDAjVEAjZFBjdIFThJGw"
+}
 
 async function decodeBase64AsWasm(wasmBase64: string): Promise<WebAssembly.Module> {
   const { Buffer } = await import('node:buffer')
@@ -37,12 +45,14 @@ async function decodeBase64AsWasm(wasmBase64: string): Promise<WebAssembly.Modul
 }
 
 config.compilerWasm = {
-  getRuntime: async () => await import("@prisma/client/runtime/query_compiler_bg.mysql.js"),
+  getRuntime: async () => await import("@prisma/client/runtime/query_compiler_fast_bg.mysql.js"),
 
   getQueryCompilerWasmModule: async () => {
-    const { wasm } = await import("@prisma/client/runtime/query_compiler_bg.mysql.wasm-base64.js")
+    const { wasm } = await import("@prisma/client/runtime/query_compiler_fast_bg.mysql.wasm-base64.js")
     return await decodeBase64AsWasm(wasm)
-  }
+  },
+
+  importName: "./query_compiler_fast_bg.js"
 }
 
 
@@ -57,7 +67,9 @@ export interface PrismaClientConstructor {
    * Type-safe database client for TypeScript
    * @example
    * ```
-   * const prisma = new PrismaClient()
+   * const prisma = new PrismaClient({
+   *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
+   * })
    * // Fetch zero or more Answers
    * const answers = await prisma.answers.findMany()
    * ```
@@ -70,7 +82,7 @@ export interface PrismaClientConstructor {
     LogOpts extends LogOptions<Options> = LogOptions<Options>,
     OmitOpts extends Prisma.PrismaClientOptions['omit'] = Options extends { omit: infer U } ? U : Prisma.PrismaClientOptions['omit'],
     ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs
-  >(options: Prisma.Subset<Options, Prisma.PrismaClientOptions> ): PrismaClient<LogOpts, OmitOpts, ExtArgs>
+  >(options: Prisma.PrismaClientConstructorArgs<Options>): PrismaClient<LogOpts, OmitOpts, ExtArgs>
 }
 
 /**
@@ -79,7 +91,9 @@ export interface PrismaClientConstructor {
  * Type-safe database client for TypeScript
  * @example
  * ```
- * const prisma = new PrismaClient()
+ * const prisma = new PrismaClient({
+ *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
+ * })
  * // Fetch zero or more Answers
  * const answers = await prisma.answers.findMany()
  * ```
@@ -89,7 +103,7 @@ export interface PrismaClientConstructor {
 
 export interface PrismaClient<
   in LogOpts extends Prisma.LogLevel = never,
-  in out OmitOpts extends Prisma.PrismaClientOptions['omit'] = undefined,
+  in out OmitOpts extends Prisma.PrismaClientOptions['omit'] = Prisma.PrismaClientOptions['omit'],
   in out ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs
 > {
   [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['other'] }
@@ -164,9 +178,9 @@ export interface PrismaClient<
    * ])
    * ```
    * 
-   * Read more in our [docs](https://www.prisma.io/docs/concepts/components/prisma-client/transactions).
+   * Read more in our [docs](https://www.prisma.io/docs/orm/prisma-client/queries/transactions).
    */
-  $transaction<P extends Prisma.PrismaPromise<any>[]>(arg: [...P], options?: { isolationLevel?: Prisma.TransactionIsolationLevel }): runtime.Types.Utils.JsPromise<runtime.Types.Utils.UnwrapTuple<P>>
+  $transaction<P extends Prisma.PrismaPromise<any>[]>(arg: [...P], options?: { maxWait?: number, timeout?: number, isolationLevel?: Prisma.TransactionIsolationLevel }): runtime.Types.Utils.JsPromise<runtime.Types.Utils.UnwrapTuple<P>>
 
   $transaction<R>(fn: (prisma: Omit<PrismaClient, runtime.ITXClientDenyList>) => runtime.Types.Utils.JsPromise<R>, options?: { maxWait?: number, timeout?: number, isolationLevel?: Prisma.TransactionIsolationLevel }): runtime.Types.Utils.JsPromise<R>
 

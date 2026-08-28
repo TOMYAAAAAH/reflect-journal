@@ -211,7 +211,7 @@ export type AnswersGroupByOutputType = {
   _max: AnswersMaxAggregateOutputType | null
 }
 
-type GetAnswersGroupByPayload<T extends answersGroupByArgs> = Prisma.PrismaPromise<
+export type GetAnswersGroupByPayload<T extends answersGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<AnswersGroupByOutputType, T['by']> &
       {
@@ -1286,6 +1286,11 @@ export type answersFindManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Skip the first `n` answers.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of answers.
+   */
   distinct?: Prisma.AnswersScalarFieldEnum | Prisma.AnswersScalarFieldEnum[]
 }
 

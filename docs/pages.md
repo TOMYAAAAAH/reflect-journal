@@ -59,3 +59,4 @@
 - [ ] Shows if email is invalid
 - [ ] Shows if password sucks
 - [x] Offer to log in
+- [ ] Min and max password length
