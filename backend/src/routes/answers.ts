@@ -75,6 +75,7 @@ export default async function answersRoutes(fastify: FastifyInstance) {
                         user_id: userId,
                         question_id: questionId,
                         answer_text: content,
+                        text_length: content.length,
                         year: year
                     }
                 });
@@ -118,7 +119,10 @@ export default async function answersRoutes(fastify: FastifyInstance) {
                         year: year,
                     }
                 },
-                data: {answer_text: content},
+                data: {
+                    answer_text: content,
+                    text_length: content.length,
+                },
             })
             return reply.status(200).send({answer})
 
@@ -205,6 +209,7 @@ export default async function answersRoutes(fastify: FastifyInstance) {
                         user_id: userId,
                         question_id: Number(questionId),
                         answer_text: content,
+                        text_length: content.length,
                         year: Number(year)
                     }
                 });
@@ -245,7 +250,10 @@ export default async function answersRoutes(fastify: FastifyInstance) {
         try {
             const answer = await prisma.answers.update({
                 where: {id: Number(id), user_id: userId},
-                data: {answer_text: content},
+                data: {
+                    answer_text: content,
+                    text_length: content.length,
+                },
             })
             return reply.status(200).send({answer})
 

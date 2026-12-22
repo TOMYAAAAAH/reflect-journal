@@ -6,7 +6,6 @@
     "test": "vitest",
     "coverage": "vitest run --coverage",
     "build": "tsc",
-    "dev": "npx ts-node src/server.ts",
     "start": "npx ts-node src/server.ts"
   },
   "keywords": [],

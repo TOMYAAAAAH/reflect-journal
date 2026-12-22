@@ -80,6 +80,7 @@ describe('POST /answers', () => {
             .send({questionId: "20", content: "Great", year: "2025"})
         expect(res.statusCode).toBe(200)
         expect(res.body.answer.answer_text).toBe("Great")
+        expect(res.body.answer.text_length).toBe(5)
     })
 })
 
@@ -126,6 +127,7 @@ describe('PUT /answers/:id', () => {
             .send({content: "Fabulous"})
         expect(res.statusCode).toBe(200)
         expect(res.body.answer.answer_text).toBe("Fabulous")
+        expect(res.body.answer.text_length).toBe(8)
     })
 })
 
