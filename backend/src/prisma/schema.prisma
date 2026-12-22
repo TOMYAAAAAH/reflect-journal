@@ -11,16 +11,17 @@ model answers {
   id          Int       @id @default(autoincrement())
   user_id     Int
   question_id Int
-  answer_text String    @db.Text
+  /// Intended to store a versioned encoded ciphertext envelope.
+  answer_text String    @db.MediumText
+  text_length Int
   year        Int
   created_at  DateTime  @default(now()) @db.Timestamp(0)
   users       users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "answers_ibfk_1")
   questions   questions @relation(fields: [question_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "answers_ibfk_2")
 
   @@unique([user_id, question_id, year], map: "unique_answer")
-  @@index([question_id], map: "idx_answers_question")
-  @@index([user_id], map: "idx_answers_user")
-  @@index([year], map: "idx_answers_year")
+  @@index([question_id, user_id], map: "idx_answers_question_user")
+  @@index([user_id, year], map: "idx_answers_user_year")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -33,8 +34,6 @@ model questions {
   answers       answers[]
 
   @@unique([day, month, playlist_id], map: "unique_question")
-  @@index([day, month], map: "idx_day_month")
-  @@index([playlist_id], map: "idx_questions_playlist")
 }
 
 model users {

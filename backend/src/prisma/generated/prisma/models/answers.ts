@@ -30,6 +30,7 @@ export type AnswersAvgAggregateOutputType = {
   id: number | null
   user_id: number | null
   question_id: number | null
+  text_length: number | null
   year: number | null
 }
 
@@ -37,6 +38,7 @@ export type AnswersSumAggregateOutputType = {
   id: number | null
   user_id: number | null
   question_id: number | null
+  text_length: number | null
   year: number | null
 }
 
@@ -45,6 +47,7 @@ export type AnswersMinAggregateOutputType = {
   user_id: number | null
   question_id: number | null
   answer_text: string | null
+  text_length: number | null
   year: number | null
   created_at: Date | null
 }
@@ -54,6 +57,7 @@ export type AnswersMaxAggregateOutputType = {
   user_id: number | null
   question_id: number | null
   answer_text: string | null
+  text_length: number | null
   year: number | null
   created_at: Date | null
 }
@@ -63,6 +67,7 @@ export type AnswersCountAggregateOutputType = {
   user_id: number
   question_id: number
   answer_text: number
+  text_length: number
   year: number
   created_at: number
   _all: number
@@ -73,6 +78,7 @@ export type AnswersAvgAggregateInputType = {
   id?: true
   user_id?: true
   question_id?: true
+  text_length?: true
   year?: true
 }
 
@@ -80,6 +86,7 @@ export type AnswersSumAggregateInputType = {
   id?: true
   user_id?: true
   question_id?: true
+  text_length?: true
   year?: true
 }
 
@@ -88,6 +95,7 @@ export type AnswersMinAggregateInputType = {
   user_id?: true
   question_id?: true
   answer_text?: true
+  text_length?: true
   year?: true
   created_at?: true
 }
@@ -97,6 +105,7 @@ export type AnswersMaxAggregateInputType = {
   user_id?: true
   question_id?: true
   answer_text?: true
+  text_length?: true
   year?: true
   created_at?: true
 }
@@ -106,6 +115,7 @@ export type AnswersCountAggregateInputType = {
   user_id?: true
   question_id?: true
   answer_text?: true
+  text_length?: true
   year?: true
   created_at?: true
   _all?: true
@@ -202,6 +212,7 @@ export type AnswersGroupByOutputType = {
   user_id: number
   question_id: number
   answer_text: string
+  text_length: number | null
   year: number
   created_at: Date
   _count: AnswersCountAggregateOutputType | null
@@ -234,6 +245,7 @@ export type answersWhereInput = {
   user_id?: Prisma.IntFilter<"answers"> | number
   question_id?: Prisma.IntFilter<"answers"> | number
   answer_text?: Prisma.StringFilter<"answers"> | string
+  text_length?: Prisma.IntNullableFilter<"answers"> | number | null
   year?: Prisma.IntFilter<"answers"> | number
   created_at?: Prisma.DateTimeFilter<"answers"> | Date | string
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
@@ -245,6 +257,7 @@ export type answersOrderByWithRelationInput = {
   user_id?: Prisma.SortOrder
   question_id?: Prisma.SortOrder
   answer_text?: Prisma.SortOrder
+  text_length?: Prisma.SortOrderInput | Prisma.SortOrder
   year?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   users?: Prisma.usersOrderByWithRelationInput
@@ -261,6 +274,7 @@ export type answersWhereUniqueInput = Prisma.AtLeast<{
   user_id?: Prisma.IntFilter<"answers"> | number
   question_id?: Prisma.IntFilter<"answers"> | number
   answer_text?: Prisma.StringFilter<"answers"> | string
+  text_length?: Prisma.IntNullableFilter<"answers"> | number | null
   year?: Prisma.IntFilter<"answers"> | number
   created_at?: Prisma.DateTimeFilter<"answers"> | Date | string
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
@@ -272,6 +286,7 @@ export type answersOrderByWithAggregationInput = {
   user_id?: Prisma.SortOrder
   question_id?: Prisma.SortOrder
   answer_text?: Prisma.SortOrder
+  text_length?: Prisma.SortOrderInput | Prisma.SortOrder
   year?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   _count?: Prisma.answersCountOrderByAggregateInput
@@ -289,12 +304,14 @@ export type answersScalarWhereWithAggregatesInput = {
   user_id?: Prisma.IntWithAggregatesFilter<"answers"> | number
   question_id?: Prisma.IntWithAggregatesFilter<"answers"> | number
   answer_text?: Prisma.StringWithAggregatesFilter<"answers"> | string
+  text_length?: Prisma.IntNullableWithAggregatesFilter<"answers"> | number | null
   year?: Prisma.IntWithAggregatesFilter<"answers"> | number
   created_at?: Prisma.DateTimeWithAggregatesFilter<"answers"> | Date | string
 }
 
 export type answersCreateInput = {
   answer_text: string
+  text_length?: number | null
   year: number
   created_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutAnswersInput
@@ -306,12 +323,14 @@ export type answersUncheckedCreateInput = {
   user_id: number
   question_id: number
   answer_text: string
+  text_length?: number | null
   year: number
   created_at?: Date | string
 }
 
 export type answersUpdateInput = {
   answer_text?: Prisma.StringFieldUpdateOperationsInput | string
+  text_length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   year?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutAnswersNestedInput
@@ -323,6 +342,7 @@ export type answersUncheckedUpdateInput = {
   user_id?: Prisma.IntFieldUpdateOperationsInput | number
   question_id?: Prisma.IntFieldUpdateOperationsInput | number
   answer_text?: Prisma.StringFieldUpdateOperationsInput | string
+  text_length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   year?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -332,12 +352,14 @@ export type answersCreateManyInput = {
   user_id: number
   question_id: number
   answer_text: string
+  text_length?: number | null
   year: number
   created_at?: Date | string
 }
 
 export type answersUpdateManyMutationInput = {
   answer_text?: Prisma.StringFieldUpdateOperationsInput | string
+  text_length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   year?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -347,6 +369,7 @@ export type answersUncheckedUpdateManyInput = {
   user_id?: Prisma.IntFieldUpdateOperationsInput | number
   question_id?: Prisma.IntFieldUpdateOperationsInput | number
   answer_text?: Prisma.StringFieldUpdateOperationsInput | string
+  text_length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   year?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -368,6 +391,7 @@ export type answersCountOrderByAggregateInput = {
   user_id?: Prisma.SortOrder
   question_id?: Prisma.SortOrder
   answer_text?: Prisma.SortOrder
+  text_length?: Prisma.SortOrder
   year?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
@@ -376,6 +400,7 @@ export type answersAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   user_id?: Prisma.SortOrder
   question_id?: Prisma.SortOrder
+  text_length?: Prisma.SortOrder
   year?: Prisma.SortOrder
 }
 
@@ -384,6 +409,7 @@ export type answersMaxOrderByAggregateInput = {
   user_id?: Prisma.SortOrder
   question_id?: Prisma.SortOrder
   answer_text?: Prisma.SortOrder
+  text_length?: Prisma.SortOrder
   year?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
@@ -393,6 +419,7 @@ export type answersMinOrderByAggregateInput = {
   user_id?: Prisma.SortOrder
   question_id?: Prisma.SortOrder
   answer_text?: Prisma.SortOrder
+  text_length?: Prisma.SortOrder
   year?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
@@ -401,6 +428,7 @@ export type answersSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   user_id?: Prisma.SortOrder
   question_id?: Prisma.SortOrder
+  text_length?: Prisma.SortOrder
   year?: Prisma.SortOrder
 }
 
@@ -416,6 +444,14 @@ export type answersOrderByRelationAggregateInput = {
 
 export type StringFieldUpdateOperationsInput = {
   set?: string
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type IntFieldUpdateOperationsInput = {
@@ -516,6 +552,7 @@ export type answersUncheckedUpdateManyWithoutUsersNestedInput = {
 
 export type answersCreateWithoutQuestionsInput = {
   answer_text: string
+  text_length?: number | null
   year: number
   created_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutAnswersInput
@@ -525,6 +562,7 @@ export type answersUncheckedCreateWithoutQuestionsInput = {
   id?: number
   user_id: number
   answer_text: string
+  text_length?: number | null
   year: number
   created_at?: Date | string
 }
@@ -563,12 +601,14 @@ export type answersScalarWhereInput = {
   user_id?: Prisma.IntFilter<"answers"> | number
   question_id?: Prisma.IntFilter<"answers"> | number
   answer_text?: Prisma.StringFilter<"answers"> | string
+  text_length?: Prisma.IntNullableFilter<"answers"> | number | null
   year?: Prisma.IntFilter<"answers"> | number
   created_at?: Prisma.DateTimeFilter<"answers"> | Date | string
 }
 
 export type answersCreateWithoutUsersInput = {
   answer_text: string
+  text_length?: number | null
   year: number
   created_at?: Date | string
   questions: Prisma.questionsCreateNestedOneWithoutAnswersInput
@@ -578,6 +618,7 @@ export type answersUncheckedCreateWithoutUsersInput = {
   id?: number
   question_id: number
   answer_text: string
+  text_length?: number | null
   year: number
   created_at?: Date | string
 }
@@ -612,12 +653,14 @@ export type answersCreateManyQuestionsInput = {
   id?: number
   user_id: number
   answer_text: string
+  text_length?: number | null
   year: number
   created_at?: Date | string
 }
 
 export type answersUpdateWithoutQuestionsInput = {
   answer_text?: Prisma.StringFieldUpdateOperationsInput | string
+  text_length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   year?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutAnswersNestedInput
@@ -627,6 +670,7 @@ export type answersUncheckedUpdateWithoutQuestionsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   user_id?: Prisma.IntFieldUpdateOperationsInput | number
   answer_text?: Prisma.StringFieldUpdateOperationsInput | string
+  text_length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   year?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -635,6 +679,7 @@ export type answersUncheckedUpdateManyWithoutQuestionsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   user_id?: Prisma.IntFieldUpdateOperationsInput | number
   answer_text?: Prisma.StringFieldUpdateOperationsInput | string
+  text_length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   year?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -643,12 +688,14 @@ export type answersCreateManyUsersInput = {
   id?: number
   question_id: number
   answer_text: string
+  text_length?: number | null
   year: number
   created_at?: Date | string
 }
 
 export type answersUpdateWithoutUsersInput = {
   answer_text?: Prisma.StringFieldUpdateOperationsInput | string
+  text_length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   year?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   questions?: Prisma.questionsUpdateOneRequiredWithoutAnswersNestedInput
@@ -658,6 +705,7 @@ export type answersUncheckedUpdateWithoutUsersInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   question_id?: Prisma.IntFieldUpdateOperationsInput | number
   answer_text?: Prisma.StringFieldUpdateOperationsInput | string
+  text_length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   year?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -666,6 +714,7 @@ export type answersUncheckedUpdateManyWithoutUsersInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   question_id?: Prisma.IntFieldUpdateOperationsInput | number
   answer_text?: Prisma.StringFieldUpdateOperationsInput | string
+  text_length?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   year?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -677,6 +726,7 @@ export type answersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   user_id?: boolean
   question_id?: boolean
   answer_text?: boolean
+  text_length?: boolean
   year?: boolean
   created_at?: boolean
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
@@ -690,11 +740,12 @@ export type answersSelectScalar = {
   user_id?: boolean
   question_id?: boolean
   answer_text?: boolean
+  text_length?: boolean
   year?: boolean
   created_at?: boolean
 }
 
-export type answersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "user_id" | "question_id" | "answer_text" | "year" | "created_at", ExtArgs["result"]["answers"]>
+export type answersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "user_id" | "question_id" | "answer_text" | "text_length" | "year" | "created_at", ExtArgs["result"]["answers"]>
 export type answersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
   questions?: boolean | Prisma.questionsDefaultArgs<ExtArgs>
@@ -710,7 +761,14 @@ export type $answersPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     id: number
     user_id: number
     question_id: number
+    /**
+     * Intended to store a versioned encoded ciphertext envelope.
+     */
     answer_text: string
+    /**
+     * Plaintext length; null until populated.
+     */
+    text_length: number | null
     year: number
     created_at: Date
   }, ExtArgs["result"]["answers"]>
@@ -1088,6 +1146,7 @@ export interface answersFieldRefs {
   readonly user_id: Prisma.FieldRef<"answers", 'Int'>
   readonly question_id: Prisma.FieldRef<"answers", 'Int'>
   readonly answer_text: Prisma.FieldRef<"answers", 'String'>
+  readonly text_length: Prisma.FieldRef<"answers", 'Int'>
   readonly year: Prisma.FieldRef<"answers", 'Int'>
   readonly created_at: Prisma.FieldRef<"answers", 'DateTime'>
 }

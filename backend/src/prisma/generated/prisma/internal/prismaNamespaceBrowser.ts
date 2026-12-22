@@ -77,6 +77,7 @@ export const AnswersScalarFieldEnum = {
   user_id: 'user_id',
   question_id: 'question_id',
   answer_text: 'answer_text',
+  text_length: 'text_length',
   year: 'year',
   created_at: 'created_at'
 } as const
@@ -115,6 +116,14 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
 export const answersOrderByRelevanceFieldEnum = {
   answer_text: 'answer_text'
 } as const
@@ -127,14 +136,6 @@ export const questionsOrderByRelevanceFieldEnum = {
 } as const
 
 export type questionsOrderByRelevanceFieldEnum = (typeof questionsOrderByRelevanceFieldEnum)[keyof typeof questionsOrderByRelevanceFieldEnum]
-
-
-export const NullsOrder = {
-  first: 'first',
-  last: 'last'
-} as const
-
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
 
 export const usersOrderByRelevanceFieldEnum = {
