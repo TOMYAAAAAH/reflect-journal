@@ -2,7 +2,6 @@ import type {Answer} from "../types/Answer.ts";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {api} from "../api/client.ts";
 import {useRef, useState} from "react";
-import posthog from "posthog-js";
 
 export default function AnswerInput({answers, questionId, month, day}: {
     answers: Answer[],
@@ -87,7 +86,7 @@ export default function AnswerInput({answers, questionId, month, day}: {
                 body: JSON.stringify({content: data.answer_text}),
             }),
         onSuccess: (_data, data) => {
-            apiSuccess(data.year, "POST")
+            apiSuccess(data.year)
         },
         onError: (_data, data) => {
             apiError(data.year, _data)
@@ -101,7 +100,7 @@ export default function AnswerInput({answers, questionId, month, day}: {
                 body: JSON.stringify({content: data.answer_text}),
             }),
         onSuccess: (_data, data) => {
-            apiSuccess(data.year, "PUT")
+            apiSuccess(data.year)
         },
         onError: (_data, data) => {
             apiError(data.year, _data)
@@ -114,7 +113,7 @@ export default function AnswerInput({answers, questionId, month, day}: {
                 method: 'DELETE',
             }),
         onSuccess: (_data, data) => {
-            apiSuccess(data.year, "DELETE")
+            apiSuccess(data.year)
         },
         onError: (_data, data) => {
             apiError(data.year, _data)
@@ -123,11 +122,10 @@ export default function AnswerInput({answers, questionId, month, day}: {
 
     const qc = useQueryClient()
 
-    function apiSuccess(year: number, method: string) {
+    function apiSuccess(year: number) {
         qc.invalidateQueries({queryKey: ['answers', month, day]})
         setIsSavingByYear(v => ({...v, [year]: false}))
         setIsErrorByYear(v => ({...v, [year]: false}))
-        posthog.capture('my event', {year: year, month: month, day: day, method: method})
     }
 
     function apiError(year: number, error: Error) {

@@ -31,33 +31,7 @@ const router = createBrowserRouter([
     },
 ]);
 
-// POSTHOG
-// import { PostHogProvider } from 'posthog-js/react'
-// import posthog from "posthog-js";
-
-const queryClient = new QueryClient({
-    // defaultOptions: {
-    //     queries: {
-    //         onError: (error: any) => {
-    //             posthog.captureException('query_error', {
-    //                 message: error.message,
-    //             })
-    //         },
-    //     },
-    //     mutations: {
-    //         onError: (error: any) => {
-    //             posthog.captureException('mutation_error', {
-    //                 message: error.message,
-    //             })
-    //         },
-    //     },
-    // },
-})
-
-// const options = {
-//     api_host: import.meta.env.VITE_PUBLIC_POSTHOG_HOST,
-//     defaults: '2025-11-30',
-// }
+const queryClient = new QueryClient()
 
 
 // TANSTACK
@@ -76,12 +50,10 @@ import { DayProvider } from "./contexts/GlobalProvider.tsx";
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
-        {/*<PostHogProvider apiKey={import.meta.env.VITE_PUBLIC_POSTHOG_KEY} options={options}>*/}
         <QueryClientProvider client={queryClient}>
             <DayProvider>
                 <RouterProvider router={router}/>
             </DayProvider>
         </QueryClientProvider>
-        {/*</PostHogProvider>*/}
     </StrictMode>,
 )
