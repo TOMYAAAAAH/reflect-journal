@@ -1,5 +1,5 @@
 import {Link, useLocation, useMatch, useNavigate} from "react-router-dom";
-import {ChevronLeft, User, UserRound} from "lucide-react";
+import {ChevronLeft, UserRound} from "lucide-react";
 import getMonthFromNumber from "../utils/getMonthFromNumber.ts";
 import Button from "./buttons/Button.tsx";
 

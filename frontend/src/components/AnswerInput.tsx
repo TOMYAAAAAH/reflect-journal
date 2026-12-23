@@ -111,11 +111,12 @@ export default function AnswerInput({answers, questionId, month, day}: {
     }
 
     const inputRefs = useRef<Record<number, HTMLTextAreaElement | null>>({});
+    const answersByNewestYear = [...answers].sort((a, b) => b.year - a.year);
 
     return (
         <div className={'flex flex-col gap-4'}>
 
-            {answers.map((answer: Answer) => (
+            {answersByNewestYear.map((answer: Answer) => (
 
                 <div key={answer.year}
                      className={'flex flex-col p-3 items-start rounded-lg bg-primary-1 ' +
