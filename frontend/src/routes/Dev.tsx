@@ -1,6 +1,7 @@
 import Button from "../components/buttons/Button.tsx";
 import ThemeSelector from "../components/buttons/ThemeSelector.tsx";
 import {ArrowRight, Sparkles} from "lucide-react";
+import BasicHeader from "../components/BasicHeader.tsx";
 
 const paletteTokens = [
     {name: "Background", token: "--palette-background"},
@@ -29,7 +30,9 @@ const buttonSizes = [
 
 export default function Dev() {
     return (
-        <main className="min-h-dvh bg-background px-5 py-8 text-text sm:px-8">
+        <>
+        <BasicHeader/>
+        <main className="min-h-dvh bg-background px-5 pb-8 pt-20 text-text sm:px-8">
             <div className="mx-auto flex max-w-4xl flex-col gap-10">
                 <header className="flex flex-wrap items-end justify-between gap-5">
                     <div>
@@ -95,5 +98,6 @@ export default function Dev() {
                 </section>
             </div>
         </main>
+        </>
     );
 }

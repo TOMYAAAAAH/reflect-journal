@@ -5,6 +5,7 @@ import {useMutation} from "@tanstack/react-query";
 import {useAuth} from "../hooks/useAuth.ts";
 import {Eye, EyeOff} from "lucide-react";
 import Button from "../components/buttons/Button.tsx";
+import BasicHeader from "../components/BasicHeader.tsx";
 
 export default function Login() {
 
@@ -41,6 +42,7 @@ export default function Login() {
     return (
 
         <div>
+            <BasicHeader/>
 
             <form className={'flex flex-col gap-4 p-8'} onSubmit={handleSubmit}>
                 <input name={'email'} value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" autoComplete={'on'} required={true}/>

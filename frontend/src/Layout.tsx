@@ -1,10 +1,8 @@
-import {Link, Outlet, useMatch, useNavigate} from "react-router-dom";
-import BackButton from "./components/BackButton.tsx";
-import Button from "./components/buttons/Button.tsx";
+import {Outlet, useMatch, useNavigate} from "react-router-dom";
 import Footer from "./components/Footer.tsx";
 import {useAuth} from "./hooks/useAuth.ts";
 import {useEffect} from "react";
-import {Link2, LoaderCircle, Settings} from "lucide-react";
+import {Link2, LoaderCircle} from "lucide-react";
 
 export default function Layout() {
 
@@ -31,15 +29,6 @@ export default function Layout() {
 
     return (
         <div className={"bg-background text-text w-full min-h-dvh md:w-xl"}>
-            <header
-                className={"bg-primary-1 fixed top-0 flex items-center justify-between max-w-xl w-full my-4 px-4 z-10"}>
-                <BackButton/>
-                {showDayUi && (
-                    <Button asChild icon={Settings} label={'Préférences'} iconOnly variant="quiet">
-                        <Link to="/profile"/>
-                    </Button>
-                )}
-            </header>
             <main className={"px-4 pt-16 pb-20 h-auto min-h-dvh"}>
                 <Outlet/>
             </main>

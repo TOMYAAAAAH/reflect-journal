@@ -10,6 +10,7 @@ import {useAuth} from "../hooks/useAuth.ts";
 import validateDay from "../utils/validateDay.ts";
 import type {Day} from "../types/Day.ts";
 import getShiftedDay from "../utils/getShiftedDay.ts";
+import CalendarHeader from "../components/CalendarHeader.tsx";
 
 export default function Day({today}: { today: boolean }) {
 
@@ -99,6 +100,8 @@ export default function Day({today}: { today: boolean }) {
     }
 
     return (
+        <>
+        <CalendarHeader/>
         <div className={'flex flex-col gap-1'}>
 
             {isUrlValid ? <>
@@ -136,5 +139,6 @@ export default function Day({today}: { today: boolean }) {
                 <AnswerConnect/>}
 
         </div>
+        </>
     )
 }

@@ -5,6 +5,7 @@ import {useAuth} from "../hooks/useAuth.ts";
 import {Link, useNavigate} from "react-router-dom";
 import {Check} from "lucide-react";
 import Button from "../components/buttons/Button.tsx";
+import BasicHeader from "../components/BasicHeader.tsx";
 
 export default function Profile() {
 
@@ -25,6 +26,7 @@ export default function Profile() {
 
     return (
         <>
+            <BasicHeader/>
             {isAuthenticated && !isAuthLoading &&
                 <p className={"text-center text-green-500 mt-6"}
                 >Vous êtes connecté <Check aria-hidden="true" className="inline" /></p>
