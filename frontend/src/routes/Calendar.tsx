@@ -6,6 +6,7 @@ import type {Calendar} from "../types/Calendar.ts";
 import listAllDays from "../utils/listAllDays.ts";
 import {useEffect, useRef} from "react";
 import CalendarHeader from "../components/CalendarHeader.tsx";
+import Footer from "../components/Footer.tsx";
 
 export default function Calendar() {
 
@@ -58,7 +59,7 @@ export default function Calendar() {
 
 
     return (
-        <>
+        <div className="pb-20">
         <CalendarHeader/>
         <div data-theme={isYearMode ? '' : 'month'} className={'scroll-smooth'}>
             {/*<button className={'p-5 bg-amber-800 sticky top-16 z-10'} onClick={navigateToYear}>to year</button>*/}
@@ -126,6 +127,7 @@ export default function Calendar() {
 
             </div>
         </div>
-        </>
+        <Footer showDayUi={false} showTodayButton={true}/>
+        </div>
     )
 }

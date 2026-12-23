@@ -1,5 +1,4 @@
-import {Outlet, useMatch, useNavigate} from "react-router-dom";
-import Footer from "./components/Footer.tsx";
+import {Outlet, useNavigate} from "react-router-dom";
 import {useAuth} from "./hooks/useAuth.ts";
 import {useEffect} from "react";
 import {Link2, LoaderCircle} from "lucide-react";
@@ -15,24 +14,13 @@ export default function Layout() {
         }
     }, [navigate]);
 
-    const isIndex = !!useMatch("/");
-    const isDay = !!useMatch("/day/:month/:day");
-
-    const isRegister = !!useMatch("/register");
-    const isLogin = !!useMatch("/login");
-    const isWelcome = !!useMatch("/welcome");
-
-    const showDayUi = isIndex || isDay;
-    const showTodayButton = !(isRegister || isLogin || isWelcome);
-
     const {isAuthenticated, isLoading} = useAuth()
 
     return (
         <div className={"bg-background text-text w-full min-h-dvh md:w-xl"}>
-            <main className={"px-4 pt-16 pb-20 h-auto min-h-dvh"}>
+            <main className={"px-4 pt-16 h-auto min-h-dvh"}>
                 <Outlet/>
             </main>
-            <Footer showDayUi={showDayUi} showTodayButton={showTodayButton}/>
 
             <Link2 aria-hidden="true" className={'absolute left-0 top-0 ' + `${isAuthenticated ? 'text-green-500' : 'text-red-500'}`} />
             <LoaderCircle aria-hidden="true" className={'absolute left-6 top-0 ' + `${isLoading ? 'text-green-500' : 'text-red-500'} ${isLoading ? 'animate-spin' : ''}`} />

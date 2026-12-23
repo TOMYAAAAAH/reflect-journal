@@ -11,6 +11,7 @@ import validateDay from "../utils/validateDay.ts";
 import type {Day} from "../types/Day.ts";
 import getShiftedDay from "../utils/getShiftedDay.ts";
 import CalendarHeader from "../components/CalendarHeader.tsx";
+import Footer from "../components/Footer.tsx";
 
 export default function Day({today}: { today: boolean }) {
 
@@ -100,7 +101,7 @@ export default function Day({today}: { today: boolean }) {
     }
 
     return (
-        <>
+        <div className="pb-20">
         <CalendarHeader/>
         <div className={'flex flex-col gap-1'}>
 
@@ -139,6 +140,7 @@ export default function Day({today}: { today: boolean }) {
                 <AnswerConnect/>}
 
         </div>
-        </>
+        <Footer showDayUi={true} showTodayButton={true}/>
+        </div>
     )
 }

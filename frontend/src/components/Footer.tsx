@@ -10,7 +10,7 @@ export default function Footer({showDayUi, showTodayButton}: { showDayUi: boolea
 
     return (
         <footer
-            className={"bg-primary-1 fixed bottom-0 max-w-xl w-full my-4 justify-center flex z-10"}>
+            className={"bg-primary-1 fixed bottom-0 justify-center flex w-full my-4 mx-auto px-4 z-10 inset-x-0 max-w-xl"}>
             <div className={'flex items-center justify-center rounded-full w-fit'}>
 
                 {showDayUi ?
