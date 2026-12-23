@@ -1,14 +1,11 @@
 import {Link} from "react-router-dom";
+import type {LucideIcon} from "lucide-react";
 
-export default function LargeButton({url, label, icon = ''}: { url: string, label: string, icon: string}) {
-
-    if (icon === '') return (
-        <Link to={url} className={'j-btn flex items-center gap-2 rounded-full px-6 h-14 justify-center cursor-pointer'}>
-            {label}</Link>
-    )
+export default function LargeButton({url, label, icon: Icon}: { url: string, label: string, icon?: LucideIcon}) {
 
     return (
         <Link to={url} className={'j-btn flex items-center gap-2 rounded-full px-6 h-14 justify-center cursor-pointer'}>
-            <i className={`pi pi-${icon} text-3xl`}></i>{label}</Link>
+            {Icon && <Icon aria-hidden="true" className="size-7" />}{label}
+        </Link>
     )
 }

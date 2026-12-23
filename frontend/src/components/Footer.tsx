@@ -1,5 +1,6 @@
 import {useDayNavigate} from "../hooks/useDayNavigate.ts";
 import TodayButton from "./TodayButton.tsx";
+import {ChevronLeft, ChevronRight} from "lucide-react";
 
 export default function Footer({showDayUi, showTodayButton}: { showDayUi: boolean, showTodayButton: boolean }) {
 
@@ -14,13 +15,13 @@ export default function Footer({showDayUi, showTodayButton}: { showDayUi: boolea
                 {showDayUi ?
                     <>
                         <button onClick={prevDay} className={'j-btn h-full px-4'}>
-                            <i className={"pi pi-angle-left"}></i>
+                            <ChevronLeft aria-hidden="true" />
                         </button>
 
                         <TodayButton/>
 
                         <button onClick={nextDay} className={'j-btn h-full px-4'}>
-                            <i className={"pi pi-angle-right"}></i>
+                            <ChevronRight aria-hidden="true" />
                         </button>
                     </>
 

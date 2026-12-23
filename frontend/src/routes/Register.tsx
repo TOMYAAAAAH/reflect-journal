@@ -3,6 +3,7 @@ import {useState} from "react";
 import {api} from "../api/client.ts";
 import {useMutation} from "@tanstack/react-query";
 import {useAuth} from "../hooks/useAuth.ts";
+import {Eye, EyeOff} from "lucide-react";
 
 
 export default function Register() {
@@ -48,11 +49,17 @@ export default function Register() {
 
                 <input name={'password'} type={passwordsDisplay1 ? 'text' : 'password'} value={password1}
                        onChange={e => setPassword1(e.target.value)} placeholder="Password" required={true}/>
-                <i className={`pi ${passwordsDisplay1 ? 'pi-eye-slash' : 'pi-eye'}`} onClick={() => setPasswordsDisplay1(v => !v)}></i>
+                <button type="button" aria-label={passwordsDisplay1 ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                        onClick={() => setPasswordsDisplay1(v => !v)}>
+                    {passwordsDisplay1 ? <EyeOff aria-hidden="true"/> : <Eye aria-hidden="true"/>}
+                </button>
 
                 <input name={'confirm'} type={passwordsDisplay2 ? 'text' : 'password'} value={password2}
                        onChange={e => setPassword2(e.target.value)} placeholder="Confirm password" required={true}/>
-                <i className={`pi ${passwordsDisplay2 ? 'pi-eye-slash' : 'pi-eye'}`} onClick={() => setPasswordsDisplay2(v => !v)}></i>
+                <button type="button" aria-label={passwordsDisplay2 ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                        onClick={() => setPasswordsDisplay2(v => !v)}>
+                    {passwordsDisplay2 ? <EyeOff aria-hidden="true"/> : <Eye aria-hidden="true"/>}
+                </button>
 
                 <button type="submit">Register</button>
 

@@ -2,6 +2,7 @@ import type {Answer} from "../types/Answer.ts";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {deleteAnswer as deleteAnswerRequest, saveAnswer as saveAnswerRequest} from "../services/answers.ts";
 import {useRef, useState} from "react";
+import {Check, RefreshCw, TriangleAlert} from "lucide-react";
 
 export default function AnswerInput({answers, questionId, month, day}: {
     answers: Answer[],
@@ -127,11 +128,11 @@ export default function AnswerInput({answers, questionId, month, day}: {
                     <p className={'flex gap-1 items-center'}>{answer.year}
 
                         {isErrorByYear[answer.year] ?
-                            <i className={'text-xs pi pi-exclamation-triangle'}></i> :
+                            <TriangleAlert aria-hidden="true" className="size-3" /> :
 
                             isSavingByYear[answer.year] ?
-                                <i className={'text-xs pi pi-sync'}></i> :
-                                <i className={'text-xs pi pi-check animate-temporary-confirm-check opacity-0'}></i>
+                                <RefreshCw aria-hidden="true" className="size-3 animate-spin" /> :
+                                <Check aria-hidden="true" className="size-3 animate-temporary-confirm-check opacity-0" />
 
                         }
 

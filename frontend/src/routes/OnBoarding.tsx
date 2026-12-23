@@ -15,7 +15,7 @@ export default function OnBoarding() {
                     questions</p>
                 <p className={'flex items-center'}><span className={'text-3xl pr-3'}>🪞</span> Constate ton évolution</p>
             </div>
-            <LargeButton url={'/'} label={'Continuer'} icon={''}/>
+            <LargeButton url={'/'} label={'Continuer'}/>
         </div>
     )
 }

@@ -3,6 +3,7 @@ import getMonthFromNumber from "../utils/getMonthFromNumber.ts";
 import ThemeSelector from "../components/buttons/ThemeSelector.tsx";
 import {useAuth} from "../hooks/useAuth.ts";
 import {Link, useNavigate} from "react-router-dom";
+import {Check} from "lucide-react";
 
 export default function Profile() {
 
@@ -25,7 +26,7 @@ export default function Profile() {
         <>
             {isAuthenticated && !isAuthLoading &&
                 <p className={"text-center text-green-500 mt-6"}
-                >Vous êtes connecté <i className={"pi pi-check"}></i></p>
+                >Vous êtes connecté <Check aria-hidden="true" className="inline" /></p>
             }
 
             <h2 className={'text-3xl my-4'}>Préférences</h2>
