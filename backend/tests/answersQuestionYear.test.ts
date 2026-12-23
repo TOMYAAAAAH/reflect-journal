@@ -88,13 +88,6 @@ describe('PUT /answers/question/:questionId/year/:year', () => {
             .send({nothing: "Fabulous"})
         expect(res.statusCode).toBe(400)
     })
-    it('✖️ 400 invalid answer ID', async () => {
-        const res = await request(app.server)
-            .put('/v1/answers/abc')
-            .set('Authorization', `Bearer ${token}`)
-            .send({content: "Fabulous"})
-        expect(res.statusCode).toBe(400)
-    })
     it('✖️ 404 answer not found', async () => {
         const res = await request(app.server)
             .put('/v1/answers/question/31/year/1')

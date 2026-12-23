@@ -27,9 +27,9 @@ beforeAll(async () => {
     day = question.day;
 
     await request(app.server)
-        .post('/v1/answers')
+        .post('/v1/answers/question/40/year/2026')
         .set('Authorization', `Bearer ${token}`)
-        .send({questionId: "40", content: "Marvellous", year: "2026"})
+        .send({content: "Marvellous"})
 
 });
 afterAll(async () => {
