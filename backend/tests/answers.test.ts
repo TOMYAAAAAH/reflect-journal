@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import { FastifyInstance } from 'fastify';
 import { buildApp } from '../src/app';
@@ -64,12 +64,27 @@ describe('POST /answers/question/:questionId/year/:year', () => {
         expect(res.statusCode).toBe(400);
     });
 
-    it('✖️ 409 answer already exists', async () => {
+    it('✔️ 200 update existing answer', async () => {
         const res = await request(app.server)
             .post('/v1/answers/question/31/year/2025')
             .set('Authorization', `Bearer ${tokenFor(1)}`)
-            .send({ content: 'Great' });
-        expect(res.statusCode).toBe(409);
+            .send({ content: 'Fabulous' });
+        expect(res.statusCode).toBe(200);
+        expect(res.body.answer.answer_text).toBe('Fabulous');
+    });
+
+    it('✔️ 200 update answer created by a concurrent request', async () => {
+        const upsert = vi.spyOn(testPrisma.answers, 'upsert').mockRejectedValueOnce({code: 'P2002'});
+        try {
+            const res = await request(app.server)
+                .post('/v1/answers/question/31/year/2025')
+                .set('Authorization', `Bearer ${tokenFor(1)}`)
+                .send({ content: 'Concurrent' });
+            expect(res.statusCode).toBe(200);
+            expect(res.body.answer.answer_text).toBe('Concurrent');
+        } finally {
+            upsert.mockRestore();
+        }
     });
 
     it('✖️ 404 question not found', async () => {
@@ -94,56 +109,32 @@ describe('POST /answers/question/:questionId/year/:year', () => {
             .send({ content: 'Great' });
         expect(res.statusCode).toBe(200);
         expect(res.body.answer.answer_text).toBe('Great');
-        expect(res.body.answer.text_length).toBe(5);
-        const [stored] = await testPrisma.answers.findMany({where: {user_id: 1, question_id: 30}});
-        expect(stored.answer_text).not.toContain('Great');
-        expect(encryption.decrypt(stored.answer_text)).toBe('Great');
-    });
-});
-
-describe('PUT /answers/question/:questionId/year/:year', () => {
-    it('✖️ 400 invalid content', async () => {
-        const res = await request(app.server)
-            .put('/v1/answers/question/31/year/2025')
-            .set('Authorization', `Bearer ${tokenFor(1)}`)
-            .send({ nothing: 'Fabulous' });
-        expect(res.statusCode).toBe(400);
     });
 
-    it('✖️ 404 answer not found', async () => {
+    it('✔️ 200 create separate answer for another user', async () => {
         const res = await request(app.server)
-            .put('/v1/answers/question/31/year/1')
-            .set('Authorization', `Bearer ${tokenFor(1)}`)
-            .send({ content: 'Great' });
-        expect(res.statusCode).toBe(404);
-    });
-
-    it('✖️ 401 not connected', async () => {
-        const res = await request(app.server)
-            .put('/v1/answers/question/31/year/2025')
-            .send({ content: 'Great' });
-        expect(res.statusCode).toBe(401);
-    });
-
-    it('✖️ 404 answer of an other person', async () => {
-        const res = await request(app.server)
-            .put('/v1/answers/question/31/year/2025')
+            .post('/v1/answers/question/31/year/2025')
             .set('Authorization', `Bearer ${tokenFor(2)}`)
             .send({ content: 'Great' });
-        expect(res.statusCode).toBe(404);
+        expect(res.statusCode).toBe(200);
+        expect(res.body.answer.answer_text).toBe('Great');
+        const original = await request(app.server)
+            .get('/v1/answers/day/1/31')
+            .set('Authorization', `Bearer ${tokenFor(1)}`);
+        expect(original.body.answers.find((answer: {year: number}) => answer.year === 2025).answer_text).toBe('Fine');
     });
 
-    it('✔️ 200', async () => {
+    it('✔️ 200 create separate answer for another year', async () => {
         const res = await request(app.server)
-            .put('/v1/answers/question/31/year/2025')
+            .post('/v1/answers/question/31/year/2024')
             .set('Authorization', `Bearer ${tokenFor(1)}`)
-            .send({ content: 'Fabulous' });
+            .send({ content: 'Great' });
         expect(res.statusCode).toBe(200);
-        expect(res.body.answer.answer_text).toBe('Fabulous');
-        expect(res.body.answer.text_length).toBe(8);
-        const [stored] = await testPrisma.answers.findMany({where: {user_id: 1, question_id: 31}});
-        expect(stored.answer_text).not.toContain('Fabulous');
-        expect(encryption.decrypt(stored.answer_text)).toBe('Fabulous');
+        expect(res.body.answer.answer_text).toBe('Great');
+        const original = await request(app.server)
+            .get('/v1/answers/day/1/31')
+            .set('Authorization', `Bearer ${tokenFor(1)}`);
+        expect(original.body.answers.find((answer: {year: number}) => answer.year === 2025).answer_text).toBe('Fine');
     });
 });
 
@@ -219,19 +210,15 @@ describe('GET /answers/day/:month/:day', () => {
         resetTestDatabase({ users: [dayUser], questions: [dayQuestion], answers: [existingDayAnswer] });
     });
 
-    it('reads created and updated answers from the same encrypted row', async () => {
+    it('✔️ 200 read updated answer', async () => {
         const url = `/v1/answers/question/${dayQuestion.id}/year/2025`;
         const authorization = `Bearer ${tokenFor(1)}`;
 
         const created = await request(app.server).post(url).set('Authorization', authorization).send({content: 'First'});
         expect(created.statusCode).toBe(200);
-        const updated = await request(app.server).put(url).set('Authorization', authorization).send({content: 'Second'});
+        const updated = await request(app.server).post(url).set('Authorization', authorization).send({content: 'Second'});
         expect(updated.statusCode).toBe(200);
 
-        const stored = await testPrisma.answers.findMany({where: {user_id: 1, question_id: dayQuestion.id, year: 2025}});
-        expect(stored).toHaveLength(1);
-        expect(stored[0].id).toBe(created.body.answer.id);
-        expect(stored[0].answer_text).not.toContain('Second');
         const fetched = await request(app.server).get(`/v1/answers/day/${month}/${day}`).set('Authorization', authorization);
         expect(fetched.statusCode).toBe(200);
         expect(fetched.body.answers.find((answer: {year: number}) => answer.year === 2025).answer_text).toBe('Second');

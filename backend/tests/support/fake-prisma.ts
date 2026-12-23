@@ -97,28 +97,33 @@ export const testPrisma = {
                 (where.question_id === undefined || answer.question_id === where.question_id) &&
                 (where.year === undefined || answer.year === where.year)
             ),
-        create: async ({
-            data,
+        upsert: async ({
+            where,
+            create,
+            update,
         }: {
-            data: {
+            where: { user_id_question_id_year: { user_id: number; question_id: number; year: number } };
+            create: {
                 user_id: number;
                 question_id: number;
                 answer_text: string;
                 text_length: number;
                 year: number;
             };
+            update: { answer_text: string; text_length: number };
         }) => {
-            if (answers.some(answer =>
-                answer.user_id === data.user_id &&
-                answer.question_id === data.question_id &&
-                answer.year === data.year
-            )) {
-                throw new TestPrismaError('P2002');
+            const existing = answers.find(answer =>
+                answer.user_id === where.user_id_question_id_year.user_id &&
+                answer.question_id === where.user_id_question_id_year.question_id &&
+                answer.year === where.user_id_question_id_year.year
+            );
+            if (existing) {
+                Object.assign(existing, update);
+                return existing;
             }
-
             const answer: TestAnswer = {
                 id: Math.max(0, ...answers.map(existing => existing.id)) + 1,
-                ...data,
+                ...create,
                 created_at: new Date(),
             };
             answers.push(answer);

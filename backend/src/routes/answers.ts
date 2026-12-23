@@ -141,70 +141,25 @@ export default async function answersRoutes(fastify: FastifyInstance) {
                 return reply.status(404).send({error: 'Question not found'});
             }
 
+            const encryptedContent = answerEncryption.encrypt(content);
+            const where = {user_id_question_id_year: {user_id: userId, question_id: questionId, year}};
+            const data = {answer_text: encryptedContent, text_length: content.length};
+            let answer;
             try {
-                const answer = await prisma.answers.create({
-                    data: {
-                        user_id: userId,
-                        question_id: questionId,
-                        answer_text: answerEncryption.encrypt(content),
-                        text_length: content.length,
-                        year: year
-                    }
+                answer = await prisma.answers.upsert({
+                    where,
+                    create: {user_id: userId, question_id: questionId, year, ...data},
+                    update: data,
                 });
-
-                return reply.status(200).send({answer: {...answer, answer_text: content}});
-
-            } catch (err: any) {
-                if (err.code === 'P2002') {
-                    return reply.status(409).send({error: 'Answer already exists'})
-                }
-                throw err;
+            } catch (err) {
+                // Prisma may race on concurrent upserts when the row does not yet exist.
+                if (typeof err !== 'object' || err === null || !('code' in err) || err.code !== 'P2002') throw err;
+                answer = await prisma.answers.update({where, data});
             }
+            return reply.status(200).send({answer: {...answer, answer_text: content}});
         } catch (err) {
             console.error(err);
             return reply.status(500).send({error: 'Failed to post answer'});
-        }
-    })
-
-    fastify.put('/answers/question/:questionId/year/:year', async (request, reply) => {
-
-        let userId: number;
-        try {
-            userId = await getUserIdFromToken(request)
-        } catch {
-            return reply.status(401).send({error: 'Not authenticated'})
-        }
-
-        let input: ParsedBodyAndParams
-        try {
-            input = getBodyAndParams(request)
-        } catch {
-            return reply.status(400).send({error: 'Invalid body or params'})
-        }
-        const {content, questionId, year} = input
-
-        try {
-            const answer = await prisma.answers.update({
-                where: {
-                    user_id_question_id_year: { // composite key
-                        user_id: userId,
-                        question_id: questionId,
-                        year: year,
-                    }
-                },
-                data: {
-                    answer_text: answerEncryption.encrypt(content),
-                    text_length: content.length,
-                },
-            })
-            return reply.status(200).send({answer: {...answer, answer_text: content}})
-
-        } catch (err: any) {
-            if (err.code === 'P2025') {
-                return reply.status(404).send({error: 'Answer not found'})
-            }
-            console.error(err)
-            return reply.status(500).send({error: 'Failed to update answer'})
         }
     })
 

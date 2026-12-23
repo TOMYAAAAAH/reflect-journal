@@ -1,6 +1,6 @@
 import type {Answer} from "../types/Answer.ts";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
-import {api} from "../api/client.ts";
+import {deleteAnswer as deleteAnswerRequest, saveAnswer as saveAnswerRequest} from "../services/answers.ts";
 import {useRef, useState} from "react";
 
 export default function AnswerInput({answers, questionId, month, day}: {
@@ -71,34 +71,12 @@ export default function AnswerInput({answers, questionId, month, day}: {
             return
         }
 
-        if (answer.isExisting) {
-            saveAnswer.mutate({year: answer.year, answer_text: newText})
-        } else {
-            createAnswer.mutate({year: answer.year, answer_text: newText})
-        }
+        saveAnswer.mutate({year: answer.year, answer_text: newText})
     }
-
-
-    const createAnswer = useMutation({
-        mutationFn: (data: { year: number, answer_text: string }) =>
-            api(`/answers/question/${questionId}/year/${data.year}`, {
-                method: 'POST',
-                body: JSON.stringify({content: data.answer_text}),
-            }),
-        onSuccess: (_data, data) => {
-            apiSuccess(data.year)
-        },
-        onError: (_data, data) => {
-            apiError(data.year, _data)
-        }
-    })
 
     const saveAnswer = useMutation({
         mutationFn: (data: { year: number, answer_text: string }) =>
-            api(`/answers/question/${questionId}/year/${data.year}`, {
-                method: 'PUT',
-                body: JSON.stringify({content: data.answer_text}),
-            }),
+            saveAnswerRequest(questionId, data.year, data.answer_text),
         onSuccess: (_data, data) => {
             apiSuccess(data.year)
         },
@@ -109,9 +87,7 @@ export default function AnswerInput({answers, questionId, month, day}: {
 
     const deleteAnswer = useMutation({
         mutationFn: (data: { year: number }) =>
-            api(`/answers/question/${questionId}/year/${data.year}`, {
-                method: 'DELETE',
-            }),
+            deleteAnswerRequest(questionId, data.year),
         onSuccess: (_data, data) => {
             apiSuccess(data.year)
         },
