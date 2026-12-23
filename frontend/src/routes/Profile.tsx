@@ -4,6 +4,7 @@ import ThemeSelector from "../components/buttons/ThemeSelector.tsx";
 import {useAuth} from "../hooks/useAuth.ts";
 import {Link, useNavigate} from "react-router-dom";
 import {Check} from "lucide-react";
+import Button from "../components/buttons/Button.tsx";
 
 export default function Profile() {
 
@@ -37,7 +38,7 @@ export default function Profile() {
             </div>
 
 
-            <Link className={"j-btn rounded-full px-6 h-12"} to={'/welcome'}>Revoir la bienvenue</Link>
+            <Button asChild label="Revoir la bienvenue" variant="quiet"><Link to="/welcome"/></Button>
 
             <hr className={'text-gray-500/20 my-2'}/>
 
@@ -77,7 +78,7 @@ export default function Profile() {
 
             <hr className={'text-gray-500/20 my-2'}/>
 
-            <button className={'j-btn rounded-full px-6 h-12'} onClick={disconnect}>Me déconnecter</button>
+            <Button label="Me déconnecter" variant="quiet" onClick={disconnect}/>
 
 
 

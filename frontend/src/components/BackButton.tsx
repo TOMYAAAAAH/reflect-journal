@@ -1,6 +1,7 @@
 import {useLocation, useNavigate} from "react-router-dom";
 import getMonthFromNumber from "../utils/getMonthFromNumber.ts";
 import {ChevronLeft} from "lucide-react";
+import Button from "./buttons/Button.tsx";
 
 export default function BackButton() {
 
@@ -46,7 +47,6 @@ export default function BackButton() {
     }
 
     return (
-        <button onClick={() => navigateTo(url)} className={'j-btn flex items-center gap-2 rounded-full px-6 h-12 justify-center cursor-pointer'}>
-            <ChevronLeft aria-hidden="true" className="size-6" />{label}</button>
+        <Button onClick={() => navigateTo(url)} icon={ChevronLeft} label={label} variant="quiet"/>
     )
 }

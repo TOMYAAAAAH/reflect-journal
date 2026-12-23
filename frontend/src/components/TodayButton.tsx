@@ -1,4 +1,5 @@
 import {useLocation, useNavigate} from "react-router-dom";
+import Button from "./buttons/Button.tsx";
 
 export default function TodayButton() {
 
@@ -31,7 +32,6 @@ export default function TodayButton() {
     }
 
     return (
-        <button onClick={() => navigateTo(url)} className={'j-btn flex items-center gap-2 rounded-full px-6 h-12 justify-center cursor-pointer'}>
-        Aujourd'hui</button>
+        <Button onClick={() => navigateTo(url)} label="Aujourd'hui" variant="quiet"/>
     )
 }

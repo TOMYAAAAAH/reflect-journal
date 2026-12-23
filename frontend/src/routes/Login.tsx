@@ -4,6 +4,7 @@ import {api} from "../api/client.ts";
 import {useMutation} from "@tanstack/react-query";
 import {useAuth} from "../hooks/useAuth.ts";
 import {Eye, EyeOff} from "lucide-react";
+import Button from "../components/buttons/Button.tsx";
 
 export default function Login() {
 
@@ -45,12 +46,11 @@ export default function Login() {
                 <input name={'email'} value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" autoComplete={'on'} required={true}/>
                 <input name={'password'} type={passwordsDisplay ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)}
                        placeholder="Password" required={true}/>
-                <button type="button" aria-label={passwordsDisplay ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                        onClick={() => setPasswordsDisplay(v => !v)}>
-                    {passwordsDisplay ? <EyeOff aria-hidden="true"/> : <Eye aria-hidden="true"/>}
-                </button>
+                <Button icon={passwordsDisplay ? EyeOff : Eye} iconOnly
+                        label={passwordsDisplay ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                        onClick={() => setPasswordsDisplay(v => !v)}/>
 
-                <button type="submit">Se connecter</button>
+                <Button type="submit" label="Se connecter"/>
 
             </form>
 

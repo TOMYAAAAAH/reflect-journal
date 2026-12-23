@@ -1,6 +1,6 @@
-import {Outlet, useMatch, useNavigate} from "react-router-dom";
+import {Link, Outlet, useMatch, useNavigate} from "react-router-dom";
 import BackButton from "./components/BackButton.tsx";
-import IconButton from "./components/buttons/IconButton.tsx";
+import Button from "./components/buttons/Button.tsx";
 import Footer from "./components/Footer.tsx";
 import {useAuth} from "./hooks/useAuth.ts";
 import {useEffect} from "react";
@@ -35,7 +35,9 @@ export default function Layout() {
                 className={"bg-amber-100/10 fixed top-0 flex items-center justify-between max-w-xl w-full my-4 px-4 z-10"}>
                 <BackButton/>
                 {showDayUi && (
-                    <IconButton url={'/profile'} icon={Settings} label={'Préférences'}/>
+                    <Button asChild icon={Settings} label={'Préférences'} iconOnly variant="quiet">
+                        <Link to="/profile"/>
+                    </Button>
                 )}
             </header>
             <main className={"px-4 pt-16 pb-20 h-auto min-h-dvh"}>

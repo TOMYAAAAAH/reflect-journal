@@ -1,4 +1,5 @@
 import {useState} from "react";
+import Button from "./Button.tsx";
 
 export default function ThemeSelector() {
 
@@ -35,10 +36,9 @@ export default function ThemeSelector() {
         <div className={'bg-slate-500/20 p-1 rounded-full w-fit'}>
             {buttons.map(([value, label]) => (
 
-                <button onClick={() => updateTheme(value)} className={"rounded-full px-4 py-2 cursor-pointer " +
-                    `${theme === value && 'bg-amber-500/20'}` }>
-                    {label}
-                </button>
+                <Button key={value} onClick={() => updateTheme(value)} label={label}
+                        aria-pressed={theme === value}
+                        variant={theme === value ? "activeQuiet" : "transparent"}/>
             ))}</div>
 
     </div>)

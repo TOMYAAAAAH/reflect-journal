@@ -4,6 +4,7 @@ import {api} from "../api/client.ts";
 import {useMutation} from "@tanstack/react-query";
 import {useAuth} from "../hooks/useAuth.ts";
 import {Eye, EyeOff} from "lucide-react";
+import Button from "../components/buttons/Button.tsx";
 
 
 export default function Register() {
@@ -49,19 +50,17 @@ export default function Register() {
 
                 <input name={'password'} type={passwordsDisplay1 ? 'text' : 'password'} value={password1}
                        onChange={e => setPassword1(e.target.value)} placeholder="Password" required={true}/>
-                <button type="button" aria-label={passwordsDisplay1 ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                        onClick={() => setPasswordsDisplay1(v => !v)}>
-                    {passwordsDisplay1 ? <EyeOff aria-hidden="true"/> : <Eye aria-hidden="true"/>}
-                </button>
+                <Button icon={passwordsDisplay1 ? EyeOff : Eye} iconOnly
+                        label={passwordsDisplay1 ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                        onClick={() => setPasswordsDisplay1(v => !v)}/>
 
                 <input name={'confirm'} type={passwordsDisplay2 ? 'text' : 'password'} value={password2}
                        onChange={e => setPassword2(e.target.value)} placeholder="Confirm password" required={true}/>
-                <button type="button" aria-label={passwordsDisplay2 ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                        onClick={() => setPasswordsDisplay2(v => !v)}>
-                    {passwordsDisplay2 ? <EyeOff aria-hidden="true"/> : <Eye aria-hidden="true"/>}
-                </button>
+                <Button icon={passwordsDisplay2 ? EyeOff : Eye} iconOnly
+                        label={passwordsDisplay2 ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                        onClick={() => setPasswordsDisplay2(v => !v)}/>
 
-                <button type="submit">Register</button>
+                <Button type="submit" label="Register"/>
 
 
             </form>

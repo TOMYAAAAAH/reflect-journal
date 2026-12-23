@@ -14,12 +14,6 @@
 
 }
 
-@layer components {
-    .j-btn {
-        @apply transition-all duration-100 bg-amber-100 dark:bg-amber-950 text-black dark:text-white rounded-full;
-    }
-}
-
 @custom-variant month {
     &:where([data-theme="month"] *){ /*noinspection CssInvalidAtRule*/
         @slot }

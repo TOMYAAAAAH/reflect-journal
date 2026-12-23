@@ -1,4 +1,5 @@
-import LargeButton from "../components/buttons/LargeButton.tsx";
+import Button from "../components/buttons/Button.tsx";
+import {Link} from "react-router-dom";
 
 export default function OnBoarding() {
 
@@ -15,7 +16,9 @@ export default function OnBoarding() {
                     questions</p>
                 <p className={'flex items-center'}><span className={'text-3xl pr-3'}>🪞</span> Constate ton évolution</p>
             </div>
-            <LargeButton url={'/'} label={'Continuer'}/>
+            <Button asChild size="lg" variant="quiet" label={'Continuer'}>
+                <Link to="/"/>
+            </Button>
         </div>
     )
 }
