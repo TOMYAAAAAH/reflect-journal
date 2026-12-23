@@ -29,7 +29,7 @@ export default function Login() {
             navigate("/");
         },
         onError: (err) => {
-            alert(err?.message || 'Registration failed');
+            alert(err?.message || 'Échec de la connexion');
         },
     });
 
@@ -45,18 +45,25 @@ export default function Login() {
             <BasicHeader/>
 
             <form className={'flex flex-col gap-4 p-8'} onSubmit={handleSubmit}>
-                <input name={'email'} value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" autoComplete={'on'} required={true}/>
-                <input name={'password'} type={passwordsDisplay ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)}
-                       placeholder="Password" required={true}/>
-                <Button icon={passwordsDisplay ? EyeOff : Eye} iconOnly
-                        label={passwordsDisplay ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                        onClick={() => setPasswordsDisplay(v => !v)}/>
+                <input name={'email'} value={email} onChange={e => setEmail(e.target.value)} placeholder="Adresse e-mail" autoComplete={'on'} required={true}
+                       className="h-14 w-full rounded-xl bg-zinc-100 px-4 text-lg focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:bg-zinc-800 dark:focus:ring-zinc-500"/>
+                <div className="relative">
+                    <input name={'password'} type={passwordsDisplay ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)}
+                           placeholder="Mot de passe" required={true}
+                           className="h-14 w-full rounded-xl bg-zinc-100 px-4 pr-16 text-lg focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:bg-zinc-800 dark:focus:ring-zinc-500"/>
+                    <Button className="absolute right-1 top-1/2 -translate-y-1/2"
+                            icon={passwordsDisplay ? EyeOff : Eye} iconOnly
+                            label={passwordsDisplay ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                            onClick={() => setPasswordsDisplay(v => !v)}/>
+                </div>
 
-                <Button type="submit" label="Se connecter"/>
+                <Button type="submit" variant="primary" label="Se connecter"/>
 
+                <Button label={"Pas encore de compte ? J'en crée un"}  asChild>
+                    <Link to="/register"/>
+                </Button>
             </form>
 
-            <Link to="/register">Pas encore de compte ? J'en crée un</Link>
         </div>
     )
 }

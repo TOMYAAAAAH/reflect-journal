@@ -32,7 +32,7 @@ export default function Register() {
             navigate("/");
         },
         onError: (err) => {
-            alert(err?.message || 'Registration failed');
+            alert(err?.message || "Échec de l'inscription");
         },
     });
 
@@ -48,26 +48,36 @@ export default function Register() {
             <BasicHeader/>
 
             <form className={'flex flex-col gap-4 p-8'} onSubmit={handleSubmit}>
-                <input name={'email'} value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" autoComplete={'on'} required={true}/>
+                <input name={'email'} value={email} onChange={e => setEmail(e.target.value)} placeholder="Adresse e-mail" autoComplete={'on'} required={true}
+                       className="h-14 w-full rounded-xl bg-zinc-100 px-4 text-lg focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:bg-zinc-800 dark:focus:ring-zinc-500"/>
 
-                <input name={'password'} type={passwordsDisplay1 ? 'text' : 'password'} value={password1}
-                       onChange={e => setPassword1(e.target.value)} placeholder="Password" required={true}/>
-                <Button icon={passwordsDisplay1 ? EyeOff : Eye} iconOnly
-                        label={passwordsDisplay1 ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                        onClick={() => setPasswordsDisplay1(v => !v)}/>
+                <div className="relative">
+                    <input name={'password'} type={passwordsDisplay1 ? 'text' : 'password'} value={password1}
+                           onChange={e => setPassword1(e.target.value)} placeholder="Mot de passe" required={true}
+                           className="h-14 w-full rounded-xl bg-zinc-100 px-4 pr-16 text-lg focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:bg-zinc-800 dark:focus:ring-zinc-500"/>
+                    <Button className="absolute right-1 top-1/2 -translate-y-1/2"
+                            icon={passwordsDisplay1 ? EyeOff : Eye} iconOnly
+                            label={passwordsDisplay1 ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                            onClick={() => setPasswordsDisplay1(v => !v)}/>
+                </div>
 
-                <input name={'confirm'} type={passwordsDisplay2 ? 'text' : 'password'} value={password2}
-                       onChange={e => setPassword2(e.target.value)} placeholder="Confirm password" required={true}/>
-                <Button icon={passwordsDisplay2 ? EyeOff : Eye} iconOnly
-                        label={passwordsDisplay2 ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                        onClick={() => setPasswordsDisplay2(v => !v)}/>
+                <div className="relative">
+                    <input name={'confirm'} type={passwordsDisplay2 ? 'text' : 'password'} value={password2}
+                           onChange={e => setPassword2(e.target.value)} placeholder="Confirmer le mot de passe" required={true}
+                           className="h-14 w-full rounded-xl bg-zinc-100 px-4 pr-16 text-lg focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:bg-zinc-800 dark:focus:ring-zinc-500"/>
+                    <Button className="absolute right-1 top-1/2 -translate-y-1/2"
+                            icon={passwordsDisplay2 ? EyeOff : Eye} iconOnly
+                            label={passwordsDisplay2 ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                            onClick={() => setPasswordsDisplay2(v => !v)}/>
+                </div>
 
-                <Button type="submit" label="Register"/>
+                <Button type="submit" variant="primary" label="Créer un compte"/>
 
 
+<Button label={"Déjà un compte ? Je me connecte"}  asChild>
+                    <Link to="/login"/>
+                </Button>
             </form>
-
-            <Link to="/login">Déjà un compte ? Je me connecte</Link>
 
         </div>
     )
