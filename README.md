@@ -22,18 +22,3 @@ The current backend tests modify database records and require existing test data
 and JWTs for users 1 and 3. Use a separate test database, never production data.
 The Prisma runtime currently uses the default database port; `DB_PORT` is used by
 the separate MySQL connector.
-
-
-## TODO
-
-// 8. Register CORS (allow frontend to access API)
-fastify.register(cors, {
-origin: true,
-});
-What this does:
-
-Registers the CORS plugin
-origin: true allows all origins (for development)
-Later, you can restrict to only your domain: origin: 'https://cinqans.tomalmarcha.fr'
-**in server.ts**
-

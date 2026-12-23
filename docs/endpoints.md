@@ -26,14 +26,10 @@ continue to return plaintext. Answer length and other metadata are not encrypted
 
 |    | Method | Endpoint                                    | Description                           | Auth? | Body                                                                |
 |----|--------|---------------------------------------------|---------------------------------------|-------|---------------------------------------------------------------------|
+| ✔️ | GET    | /v1/answers/day/:month/:day | Get answers by date               | 🔒     |      |
 | ✔️ | POST   | /v1/answers/question/:questionId/year/:year | Create or update answer for the authenticated user | 🔒 | `{ "content": "string" }` |
 | ✔️ | DELETE | /v1/answers/question/:questionId/year/:year | Delete answer by question ID and year | 🔒    |                                                                     |
 
-## 4. Day Routes `routes/day.ts`
-
-|    | Method | Endpoint                    | Description                       | Auth?  | Body |
-|----|--------|-----------------------------|-----------------------------------|--------|------|
-| ✔️ | GET    | /v1/answers/day/:month/:day | Get answers by date               | 🔒     |      |
 
 ## 5. Calendar Routes `routes/calendar.ts`
 

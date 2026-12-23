@@ -23,6 +23,14 @@ it('✔️ 200 health check ok', async () => {
     expect(res.statusCode).toBe(200)
 })
 
+it('✔️ 200 without CORS headers', async () => {
+    const res = await request(app.server)
+        .get('/v1/health')
+        .set('Origin', 'https://example.com')
+    expect(res.statusCode).toBe(200)
+    expect(res.headers['access-control-allow-origin']).toBeUndefined()
+})
+
 it('✖️ 404 invalid url', async () => {
     const res = await request(app.server).get('/v1/invalid-url')
     expect(res.statusCode).toBe(404)
