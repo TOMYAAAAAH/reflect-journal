@@ -51,7 +51,21 @@ it('✔️ 200 with CORS headers in development', async () => {
     }
 })
 
-it('✔️ 200 without CORS headers in production', async () => {
+it('✔️ 200 with CORS headers for the frontend in production', async () => {
+    const productionApp = buildAppForEnvironment('production');
+    await productionApp.ready();
+    try {
+        const res = await request(productionApp.server)
+            .get('/v1/health')
+            .set('Origin', 'https://journal.tomalmarcha.fr');
+        expect(res.statusCode).toBe(200);
+        expect(res.headers['access-control-allow-origin']).toBe('https://journal.tomalmarcha.fr');
+    } finally {
+        await productionApp.close();
+    }
+})
+
+it('✔️ 200 without CORS headers for other origins in production', async () => {
     const productionApp = buildAppForEnvironment('production');
     await productionApp.ready();
     try {

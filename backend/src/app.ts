@@ -9,12 +9,12 @@ export function buildApp(): FastifyInstance {
         logger: {level: 'error'},
     });
 
-    if (process.env.NODE_ENV === 'development') {
-        app.register(cors, {
-            origin: true,
-            methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-        });
-    }
+    app.register(cors, {
+        origin: process.env.NODE_ENV === 'development'
+            ? true
+            : ['https://journal.tomalmarcha.fr'],
+        methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    });
 
     // JWT authentication
     app.register(fastifyJwt, {

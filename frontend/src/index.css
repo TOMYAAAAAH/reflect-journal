@@ -45,7 +45,7 @@
     --palette-primary-8: var(--palette-primary-shade-8);
     --palette-primary-9: var(--palette-primary-shade-9);
 
-    background-color: #242424;
+    background-color: var(--palette-background);
 
     font-synthesis: none;
     text-rendering: optimizeLegibility;
