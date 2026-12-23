@@ -11,7 +11,7 @@ export default function Layout() {
     const navigate = useNavigate();
     useEffect(() => {
         if (!localStorage.getItem('visited')) {
-            console.log('welcom');
+            console.log('welcome');
             navigate('/welcome');
             window.localStorage.setItem('visited', 'true');
         }

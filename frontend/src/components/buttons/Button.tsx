@@ -17,9 +17,9 @@ type ButtonProps = CommonProps & (
 );
 
 const sizes = {
-    sm: {padding: "px-3 py-1.5", iconPadding: "p-1.5", text: "text-sm", icon: "size-4"},
-    md: {padding: "px-4 py-2", iconPadding: "p-2", text: "text-base", icon: "size-5"},
-    lg: {padding: "px-6 py-3", iconPadding: "p-3", text: "text-lg", icon: "size-6"},
+    sm: {padding: "px-3 py-1.5", iconPadding: "p-2", text: "text-sm", icon: "size-4"},
+    md: {padding: "px-4 py-2", iconPadding: "p-2.5", text: "text-base", icon: "size-5"},
+    lg: {padding: "px-6 py-3", iconPadding: "p-3.5", text: "text-lg", icon: "size-6"},
 };
 
 const variants = {

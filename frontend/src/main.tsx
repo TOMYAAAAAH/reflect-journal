@@ -13,8 +13,10 @@ import Register from './routes/Register.tsx'
 import NotFound from "./routes/NotFound.tsx";
 import Layout from "./Layout.tsx";
 import OnBoarding from "./routes/OnBoarding.tsx";
+import Dev from "./routes/Dev.tsx";
 
 const router = createBrowserRouter([
+    {path: "/dev", element: <Dev/>},
     {
         element: <Layout/>, // routes with profile button
         children: [
