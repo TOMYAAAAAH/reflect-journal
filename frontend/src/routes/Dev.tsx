@@ -36,9 +36,6 @@ export default function Dev() {
             <div className="mx-auto flex max-w-4xl flex-col gap-10">
                 <header className="flex flex-wrap items-end justify-between gap-5">
                     <div>
-                        <p className="mb-2 text-sm font-medium uppercase tracking-[0.18em] text-text-secondary">
-                            Reflect · Dev tools
-                        </p>
                         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Design system</h1>
                         <p className="mt-2 text-text-secondary">Palette tokens and button variants in one place.</p>
                     </div>
