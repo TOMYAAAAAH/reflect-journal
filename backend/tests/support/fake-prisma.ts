@@ -1,0 +1,157 @@
+export type TestUser = {
+    id: number;
+    email: string;
+    password: string;
+    name: string | null;
+    default_playlist_id: number;
+    created_at: Date;
+};
+
+export type TestQuestion = {
+    id: number;
+    day: number;
+    month: number;
+    question_text: string;
+    playlist_id: number;
+};
+
+export type TestAnswer = {
+    id: number;
+    user_id: number;
+    question_id: number;
+    answer_text: string;
+    text_length: number;
+    year: number;
+    created_at: Date;
+};
+
+type TestDatabase = {
+    users?: TestUser[];
+    questions?: TestQuestion[];
+    answers?: TestAnswer[];
+};
+
+let users: TestUser[] = [];
+let questions: TestQuestion[] = [];
+let answers: TestAnswer[] = [];
+
+export function resetTestDatabase(database: TestDatabase = {}) {
+    users = database.users ?? [];
+    questions = database.questions ?? [];
+    answers = database.answers ?? [];
+}
+
+class TestPrismaError extends Error {
+    constructor(public code: string) {
+        super(code);
+    }
+}
+
+export const testPrisma = {
+    users: {
+        findUnique: async ({ where }: { where: { id?: number; email?: string } }) =>
+            users.find(user =>
+                where.id !== undefined ? user.id === where.id : user.email === where.email
+            ) ?? null,
+        create: async ({ data }: { data: { email: string; password: string } }) => {
+            if (users.some(user => user.email === data.email)) {
+                throw new TestPrismaError('P2002');
+            }
+
+            const user: TestUser = {
+                id: Math.max(0, ...users.map(existing => existing.id)) + 1,
+                email: data.email,
+                password: data.password,
+                name: null,
+                default_playlist_id: 1,
+                created_at: new Date(),
+            };
+            users.push(user);
+            return user;
+        },
+    },
+    questions: {
+        findUnique: async ({ where }: { where: { id: number } }) =>
+            questions.find(question => question.id === where.id) ?? null,
+        findFirst: async ({
+            where,
+        }: {
+            where: { month: number; day: number; playlist_id: number };
+        }) =>
+            questions.find(question =>
+                question.month === where.month &&
+                question.day === where.day &&
+                question.playlist_id === where.playlist_id
+            ) ?? null,
+        findMany: async ({ where }: { where: { id: { in: number[] } } }) =>
+            questions.filter(question => where.id.in.includes(question.id)),
+    },
+    answers: {
+        findMany: async ({
+            where,
+        }: {
+            where: { user_id?: number; question_id?: number; year?: number };
+        }) =>
+            answers.filter(answer =>
+                (where.user_id === undefined || answer.user_id === where.user_id) &&
+                (where.question_id === undefined || answer.question_id === where.question_id) &&
+                (where.year === undefined || answer.year === where.year)
+            ),
+        create: async ({
+            data,
+        }: {
+            data: {
+                user_id: number;
+                question_id: number;
+                answer_text: string;
+                text_length: number;
+                year: number;
+            };
+        }) => {
+            if (answers.some(answer =>
+                answer.user_id === data.user_id &&
+                answer.question_id === data.question_id &&
+                answer.year === data.year
+            )) {
+                throw new TestPrismaError('P2002');
+            }
+
+            const answer: TestAnswer = {
+                id: Math.max(0, ...answers.map(existing => existing.id)) + 1,
+                ...data,
+                created_at: new Date(),
+            };
+            answers.push(answer);
+            return answer;
+        },
+        update: async ({
+            where,
+            data,
+        }: {
+            where: { user_id_question_id_year: { user_id: number; question_id: number; year: number } };
+            data: { answer_text: string; text_length: number };
+        }) => {
+            const answer = answers.find(existing =>
+                existing.user_id === where.user_id_question_id_year.user_id &&
+                existing.question_id === where.user_id_question_id_year.question_id &&
+                existing.year === where.user_id_question_id_year.year
+            );
+            if (!answer) throw new TestPrismaError('P2025');
+            Object.assign(answer, data);
+            return answer;
+        },
+        delete: async ({
+            where,
+        }: {
+            where: { user_id_question_id_year: { user_id: number; question_id: number; year: number } };
+        }) => {
+            const index = answers.findIndex(existing =>
+                existing.user_id === where.user_id_question_id_year.user_id &&
+                existing.question_id === where.user_id_question_id_year.question_id &&
+                existing.year === where.user_id_question_id_year.year
+            );
+            if (index === -1) throw new TestPrismaError('P2025');
+            return answers.splice(index, 1)[0];
+        },
+    },
+};
