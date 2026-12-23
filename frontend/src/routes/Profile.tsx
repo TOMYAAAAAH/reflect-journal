@@ -40,7 +40,7 @@ export default function Profile() {
 
             <Button asChild label="Revoir la bienvenue" variant="quiet"><Link to="/welcome"/></Button>
 
-            <hr className={'text-gray-500/20 my-2'}/>
+            <hr className={'border-border my-2'}/>
 
             <h2 className={'text-3xl my-4'}>Compte</h2>
 
@@ -65,18 +65,18 @@ export default function Profile() {
                 </>
             }
 
-            <hr className={'text-gray-500/20 my-2'}/>
+            <hr className={'border-border my-2'}/>
 
             Besoin d'aide
 
-            <hr className={'text-gray-500/20 my-2'}/>
+            <hr className={'border-border my-2'}/>
 
             <div className="flex items-center justify-between w-full">
                 <span>Version</span>
                 <span>Alpha 1.1</span>
             </div>
 
-            <hr className={'text-gray-500/20 my-2'}/>
+            <hr className={'border-border my-2'}/>
 
             <Button label="Me déconnecter" variant="quiet" onClick={disconnect}/>
 

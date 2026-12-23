@@ -70,7 +70,7 @@ export default function Calendar() {
                     return (
                         <p key={monthNb}>
                             <span className={'text-sm'}>{monthName}</span>
-                            <span className={'text-pink-500 font-bold pl-2'}>{data?.stats[monthNb]}</span>
+                            <span className={'text-primary-500 font-bold pl-2'}>{data?.stats[monthNb]}</span>
                             <span className={'text-sm pl-2'}>/ 31</span>
                         </p>
                     )
@@ -104,7 +104,7 @@ export default function Calendar() {
 
                                             return (
                                                 <Link
-                                                    className={`text-[0.6rem] month:text-2xl w-full text-center month:cursor-pointer py-1 month:py-5 font-medium ${isDayFilled(monthNb, day) && 'text-pink-500'} `}
+                                                    className={`text-[0.6rem] month:text-2xl w-full text-center month:cursor-pointer py-1 month:py-5 font-medium ${isDayFilled(monthNb, day) && 'text-primary-500'} `}
                                                     key={day}
                                                     tabIndex={isYearMode ? -1 : 0}
                                                     to={!isYearMode ? `/day/${monthNb}/${day}` : ''}>

@@ -33,7 +33,7 @@ export default function ThemeSelector() {
 
     return (<div className={'flex items-center gap-4'}>
 
-        <div className={'bg-slate-500/20 p-1 rounded-full w-fit'}>
+        <div className={'bg-background-surface p-1 rounded-full w-fit'}>
             {buttons.map(([value, label]) => (
 
                 <Button key={value} onClick={() => updateTheme(value)} label={label}

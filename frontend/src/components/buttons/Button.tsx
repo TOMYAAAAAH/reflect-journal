@@ -25,7 +25,7 @@ const sizes = {
 const variants = {
     transparent: "bg-transparent",
     outline: "border border-current",
-    quiet: "bg-slate-500/20",
+    quiet: "bg-background-surface",
     activeQuiet: "bg-amber-500/20",
 };
 

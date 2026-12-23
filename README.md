@@ -18,6 +18,13 @@ not contain plaintext answers; migrating older answers requires a separate scrip
 Run backend and frontend commands from their respective directories so their
 environment files are loaded.
 
+## Frontend colors
+
+The light and dark palettes are defined in `frontend/src/index.css`. Use the
+Tailwind colors `background`, `background-surface`, `background-outer`, `text`,
+`text-secondary`, `border`, and `primary-50` through `primary-950`. Colors not
+overridden in the dark palette are shared between themes.
+
 The current backend tests modify database records and require existing test data
 and JWTs for users 1 and 3. Use a separate test database, never production data.
 The Prisma runtime currently uses the default database port; `DB_PORT` is used by

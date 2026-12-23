@@ -2,8 +2,42 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme inline {
+    --color-background: var(--palette-background);
+    --color-background-surface: var(--palette-background-surface);
+    --color-text: var(--palette-text);
+    --color-text-secondary: var(--palette-text-secondary);
+    --color-border: var(--palette-border);
+    --color-primary-50: var(--palette-primary-50);
+    --color-primary-100: var(--palette-primary-100);
+    --color-primary-200: var(--palette-primary-200);
+    --color-primary-300: var(--palette-primary-300);
+    --color-primary-400: var(--palette-primary-400);
+    --color-primary-500: var(--palette-primary-500);
+    --color-primary-600: var(--palette-primary-600);
+    --color-primary-700: var(--palette-primary-700);
+    --color-primary-800: var(--palette-primary-800);
+    --color-primary-900: var(--palette-primary-900);
+    --color-primary-950: var(--palette-primary-950);
+}
 
 :root {
+    --palette-background: var(--color-amber-50);
+    --palette-background-surface: #e0e0d8;
+    --palette-text: #121213;
+    --palette-text-secondary: var(--color-gray-600);
+    --palette-border: #e1e0d6;
+    --palette-primary-50: var(--color-pink-50);
+    --palette-primary-100: var(--color-pink-100);
+    --palette-primary-200: var(--color-pink-200);
+    --palette-primary-300: var(--color-pink-300);
+    --palette-primary-400: var(--color-pink-400);
+    --palette-primary-500: var(--color-pink-500);
+    --palette-primary-600: var(--color-pink-600);
+    --palette-primary-700: var(--color-pink-700);
+    --palette-primary-800: var(--color-pink-800);
+    --palette-primary-900: var(--color-pink-900);
+    --palette-primary-950: var(--color-pink-950);
 
     background-color: #242424;
 
@@ -12,6 +46,14 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 
+}
+
+:root.dark {
+    --palette-background: var(--color-gray-900);
+    --palette-background-surface: #202a3c;
+    --palette-text: var(--color-slate-100);
+    --palette-text-secondary: var(--color-slate-400);
+    --palette-border: #222a3a;
 }
 
 @custom-variant month {
