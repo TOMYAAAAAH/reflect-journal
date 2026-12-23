@@ -8,17 +8,15 @@
     --color-text: var(--palette-text);
     --color-text-secondary: var(--palette-text-secondary);
     --color-border: var(--palette-border);
-    --color-primary-50: var(--palette-primary-50);
-    --color-primary-100: var(--palette-primary-100);
-    --color-primary-200: var(--palette-primary-200);
-    --color-primary-300: var(--palette-primary-300);
-    --color-primary-400: var(--palette-primary-400);
-    --color-primary-500: var(--palette-primary-500);
-    --color-primary-600: var(--palette-primary-600);
-    --color-primary-700: var(--palette-primary-700);
-    --color-primary-800: var(--palette-primary-800);
-    --color-primary-900: var(--palette-primary-900);
-    --color-primary-950: var(--palette-primary-950);
+    --color-primary-1: var(--palette-primary-1);
+    --color-primary-2: var(--palette-primary-2);
+    --color-primary-3: var(--palette-primary-3);
+    --color-primary-4: var(--palette-primary-4);
+    --color-primary-5: var(--palette-primary-5);
+    --color-primary-6: var(--palette-primary-6);
+    --color-primary-7: var(--palette-primary-7);
+    --color-primary-8: var(--palette-primary-8);
+    --color-primary-9: var(--palette-primary-9);
 }
 
 :root {
@@ -27,17 +25,15 @@
     --palette-text: #121213;
     --palette-text-secondary: var(--color-gray-600);
     --palette-border: #e1e0d6;
-    --palette-primary-50: var(--color-pink-50);
-    --palette-primary-100: var(--color-pink-100);
-    --palette-primary-200: var(--color-pink-200);
-    --palette-primary-300: var(--color-pink-300);
-    --palette-primary-400: var(--color-pink-400);
-    --palette-primary-500: var(--color-pink-500);
-    --palette-primary-600: var(--color-pink-600);
-    --palette-primary-700: var(--color-pink-700);
-    --palette-primary-800: var(--color-pink-800);
-    --palette-primary-900: var(--color-pink-900);
-    --palette-primary-950: var(--color-pink-950);
+    --palette-primary-1: var(--color-pink-100);
+    --palette-primary-2: var(--color-pink-200);
+    --palette-primary-3: var(--color-pink-300);
+    --palette-primary-4: var(--color-pink-400);
+    --palette-primary-5: var(--color-pink-500);
+    --palette-primary-6: var(--color-pink-600);
+    --palette-primary-7: var(--color-pink-700);
+    --palette-primary-8: var(--color-pink-800);
+    --palette-primary-9: var(--color-pink-900);
 
     background-color: #242424;
 
@@ -54,6 +50,15 @@
     --palette-text: var(--color-slate-100);
     --palette-text-secondary: var(--color-slate-400);
     --palette-border: #222a3a;
+    --palette-primary-1: var(--color-pink-900);
+    --palette-primary-2: var(--color-pink-800);
+    --palette-primary-3: var(--color-pink-700);
+    --palette-primary-4: var(--color-pink-600);
+    --palette-primary-5: var(--color-pink-500);
+    --palette-primary-6: var(--color-pink-400);
+    --palette-primary-7: var(--color-pink-300);
+    --palette-primary-8: var(--color-pink-200);
+    --palette-primary-9: var(--color-pink-100);
 }
 
 @custom-variant month {

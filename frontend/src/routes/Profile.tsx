@@ -33,7 +33,7 @@ export default function Profile() {
             <h2 className={'text-3xl my-4'}>Préférences</h2>
 
             <div>
-                <p>Thème</p>
+                <p>Apparence</p>
                 <ThemeSelector/>
             </div>
 

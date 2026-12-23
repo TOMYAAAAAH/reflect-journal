@@ -26,7 +26,7 @@ const variants = {
     transparent: "bg-transparent",
     outline: "border border-current",
     quiet: "bg-background-surface",
-    activeQuiet: "bg-amber-500/20",
+    activeQuiet: "bg-primary-4",
 };
 
 export default function Button({label, icon: Icon, size = "md", variant = "transparent", iconOnly = false, className = "", asChild, children, ...props}: ButtonProps) {

@@ -22,8 +22,8 @@ environment files are loaded.
 
 The light and dark palettes are defined in `frontend/src/index.css`. Use the
 Tailwind colors `background`, `background-surface`, `background-outer`, `text`,
-`text-secondary`, `border`, and `primary-50` through `primary-950`. Colors not
-overridden in the dark palette are shared between themes.
+`text-secondary`, `border`, and `primary-1` through `primary-9`, mapped to
+Tailwind shades 100 through 900. The primary shades reverse in dark mode.
 
 The current backend tests modify database records and require existing test data
 and JWTs for users 1 and 3. Use a separate test database, never production data.

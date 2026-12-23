@@ -32,7 +32,7 @@ export default function Layout() {
     return (
         <div className={"bg-background text-text w-full min-h-dvh md:w-xl"}>
             <header
-                className={"bg-amber-100/10 fixed top-0 flex items-center justify-between max-w-xl w-full my-4 px-4 z-10"}>
+                className={"bg-primary-1 fixed top-0 flex items-center justify-between max-w-xl w-full my-4 px-4 z-10"}>
                 <BackButton/>
                 {showDayUi && (
                     <Button asChild icon={Settings} label={'Préférences'} iconOnly variant="quiet">
