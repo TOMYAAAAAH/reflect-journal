@@ -1,4 +1,5 @@
 import Fastify, {FastifyInstance} from 'fastify';
+import cors from '@fastify/cors';
 import swagger from '@fastify/swagger';
 import swaggerUI from '@fastify/swagger-ui';
 import routes from './routes';
@@ -7,6 +8,13 @@ export function buildApp(): FastifyInstance {
     const app: FastifyInstance = Fastify({
         logger: {level: 'error'},
     });
+
+    if (process.env.NODE_ENV === 'development') {
+        app.register(cors, {
+            origin: true,
+            methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+        });
+    }
 
     // JWT authentication
     app.register(fastifyJwt, {
