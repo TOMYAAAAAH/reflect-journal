@@ -3,7 +3,7 @@ import getMonthFromNumber from "../utils/getMonthFromNumber.ts";
 import ThemeSelector from "../components/buttons/ThemeSelector.tsx";
 import {useAuth} from "../hooks/useAuth.ts";
 import {Link, useNavigate} from "react-router-dom";
-import {Check} from "lucide-react";
+import {Check, LogOut} from "lucide-react";
 import Button from "../components/buttons/Button.tsx";
 import BasicHeader from "../components/BasicHeader.tsx";
 
@@ -75,12 +75,12 @@ export default function Profile() {
 
             <div className="flex items-center justify-between w-full">
                 <span>Version</span>
-                <span>Alpha 1.1</span>
+                <span>1.1</span>
             </div>
 
             <hr className={'border-border my-2'}/>
 
-            <Button label="Me déconnecter" variant="quiet" onClick={disconnect}/>
+            <Button label="Me déconnecter" variant="dangerQuiet" onClick={disconnect} icon={LogOut}/>
 
 
 

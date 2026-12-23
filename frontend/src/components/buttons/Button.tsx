@@ -6,7 +6,7 @@ type CommonProps = {
     label: string;
     icon?: LucideIcon;
     size?: "sm" | "md" | "lg";
-    variant?: "transparent" | "outline" | "quiet" | "activeQuiet";
+    variant?: "transparent" | "outline" | "quiet" | "activeQuiet" | "dangerQuiet" | "primary";
     iconOnly?: boolean;
     className?: string;
 };
@@ -26,13 +26,15 @@ const variants = {
     transparent: "bg-transparent",
     outline: "border border-current",
     quiet: "bg-background-surface",
-    activeQuiet: "bg-primary-4",
+    dangerQuiet: "bg-red-500/20 text-red-600",
+    primary: "bg-primary-3 text-primary-9",
+    activeQuiet: "bg-primary-5/20 text-primary-6",
 };
 
 export default function Button({label, icon: Icon, size = "md", variant = "transparent", iconOnly = false, className = "", asChild, children, ...props}: ButtonProps) {
     const classes = `inline-flex items-center gap-2 rounded-full justify-center cursor-pointer transition-all duration-100 ${sizes[size].text} ${iconOnly ? sizes[size].iconPadding : sizes[size].padding} ${variants[variant]} ${className}`;
     const content = <>
-        {Icon && <Icon aria-hidden="true" className={sizes[size].icon} />}
+        {Icon && <Icon aria-hidden="true" className={`${sizes[size].icon} text-current`} />}
         <span className={iconOnly ? "sr-only" : undefined}>{label}</span>
     </>;
 

@@ -32,6 +32,6 @@ export default function TodayButton() {
     }
 
     return (
-        <Button onClick={() => navigateTo(url)} label="Aujourd'hui" variant="quiet"/>
+        <Button onClick={() => navigateTo(url)} label="Aujourd'hui" size={"lg"}/>
     )
 }

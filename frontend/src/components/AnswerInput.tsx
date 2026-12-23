@@ -2,7 +2,8 @@ import type {Answer} from "../types/Answer.ts";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {deleteAnswer as deleteAnswerRequest, saveAnswer as saveAnswerRequest} from "../services/answers.ts";
 import {useRef, useState} from "react";
-import {Check, RefreshCw, TriangleAlert} from "lucide-react";
+import {Check, Pencil, RefreshCw, TriangleAlert} from "lucide-react";
+import Button from "./buttons/Button.tsx";
 
 export default function AnswerInput({answers, questionId, month, day}: {
     answers: Answer[],
@@ -111,6 +112,7 @@ export default function AnswerInput({answers, questionId, month, day}: {
     }
 
     const inputRefs = useRef<Record<number, HTMLTextAreaElement | null>>({});
+    const currentYear = new Date().getFullYear();
     const answersByNewestYear = [...answers].sort((a, b) => b.year - a.year);
 
     return (
@@ -119,25 +121,49 @@ export default function AnswerInput({answers, questionId, month, day}: {
             {answersByNewestYear.map((answer: Answer) => (
 
                 <div key={answer.year}
-                     className={'flex flex-col p-3 items-start rounded-lg bg-primary-1 ' +
-                         'focus-within:ring-2 focus-within:ring-primary-5 '}
+                     className={'group flex flex-col p-3 items-start rounded-xl bg-background-surface ' +
+                         'focus-within:ring-2 focus-within:ring-primary-4 '}
                      onMouseDown={e => {
                          e.preventDefault();
                          inputRefs.current[answer.year]?.focus()
                      }}
                 >
-                    <p className={'flex gap-1 items-center'}>{answer.year}
-
-                        {isErrorByYear[answer.year] ?
-                            <TriangleAlert aria-hidden="true" className="size-3" /> :
-
-                            isSavingByYear[answer.year] ?
-                                <RefreshCw aria-hidden="true" className="size-3 animate-spin" /> :
-                                <Check aria-hidden="true" className="size-3 animate-temporary-confirm-check opacity-0" />
-
-                        }
-
-                    </p>
+                    <div className="flex w-full items-center justify-between">
+                        <p className="flex items-center gap-1 py-1">{answer.year}
+                            {isErrorByYear[answer.year] ?
+                                <TriangleAlert aria-hidden="true" className="size-3" /> :
+                                isSavingByYear[answer.year] ?
+                                    <RefreshCw aria-hidden="true" className="size-3 animate-spin" /> :
+                                    <Check aria-hidden="true" className="size-3 animate-temporary-confirm-check opacity-0" />
+                            }
+                        </p>
+                        <Button
+                            label="Valider"
+                            icon={Check}
+                            size="sm"
+                            variant="primary"
+                            className="group-not-has-[textarea:focus]:hidden"
+                            onMouseDown={e => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                            }}
+                            onClick={() => inputRefs.current[answer.year]?.blur()}
+                        />
+                        {answer.year === currentYear && (
+                            <Button
+                                label="Écrire"
+                                icon={Pencil}
+                                size="sm"
+                                variant="primary"
+                                className="group-has-[textarea:focus]:hidden"
+                                onMouseDown={e => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                }}
+                                onClick={() => inputRefs.current[answer.year]?.focus()}
+                            />
+                        )}
+                    </div>
                     <textarea value={answerTextByYear[answer.year] ?? answer.answer_text}
                               onChange={e => handleChange(answer, e.target.value)}
                               onBlur={() => handleBlur(answer)}

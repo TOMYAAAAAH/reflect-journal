@@ -17,6 +17,6 @@ import {Settings} from "lucide-react";
 
 - `label` is required. With `iconOnly`, provide an icon; the label is visually hidden but remains available to screen readers.
 - `icon` is an optional Lucide icon component. `size` is `sm`, `md` (default), or `lg`.
-- `variant` is `transparent` (default), `outline`, `quiet` (grey background), or `activeQuiet` (amber background for an active selection). `className` adds styling.
+- `variant` is `transparent` (default), `outline`, `quiet` (grey background), or `primary` (amber background for an active selection). `className` adds styling.
 - Actions render a native button, defaulting to `type="button"`; native button props such as `onClick`, `disabled`, and `type` are supported.
 - Use `asChild` with a single link for navigation. The child receives the button's styles and generated icon/label, replacing any existing child content. Put link-specific props and handlers on the link; `disabled` is not supported on links.

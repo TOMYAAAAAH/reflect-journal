@@ -71,6 +71,10 @@ body {
     @apply max-w-xl;
 }
 
+html {
+    scrollbar-gutter: stable;
+}
+
 
 @theme {
     --animate-temporary-confirm-check: appear 2s ease-in-out;
