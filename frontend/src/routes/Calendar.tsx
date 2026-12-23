@@ -95,7 +95,7 @@ export default function Calendar() {
                             >
 
                                 <h2
-                                    className={'text-left text-2xl pl-1 month:text-2xl font-medium pb-2 month:sticky month:top-16'}>{monthName.slice(0, isYearMode ? 3 : 20)}</h2>
+                                    className={'text-left text-2xl pl-1 month:text-2xl font-medium pb-2 month:top-16'}>{monthName.slice(0, isYearMode ? 3 : 20)}</h2>
 
                                 <div
                                     className={'grid grid-cols-7 justify-items-center '}

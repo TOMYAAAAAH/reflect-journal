@@ -27,7 +27,7 @@ const variants = {
     outline: "border border-current",
     quiet: "bg-background-surface",
     dangerQuiet: "bg-red-500/20 text-red-600",
-    primary: "bg-primary-3 text-primary-9",
+    primary: "bg-primary-3",
     activeQuiet: "bg-primary-5/20 text-primary-6",
 };
 

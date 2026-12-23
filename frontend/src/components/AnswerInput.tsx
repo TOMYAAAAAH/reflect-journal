@@ -121,7 +121,7 @@ export default function AnswerInput({answers, questionId, month, day}: {
             {answersByNewestYear.map((answer: Answer) => (
 
                 <div key={answer.year}
-                     className={'group flex flex-col p-3 items-start rounded-xl bg-background-surface ' +
+                     className={'group flex flex-col p-3 items-start rounded-xl bg-primary-1 ' +
                          'focus-within:ring-2 focus-within:ring-primary-4 '}
                      onMouseDown={e => {
                          e.preventDefault();

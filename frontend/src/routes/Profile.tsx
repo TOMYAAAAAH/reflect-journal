@@ -2,7 +2,7 @@ import {useUser} from "../hooks/useUser.ts";
 import getMonthFromNumber from "../utils/getMonthFromNumber.ts";
 import ThemeSelector from "../components/buttons/ThemeSelector.tsx";
 import {useAuth} from "../hooks/useAuth.ts";
-import {Link, useNavigate} from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 import {Check, LogOut} from "lucide-react";
 import Button from "../components/buttons/Button.tsx";
 import BasicHeader from "../components/BasicHeader.tsx";
@@ -32,19 +32,22 @@ export default function Profile() {
                 >Vous êtes connecté <Check aria-hidden="true" className="inline" /></p>
             }
 
-            <h2 className={'text-3xl my-4'}>Préférences</h2>
+            <h2 className={'text-3xl mb-3 mt-6'}>Préférences</h2>
 
-            <div>
+            <div className={"flex items-center justify-between w-full"}>
                 <p>Apparence</p>
                 <ThemeSelector/>
             </div>
 
+            <div className={"flex items-center justify-between w-full"}>
+                <p>Notifications</p>
+            </div>
 
-            <Button asChild label="Revoir la bienvenue" variant="quiet"><Link to="/welcome"/></Button>
 
-            <hr className={'border-border my-2'}/>
+            {/*<Button asChild label="Revoir la bienvenue" variant="quiet"><Link to="/welcome"/></Button>*/}
 
-            <h2 className={'text-3xl my-4'}>Compte</h2>
+
+            <h2 className={'text-3xl mb-3 mt-6'}>Compte</h2>
 
 
             {isAuthenticated && !isLoading &&
@@ -60,16 +63,15 @@ export default function Profile() {
                     {/*    <span>{data?.user?.name}</span>*/}
                     {/*</div>*/}
 
+                    <hr className={'border-border my-2'}/>
+
+
                     <div className="flex items-center justify-between w-full">
                         <span>Création du compte</span>
                         <span>{getFormatedDate(data?.user?.createdAt)}</span>
                     </div>
                 </>
             }
-
-            <hr className={'border-border my-2'}/>
-
-            Besoin d'aide
 
             <hr className={'border-border my-2'}/>
 
@@ -80,7 +82,7 @@ export default function Profile() {
 
             <hr className={'border-border my-2'}/>
 
-            <Button label="Me déconnecter" variant="dangerQuiet" onClick={disconnect} icon={LogOut}/>
+            <Button className={"w-full"} label="Me déconnecter" variant="dangerQuiet" onClick={disconnect} icon={LogOut}/>
 
 
 

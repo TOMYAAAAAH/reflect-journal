@@ -20,20 +20,30 @@
 }
 
 :root {
-    --palette-background: var(--color-amber-50);
-    --palette-background-surface: #e0e0d8;
+    --palette-background: #fbfaf8;
+    --palette-background-surface: #f1ebdb;
     --palette-text: #121213;
-    --palette-text-secondary: var(--color-gray-600);
-    --palette-border: #e1e0d6;
-    --palette-primary-1: var(--color-pink-100);
-    --palette-primary-2: var(--color-pink-200);
-    --palette-primary-3: var(--color-pink-300);
-    --palette-primary-4: var(--color-pink-400);
-    --palette-primary-5: var(--color-pink-500);
-    --palette-primary-6: var(--color-pink-600);
-    --palette-primary-7: var(--color-pink-700);
-    --palette-primary-8: var(--color-pink-800);
-    --palette-primary-9: var(--color-pink-900);
+    --palette-text-secondary: #a8a29e;
+    --palette-border: #afad9a;
+    --palette-primary-base: #c026d3;
+    --palette-primary-shade-1: color-mix(in lab, var(--palette-primary-base) 15%, white);
+    --palette-primary-shade-2: color-mix(in lab, var(--palette-primary-base) 40%, white);
+    --palette-primary-shade-3: color-mix(in lab, var(--palette-primary-base) 60%, white);
+    --palette-primary-shade-4: color-mix(in lab, var(--palette-primary-base) 80%, white);
+    --palette-primary-shade-5: var(--palette-primary-base);
+    --palette-primary-shade-6: color-mix(in lab, var(--palette-primary-base) 80%, black);
+    --palette-primary-shade-7: color-mix(in lab, var(--palette-primary-base) 65%, black);
+    --palette-primary-shade-8: color-mix(in lab, var(--palette-primary-base) 28%, black);
+    --palette-primary-shade-9: color-mix(in lab, var(--palette-primary-base) 22%, black);
+    --palette-primary-1: var(--palette-primary-shade-1);
+    --palette-primary-2: var(--palette-primary-shade-2);
+    --palette-primary-3: var(--palette-primary-shade-3);
+    --palette-primary-4: var(--palette-primary-shade-4);
+    --palette-primary-5: var(--palette-primary-shade-5);
+    --palette-primary-6: var(--palette-primary-shade-6);
+    --palette-primary-7: var(--palette-primary-shade-7);
+    --palette-primary-8: var(--palette-primary-shade-8);
+    --palette-primary-9: var(--palette-primary-shade-9);
 
     background-color: #242424;
 
@@ -45,20 +55,21 @@
 }
 
 :root.dark {
-    --palette-background: var(--color-gray-900);
-    --palette-background-surface: #202a3c;
-    --palette-text: var(--color-slate-100);
-    --palette-text-secondary: var(--color-slate-400);
-    --palette-border: #222a3a;
-    --palette-primary-1: var(--color-pink-900);
-    --palette-primary-2: var(--color-pink-800);
-    --palette-primary-3: var(--color-pink-700);
-    --palette-primary-4: var(--color-pink-600);
-    --palette-primary-5: var(--color-pink-500);
-    --palette-primary-6: var(--color-pink-400);
-    --palette-primary-7: var(--color-pink-300);
-    --palette-primary-8: var(--color-pink-200);
-    --palette-primary-9: var(--color-pink-100);
+    --palette-background: #121110;
+    --palette-background-surface: #2b2625;
+    --palette-text: #e1e0d6;
+    --palette-text-secondary: #a8a29e;
+    --palette-border: #3f3f46;
+    --palette-primary-1: var(--palette-primary-shade-9);
+    --palette-primary-2: var(--palette-primary-shade-8);
+    --palette-primary-3: var(--palette-primary-shade-7);
+    --palette-primary-4: var(--palette-primary-shade-6);
+    --palette-primary-5: var(--palette-primary-shade-5);
+    --palette-primary-6: var(--palette-primary-shade-4);
+    --palette-primary-7: var(--palette-primary-shade-3);
+    --palette-primary-8: var(--palette-primary-shade-2);
+    --palette-primary-9: var(--palette-primary-shade-1);
+
 }
 
 @custom-variant month {
