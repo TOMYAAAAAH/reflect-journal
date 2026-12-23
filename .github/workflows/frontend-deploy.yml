@@ -33,6 +33,9 @@ jobs:
           VITE_API_URL: https://api.journal.tomalmarcha.fr
           VITE_API_VERSION: /v1
 
+      - name: Include Apache configuration
+        run: cp frontend/.htaccess frontend/dist/.htaccess
+
       - name: Deploy frontend via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
