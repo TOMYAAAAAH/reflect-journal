@@ -2,8 +2,10 @@ import {FastifyInstance, FastifyRequest} from 'fastify';
 import {prisma} from '../prisma/prisma';
 import {getUserIdFromToken} from "../helper/getUserIdFromToken";
 import getValidatedPlaylistId from '../helper/validatePlaylistId';
+import {createAnswerEncryptionService} from '../services/answer-encryption';
 
 export default async function answersRoutes(fastify: FastifyInstance) {
+    const answerEncryption = createAnswerEncryptionService(process.env.ANSWER_ENCRYPTION_KEY);
 
     fastify.get('/answers/day/:month/:day', async (request, reply) => {
         const {month, day} = request.params as { month: string, day: string }
@@ -62,7 +64,7 @@ export default async function answersRoutes(fastify: FastifyInstance) {
                 const existing = answers.find(a => a.year === year);
                 answersDto.push({
                     year,
-                    answer_text: existing ? existing.answer_text : "",
+                    answer_text: existing ? answerEncryption.decrypt(existing.answer_text) : "",
                     isExisting: !!existing
                 });
             }
@@ -84,7 +86,7 @@ export default async function answersRoutes(fastify: FastifyInstance) {
         const {content} = request.body as { content: string }
         const {questionId, year} = request.params as { questionId: string; year: string }
 
-        if (!content) throw new Error('content')
+        if (typeof content !== 'string' || !content) throw new Error('content')
         if (!Number.isInteger(Number(questionId))) throw new Error('questionId')
         if (!Number.isInteger(Number(year))) throw new Error('year')
 
@@ -144,18 +146,19 @@ export default async function answersRoutes(fastify: FastifyInstance) {
                     data: {
                         user_id: userId,
                         question_id: questionId,
-                        answer_text: content,
+                        answer_text: answerEncryption.encrypt(content),
                         text_length: content.length,
                         year: year
                     }
                 });
 
-                return reply.status(200).send({answer});
+                return reply.status(200).send({answer: {...answer, answer_text: content}});
 
             } catch (err: any) {
                 if (err.code === 'P2002') {
                     return reply.status(409).send({error: 'Answer already exists'})
                 }
+                throw err;
             }
         } catch (err) {
             console.error(err);
@@ -190,11 +193,11 @@ export default async function answersRoutes(fastify: FastifyInstance) {
                     }
                 },
                 data: {
-                    answer_text: content,
+                    answer_text: answerEncryption.encrypt(content),
                     text_length: content.length,
                 },
             })
-            return reply.status(200).send({answer})
+            return reply.status(200).send({answer: {...answer, answer_text: content}})
 
         } catch (err: any) {
             if (err.code === 'P2025') {

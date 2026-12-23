@@ -11,6 +11,10 @@ With nvm, run `nvm install` and `nvm use` from the project root.
 Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to
 `frontend/.env`, then fill in the values. Generate a random `JWT_SECRET` (for
 example, with `openssl rand -hex 32`); never use the example placeholder in production.
+Generate a separate `ANSWER_ENCRYPTION_KEY` with `openssl rand -hex 32`. Answers
+are encrypted with AES-256-GCM before storage; keep the key safe and backed up.
+Changing or losing it makes existing answers unreadable. The fresh database must
+not contain plaintext answers; migrating older answers requires a separate script.
 Run backend and frontend commands from their respective directories so their
 environment files are loaded.
 

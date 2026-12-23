@@ -2,7 +2,10 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { FastifyInstance } from 'fastify';
 import { buildApp } from '../src/app';
-import { resetTestDatabase, TestAnswer, TestQuestion, TestUser } from './support/fake-prisma';
+import { resetTestDatabase, testPrisma, TestAnswer, TestQuestion, TestUser } from './support/fake-prisma';
+import { createAnswerEncryptionService } from '../src/services/answer-encryption';
+
+const encryption = createAnswerEncryptionService('01'.repeat(32));
 
 let app: FastifyInstance;
 
@@ -27,7 +30,7 @@ const answer = (id: number, question_id: number): TestAnswer => ({
     id,
     user_id: 1,
     question_id,
-    answer_text: 'Fine',
+    answer_text: encryption.encrypt('Fine'),
     text_length: 4,
     year: 2025,
     created_at: new Date('2025-01-01T00:00:00.000Z'),
@@ -92,6 +95,9 @@ describe('POST /answers/question/:questionId/year/:year', () => {
         expect(res.statusCode).toBe(200);
         expect(res.body.answer.answer_text).toBe('Great');
         expect(res.body.answer.text_length).toBe(5);
+        const [stored] = await testPrisma.answers.findMany({where: {user_id: 1, question_id: 30}});
+        expect(stored.answer_text).not.toContain('Great');
+        expect(encryption.decrypt(stored.answer_text)).toBe('Great');
     });
 });
 
@@ -135,6 +141,9 @@ describe('PUT /answers/question/:questionId/year/:year', () => {
         expect(res.statusCode).toBe(200);
         expect(res.body.answer.answer_text).toBe('Fabulous');
         expect(res.body.answer.text_length).toBe(8);
+        const [stored] = await testPrisma.answers.findMany({where: {user_id: 1, question_id: 31}});
+        expect(stored.answer_text).not.toContain('Fabulous');
+        expect(encryption.decrypt(stored.answer_text)).toBe('Fabulous');
     });
 });
 
@@ -200,7 +209,7 @@ describe('GET /answers/day/:month/:day', () => {
         id: 1,
         user_id: dayUser.id,
         question_id: dayQuestion.id,
-        answer_text: 'Wonderful',
+        answer_text: encryption.encrypt('Wonderful'),
         text_length: 9,
         year: createdYear,
         created_at: new Date(`${createdYear}-01-01T12:00:00.000Z`),
@@ -208,6 +217,24 @@ describe('GET /answers/day/:month/:day', () => {
 
     beforeEach(() => {
         resetTestDatabase({ users: [dayUser], questions: [dayQuestion], answers: [existingDayAnswer] });
+    });
+
+    it('reads created and updated answers from the same encrypted row', async () => {
+        const url = `/v1/answers/question/${dayQuestion.id}/year/2025`;
+        const authorization = `Bearer ${tokenFor(1)}`;
+
+        const created = await request(app.server).post(url).set('Authorization', authorization).send({content: 'First'});
+        expect(created.statusCode).toBe(200);
+        const updated = await request(app.server).put(url).set('Authorization', authorization).send({content: 'Second'});
+        expect(updated.statusCode).toBe(200);
+
+        const stored = await testPrisma.answers.findMany({where: {user_id: 1, question_id: dayQuestion.id, year: 2025}});
+        expect(stored).toHaveLength(1);
+        expect(stored[0].id).toBe(created.body.answer.id);
+        expect(stored[0].answer_text).not.toContain('Second');
+        const fetched = await request(app.server).get(`/v1/answers/day/${month}/${day}`).set('Authorization', authorization);
+        expect(fetched.statusCode).toBe(200);
+        expect(fetched.body.answers.find((answer: {year: number}) => answer.year === 2025).answer_text).toBe('Second');
     });
 
     it('✖️ 400 invalid date', async () => {
@@ -230,6 +257,20 @@ describe('GET /answers/day/:month/:day', () => {
         expect(res.statusCode).toBe(200);
         expect(res.body.answers).toHaveLength(currentYear - createdYear + 1);
         expect(res.body.answers[0].isExisting).toBe(true);
+        expect(res.body.answers[0].answer_text).toBe('Wonderful');
         expect(res.body.answers[1].isExisting).toBe(false);
+    });
+
+    it('fails rather than returning an unencrypted legacy answer', async () => {
+        resetTestDatabase({
+            users: [dayUser],
+            questions: [dayQuestion],
+            answers: [{...existingDayAnswer, answer_text: 'legacy plaintext'}],
+        });
+        const res = await request(app.server)
+            .get(`/v1/answers/day/${month}/${day}`)
+            .set('Authorization', `Bearer ${tokenFor(1)}`);
+        expect(res.statusCode).toBe(500);
+        expect(JSON.stringify(res.body)).not.toContain('legacy plaintext');
     });
 });

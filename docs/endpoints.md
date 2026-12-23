@@ -21,6 +21,9 @@
 
 ## 3. Answers Routes `routes/answers.ts`
 
+Answer text is encrypted at rest in `answers.answer_text`; authenticated API responses
+continue to return plaintext. Answer length and other metadata are not encrypted.
+
 |    | Method | Endpoint                                    | Description                           | Auth? | Body                                                                |
 |----|--------|---------------------------------------------|---------------------------------------|-------|---------------------------------------------------------------------|
 | ✔️ | POST   | /v1/answers/question/:questionId/year/:year | Save answer by question ID and year   | 🔒    | `{ "content": "string" }`                                           |
