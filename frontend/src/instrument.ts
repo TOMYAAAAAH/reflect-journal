@@ -1,5 +1,19 @@
 import * as Sentry from '@sentry/react';
 
+function redactSensitiveFields(value: unknown): void {
+    if (typeof value !== 'object' || value === null) {
+        return;
+    }
+
+    for (const [key, child] of Object.entries(value)) {
+        if (/^(?:password\d*|content|answer[_-]?text)$/i.test(key)) {
+            Reflect.set(value, key, '[redacted]');
+        } else {
+            redactSensitiveFields(child);
+        }
+    }
+}
+
 Sentry.init({
     dsn: import.meta.env.VITE_SENTRY_DSN,
     environment: import.meta.env.MODE,
@@ -7,7 +21,7 @@ Sentry.init({
     integrations: [
         Sentry.browserTracingIntegration(),
         Sentry.replayIntegration(),
-        Sentry.feedbackIntegration(),
+        Sentry.consoleLoggingIntegration({ levels: ["log", "warn", "error"] }),
     ],
     tracesSampleRate: 0.1,
     tracePropagationTargets: [new URL(import.meta.env.VITE_API_URL).origin],
@@ -27,12 +41,11 @@ Sentry.init({
             typeof error.status === 'number' && error.status >= 400 && error.status < 500) {
             return null;
         }
-        delete event.message;
-        delete event.logentry;
-        delete event.extra;
-        for (const exception of event.exception?.values ?? []) {
-            exception.value = '[redacted]';
-        }
+        redactSensitiveFields(event);
         return event;
+    },
+    beforeSendLog(log) {
+        redactSensitiveFields(log);
+        return log;
     },
 });

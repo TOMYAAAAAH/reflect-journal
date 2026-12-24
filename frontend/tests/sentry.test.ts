@@ -5,6 +5,7 @@ vi.mock('@sentry/react', () => ({
     init: vi.fn(),
     browserTracingIntegration: vi.fn(() => ({name: 'BrowserTracing'})),
     replayIntegration: vi.fn(() => ({name: 'Replay'})),
+    consoleLoggingIntegration: vi.fn(() => ({name: 'ConsoleLogging'})),
     feedbackIntegration: vi.fn(() => ({name: 'Feedback'})),
 }));
 
@@ -15,35 +16,52 @@ describe('Sentry privacy', () => {
         await import('../src/instrument');
     });
 
-    it('removes error messages and extra data while preserving stack traces', () => {
+    it('redacts sensitive fields while preserving useful error details', () => {
         const options = vi.mocked(Sentry.init).mock.calls[0][0]!;
         const event = {
-            message: 'password',
-            extra: {body: 'private answer'},
-            exception: {values: [{type: 'Error', value: 'private answer', stacktrace: {frames: [{filename: 'app.js'}]}}]},
+            message: 'Request failed',
+            extra: {content: 'private answer', password: 'secret'},
+            exception: {values: [{type: 'Error', value: 'Network error', stacktrace: {frames: [{filename: 'app.js'}]}}]},
         };
         const result = options.beforeSend!(event, {});
 
         expect(result).toMatchObject({
-            exception: {values: [{type: 'Error', value: '[redacted]', stacktrace: {frames: [{filename: 'app.js'}]}}]},
+            message: 'Request failed',
+            extra: {content: '[redacted]', password: '[redacted]'},
+            exception: {values: [{type: 'Error', value: 'Network error', stacktrace: {frames: [{filename: 'app.js'}]}}]},
         });
-        expect(result).not.toHaveProperty('message');
-        expect(result).not.toHaveProperty('extra');
         expect(options.dataCollection?.httpBodies).toEqual([]);
         expect(options.maxBreadcrumbs).toBe(0);
     });
 
-    it('does not report expected client response errors', () => {
+    it('redacts sensitive fields in logs without removing the log message', () => {
         const options = vi.mocked(Sentry.init).mock.calls[0][0]!;
-        expect(options.beforeSend!({}, {originalException: {status: 401}})).toBeNull();
+        const log = {
+            level: 'error' as const,
+            message: 'Request failed',
+            attributes: {content: 'private answer', password: 'secret'},
+        };
+
+        expect(options.beforeSendLog!(log)).toEqual({
+            level: 'error',
+            message: 'Request failed',
+            attributes: {content: '[redacted]', password: '[redacted]'},
+        });
     });
 
-    it('enables tracing, replay, and feedback with limited sampling and API-only trace headers', () => {
+    it('does not report expected client response errors', () => {
+        const options = vi.mocked(Sentry.init).mock.calls[0][0]!;
+        expect(options.beforeSend!({
+            type: undefined
+        }, {originalException: {status: 401}})).toBeNull();
+    });
+
+    it('enables tracing, replay, and console logging with limited sampling and API-only trace headers', () => {
         const options = vi.mocked(Sentry.init).mock.calls[0][0]!;
 
         expect(Sentry.browserTracingIntegration).toHaveBeenCalledOnce();
         expect(Sentry.replayIntegration).toHaveBeenCalledOnce();
-        expect(Sentry.feedbackIntegration).toHaveBeenCalledOnce();
+        expect(Sentry.consoleLoggingIntegration).toHaveBeenCalledOnce();
         expect(options.tracesSampleRate).toBe(0.1);
         expect(options.tracePropagationTargets).toEqual(['http://localhost:3000']);
         expect(options.replaysSessionSampleRate).toBe(0.1);
