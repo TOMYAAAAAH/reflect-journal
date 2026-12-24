@@ -2,6 +2,7 @@ import Button from "../components/buttons/Button.tsx";
 import ThemeSelector from "../components/buttons/ThemeSelector.tsx";
 import {ArrowRight, Sparkles} from "lucide-react";
 import BasicHeader from "../components/BasicHeader.tsx";
+import {showToast, ToastSeverity} from "../services/toast.ts";
 
 const paletteTokens = [
     {name: "Background", token: "--palette-background"},
@@ -66,6 +67,20 @@ export default function Dev() {
                                     <code className="block truncate text-xs text-text-secondary">{token}</code>
                                 </span>
                             </div>
+                        ))}
+                    </div>
+                </section>
+
+                <section aria-labelledby="toasts-heading">
+                    <h2 id="toasts-heading" className="mb-3 text-xl font-semibold">Toasts</h2>
+                    <div className="flex flex-wrap gap-3">
+                        {Object.values(ToastSeverity).map(severity => (
+                            <Button key={severity} variant="quiet" label={`Toast ${severity}`}
+                                    onClick={() => showToast({
+                                        title: `Toast ${severity}`,
+                                        label: "Ceci est une notification de test.",
+                                        severity,
+                                    })}/>
                         ))}
                     </div>
                 </section>

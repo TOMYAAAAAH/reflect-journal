@@ -6,6 +6,8 @@ import {useAuth} from "../hooks/useAuth.ts";
 import {Eye, EyeOff} from "lucide-react";
 import Button from "../components/buttons/Button.tsx";
 import BasicHeader from "../components/BasicHeader.tsx";
+import {showToast, ToastSeverity} from "../services/toast.ts";
+import {showRequestError} from "../services/requestErrors.ts";
 
 export default function Login() {
 
@@ -17,6 +19,7 @@ export default function Login() {
     const {login} = useAuth();
 
     const registerMutation = useMutation({
+        meta: {handlesErrors: true},
         mutationFn: (user: { email: string; password: string }) =>
             api('/login',
                 {
@@ -29,7 +32,15 @@ export default function Login() {
             navigate("/");
         },
         onError: (err) => {
-            alert(err?.message || 'Échec de la connexion');
+            if (typeof err === 'object' && err !== null && 'status' in err && err.status === 401) {
+                showToast({
+                    title: 'Échec de la connexion',
+                    label: 'Adresse e-mail ou mot de passe incorrect.',
+                    severity: ToastSeverity.Warning,
+                });
+            } else {
+                showRequestError(err);
+            }
         },
     });
 

@@ -2,8 +2,10 @@ import type {Answer} from "../types/Answer.ts";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {deleteAnswer as deleteAnswerRequest, saveAnswer as saveAnswerRequest} from "../services/answers.ts";
 import {useRef, useState} from "react";
-import {Check, Pencil, RefreshCw, TriangleAlert} from "lucide-react";
+import {Check, Pencil} from "lucide-react";
 import Button from "./buttons/Button.tsx";
+import getMonthFromNumber from "../utils/getMonthFromNumber.ts";
+import {showToast, ToastSeverity} from "../services/toast.ts";
 
 export default function AnswerInput({answers, questionId, month, day}: {
     answers: Answer[],
@@ -15,8 +17,6 @@ export default function AnswerInput({answers, questionId, month, day}: {
     const DEBOUNCE_MS = 2000;
 
     const [answerTextByYear, setAnswerTextByYear] = useState<Record<number, string>>({})
-    const [isSavingByYear, setIsSavingByYear] = useState<Record<number, boolean>>({})
-    const [isErrorByYear, setIsErrorByYear] = useState<Record<number, boolean>>({})
 
     const autoResize = (element: HTMLTextAreaElement) => {
         if (!element) return
@@ -44,7 +44,6 @@ export default function AnswerInput({answers, questionId, month, day}: {
 
     function debounceSave(answer: Answer, newText: string, delay: number = DEBOUNCE_MS) {
 
-        setIsSavingByYear(v => ({...v, [answer.year]: true}))
         clearTimeout(timers.current[answer.year])
 
         timers.current[answer.year] = setTimeout(() => {
@@ -59,7 +58,6 @@ export default function AnswerInput({answers, questionId, month, day}: {
     function saveNewAnswer(answer: Answer, newText: string) {
 
         if (newText === answer.answer_text) { // same as before
-            setIsSavingByYear(v => ({...v, [answer.year]: false}))
             return
         }
 
@@ -69,7 +67,6 @@ export default function AnswerInput({answers, questionId, month, day}: {
         }
 
         if (!newText) { // value not init
-            setIsSavingByYear(v => ({...v, [answer.year]: false}))
             return
         }
 
@@ -77,37 +74,37 @@ export default function AnswerInput({answers, questionId, month, day}: {
     }
 
     const saveAnswer = useMutation({
+        meta: {handlesErrors: true},
         mutationFn: (data: { year: number, answer_text: string }) =>
             saveAnswerRequest(questionId, data.year, data.answer_text),
-        onSuccess: (_data, data) => {
-            apiSuccess(data.year)
-        },
-        onError: (_data, data) => {
-            apiError(data.year, _data)
+        onSuccess: apiSuccess,
+        onError: (error, data) => {
+            apiError(data.year, error)
         }
     })
 
     const deleteAnswer = useMutation({
+        meta: {handlesErrors: true},
         mutationFn: (data: { year: number }) =>
             deleteAnswerRequest(questionId, data.year),
-        onSuccess: (_data, data) => {
-            apiSuccess(data.year)
-        },
-        onError: (_data, data) => {
-            apiError(data.year, _data)
+        onSuccess: apiSuccess,
+        onError: (error, data) => {
+            apiError(data.year, error)
         }
     })
 
     const qc = useQueryClient()
 
-    function apiSuccess(year: number) {
+    function apiSuccess() {
         qc.invalidateQueries({queryKey: ['answers', month, day]})
-        setIsSavingByYear(v => ({...v, [year]: false}))
-        setIsErrorByYear(v => ({...v, [year]: false}))
     }
 
     function apiError(year: number, error: Error) {
-        setIsErrorByYear(v => ({...v, [year]: true}))
+        showToast({
+            title: "Erreur d'enregistrement",
+            label: `L'entrée du ${day} ${getMonthFromNumber(month).toLowerCase()} ${year} n'a pas été enregistrée. Réessaye.`,
+            severity: ToastSeverity.Danger,
+        })
         console.error(error)
     }
 
@@ -129,14 +126,7 @@ export default function AnswerInput({answers, questionId, month, day}: {
                      }}
                 >
                     <div className="flex w-full items-center justify-between">
-                        <p className="flex items-center gap-1 py-1">{answer.year}
-                            {isErrorByYear[answer.year] ?
-                                <TriangleAlert aria-hidden="true" className="size-3" /> :
-                                isSavingByYear[answer.year] ?
-                                    <RefreshCw aria-hidden="true" className="size-3 animate-spin" /> :
-                                    <Check aria-hidden="true" className="size-3 animate-temporary-confirm-check opacity-0" />
-                            }
-                        </p>
+                        <p className="py-1">{answer.year}</p>
                         <Button
                             label="Valider"
                             icon={Check}

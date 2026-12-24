@@ -2,6 +2,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {MemoryRouter} from 'react-router-dom';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import Register from '../src/routes/Register';
+import {dismissToast, getToast} from '../src/services/toast';
 
 const mutation = vi.hoisted(() => ({
     error: null as Error | null,
@@ -26,10 +27,11 @@ function renderRegister() {
 describe('registration errors', () => {
     afterEach(() => {
         mutation.error = null;
+        dismissToast();
         vi.unstubAllGlobals();
     });
 
-    it('shows an inline message without a browser alert for an existing account', () => {
+    it('shows a toast without an inline message or browser alert for an existing account', () => {
         const alert = vi.fn();
         vi.stubGlobal('alert', alert);
         mutation.error = Object.assign(new Error('Conflict'), {status: 409});
@@ -37,12 +39,15 @@ describe('registration errors', () => {
         const html = renderRegister();
         mutation.onError(mutation.error);
 
-        expect(html).toContain('role="alert"');
-        expect(html).toContain('Un compte existe déjà avec cette adresse e-mail.');
+        expect(html).not.toContain('Un compte existe déjà avec cette adresse e-mail.');
+        expect(getToast()).toMatchObject({
+            label: 'Un compte existe déjà avec cette adresse e-mail.',
+            severity: 'warning',
+        });
         expect(alert).not.toHaveBeenCalled();
     });
 
-    it('keeps the existing alert for other errors', () => {
+    it('shows a generic toast for other errors', () => {
         const alert = vi.fn();
         vi.stubGlobal('alert', alert);
         mutation.error = Object.assign(new Error('Server error'), {status: 500});
@@ -51,6 +56,7 @@ describe('registration errors', () => {
         mutation.onError(mutation.error);
 
         expect(html).not.toContain('Un compte existe déjà avec cette adresse e-mail.');
-        expect(alert).toHaveBeenCalledWith('Server error');
+        expect(alert).not.toHaveBeenCalled();
+        expect(getToast()).toMatchObject({title: 'Erreur inconnue', severity: 'danger'});
     });
 });

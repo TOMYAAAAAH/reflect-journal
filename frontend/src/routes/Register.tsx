@@ -8,6 +8,8 @@ import Button from "../components/buttons/Button.tsx";
 import BasicHeader from "../components/BasicHeader.tsx";
 import {isValidEmail} from "../services/email.ts";
 import {getPasswordRules} from "../services/password.ts";
+import {showToast, ToastSeverity} from "../services/toast.ts";
+import {showRequestError} from "../services/requestErrors.ts";
 
 
 export default function Register() {
@@ -26,6 +28,7 @@ export default function Register() {
     const {login} = useAuth();
 
     const registerMutation = useMutation({
+        meta: {handlesErrors: true},
         mutationFn: (user: { email: string; password: string }) =>
             api('/register',
                 {
@@ -35,11 +38,17 @@ export default function Register() {
             ),
         onSuccess: (data: { token: string }) => {
             login(data.token);
-            navigate("/");
+            navigate("/welcome");
         },
         onError: (err) => {
-            if (!('status' in err && err.status === 409)) {
-                alert(err?.message || "Échec de l'inscription");
+            if (typeof err === 'object' && err !== null && 'status' in err && err.status === 409) {
+                showToast({
+                    title: 'Compte existant',
+                    label: 'Un compte existe déjà avec cette adresse e-mail.',
+                    severity: ToastSeverity.Warning,
+                });
+            } else {
+                showRequestError(err);
             }
         },
     });
@@ -57,11 +66,6 @@ export default function Register() {
             <BasicHeader/>
 
             <form className={'flex flex-col gap-4 p-8'} onSubmit={handleSubmit}>
-                {registerMutation.error && 'status' in registerMutation.error && registerMutation.error.status === 409 && (
-                    <div role="alert" className="rounded-xl bg-orange-100 p-4 text-orange-900 dark:bg-orange-950 dark:text-orange-200">
-                        Un compte existe déjà avec cette adresse e-mail.
-                    </div>
-                )}
                 <div>
                     <input name={'email'} value={email} onChange={e => setEmail(e.target.value)} placeholder="Adresse e-mail" autoComplete={'email'} required={true}
                            aria-label="Adresse e-mail" aria-describedby="email-rule"

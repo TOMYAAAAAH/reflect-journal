@@ -10,7 +10,7 @@ export default async function authenticationRoutes(fastify: FastifyInstance) {
 
         const user = await prisma.users.findUnique({ where: { email: email } });
 
-        if (!user) return reply.status(400).send({ error: 'No user with that email' });
+        if (!user) return reply.status(401).send({ error: 'Invalid credentials' });
 
         const valid = await bcrypt.compare(password, user.password);
         if (!valid) return reply.status(401).send({ error: 'Invalid credentials' });

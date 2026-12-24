@@ -2,7 +2,9 @@ import type {Question} from "../types/Question.ts";
 import getMonthFromNumber from "../utils/getMonthFromNumber.ts";
 import type {Day} from "../types/Day.ts";
 
-export default function Question({question, day, isLoading, error}: { question: Question | undefined, day: Day, isLoading: boolean, error: Error | null }) {
+export default function Question({question, day, isLoading, isError}: {
+    question: Question | undefined, day: Day, isLoading: boolean, isError: boolean
+}) {
     return (
         <div className={'flex items-center gap-6 py-6'}>
             <div className={'flex flex-col items-center'}>
@@ -10,10 +12,10 @@ export default function Question({question, day, isLoading, error}: { question: 
                 <p className={'text-8xl font-bold'}>{day.day} </p>
             </div>
 
-            <p className={'text-lg text-center grow'}>
+            <p className={'text-lg text-center grow'} role={isError ? 'alert' : undefined}>
 
             {isLoading && "Loading..."}
-            {error && "Error loading question"}
+            {isError && "Échec du chargement de la question, réessaye plus tard."}
             {question && question.question_text}
 
             </p>

@@ -1,17 +1,24 @@
 import {useQuery, useQueryClient} from "@tanstack/react-query";
 import {api} from "../api/client.ts";
 import type {User} from "../types/User.ts";
+import {showToast, ToastSeverity} from "../services/toast.ts";
 
 type UserDto = {
     user: User
 }
 
-async function fetchMe(): Promise<UserDto | null> {
-    try {
-        return await api("/me");
-    } catch {
-        return null; // if not logged in or error
-    }
+async function fetchMe(): Promise<UserDto> {
+    return api("/me");
+}
+
+export function handleAuthError(error: unknown): boolean {
+    if (typeof error !== 'object' || error === null || !('status' in error) || error.status !== 401) return false;
+    showToast({
+        title: 'Session expirée',
+        label: 'Connectez-vous à nouveau pour accéder à votre compte.',
+        severity: ToastSeverity.Warning,
+    });
+    return true;
 }
 
 export function useAuth() {
@@ -26,6 +33,7 @@ export function useAuth() {
     const query = useQuery({
         queryKey: ["me"],
         queryFn: fetchMe,
+        meta: {handleError: handleAuthError},
         staleTime: 5 * 60 * 1000, // cache for 5 min
         refetchOnWindowFocus: false,
         retry: false, // don’t retry if 401

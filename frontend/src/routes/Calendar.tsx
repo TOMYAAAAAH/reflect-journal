@@ -7,11 +7,13 @@ import listAllDays from "../utils/listAllDays.ts";
 import {useEffect, useRef} from "react";
 import CalendarHeader from "../components/CalendarHeader.tsx";
 import Footer from "../components/Footer.tsx";
+import {useAuth} from "../hooks/useAuth.ts";
 
 export default function Calendar() {
 
     const allDays = listAllDays();
     const navigate = useNavigate();
+    const {isAuthenticated} = useAuth();
 
     const year = new Date().getFullYear();
 
@@ -27,11 +29,12 @@ export default function Calendar() {
 
     const {data} = useQuery({
         queryKey: ['calendar', year],
-        queryFn: fetchCalendar
+        queryFn: fetchCalendar,
+        enabled: isAuthenticated,
     });
 
     function isDayFilled(month: number, day: number): boolean {
-        return data?.dates[month]?.includes(day) || false;
+        return isAuthenticated && (data?.dates[month]?.includes(day) || false);
     }
 
 

@@ -1,0 +1,74 @@
+import {renderToStaticMarkup} from 'react-dom/server';
+import {beforeEach, describe, expect, it, vi} from 'vitest';
+import Day from '../src/routes/Day';
+
+const state = vi.hoisted(() => ({
+    question: {data: undefined as unknown, isLoading: false, isError: false},
+    answers: {data: undefined as unknown, isLoading: false, isError: false},
+    isAuthenticated: true,
+}));
+
+vi.mock('@tanstack/react-query', () => ({
+    useQuery: ({queryKey}: {queryKey: string[]}) =>
+        queryKey[0] === 'question' ? state.question : state.answers,
+}));
+vi.mock('react-router-dom', () => ({useParams: () => ({})}));
+vi.mock('../src/hooks/useDayContext.ts', () => ({
+    useDayContext: () => ({currentDay: {month: 3, day: 12}, setCurrentDay: vi.fn()}),
+}));
+vi.mock('../src/hooks/useAuth.ts', () => ({
+    useAuth: () => ({isAuthenticated: state.isAuthenticated, isLoading: false}),
+}));
+vi.mock('../src/components/CalendarHeader.tsx', () => ({default: () => null}));
+vi.mock('../src/components/Footer.tsx', () => ({default: () => null}));
+vi.mock('../src/components/AnswerConnect.tsx', () => ({default: () => <p>Connect</p>}));
+vi.mock('../src/components/AnswerInput.tsx', () => ({default: () => <p>Answers loaded</p>}));
+
+describe('day loading errors', () => {
+    beforeEach(() => {
+        state.question = {data: {question: {id: 1, question_text: 'Ma question'}}, isLoading: false, isError: false};
+        state.answers = {data: {answers: []}, isLoading: false, isError: false};
+        state.isAuthenticated = true;
+    });
+
+    it('shows a message in place of a failed question', () => {
+        state.question = {data: undefined, isLoading: false, isError: true};
+
+        const html = renderToStaticMarkup(<Day today={false}/>);
+
+        expect(html).toContain('Échec du chargement de la question, réessaye plus tard.');
+        expect(html).not.toContain('Ma question');
+        expect(html).not.toContain('Échec du chargement de la réponse');
+    });
+
+    it('shows a message in place of failed answers', () => {
+        state.answers = {data: undefined, isLoading: false, isError: true};
+
+        const html = renderToStaticMarkup(<Day today={false}/>);
+
+        expect(html).toContain('Ma question');
+        expect(html).toContain('Échec du chargement de la réponse, réessaye plus tard.');
+        expect(html).not.toContain('Answers loaded');
+    });
+
+    it('keeps already loaded data visible after a refetch fails', () => {
+        state.question.isError = true;
+        state.answers.isError = true;
+
+        const html = renderToStaticMarkup(<Day today={false}/>);
+
+        expect(html).toContain('Ma question');
+        expect(html).toContain('Answers loaded');
+        expect(html).not.toContain('Échec du chargement');
+    });
+
+    it('does not show an answer error to unauthenticated users', () => {
+        state.isAuthenticated = false;
+        state.answers = {data: undefined, isLoading: false, isError: true};
+
+        const html = renderToStaticMarkup(<Day today={false}/>);
+
+        expect(html).toContain('Connect');
+        expect(html).not.toContain('Échec du chargement de la réponse');
+    });
+});

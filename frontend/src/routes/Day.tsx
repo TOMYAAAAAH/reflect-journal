@@ -67,14 +67,14 @@ export default function Day({today}: { today: boolean }) {
     const isUrlValid = validateDay(day);
     const {isAuthenticated, isLoading} = useAuth()
 
-    const {data: questionData, isLoading: questionIsLoading, error: questionError} = useQuery({
+    const {data: questionData, isLoading: questionIsLoading, isError: questionIsError} = useQuery({
         queryKey: ['question', day.month, day.day],
         queryFn: () => api(`/questions/${dayUrl}`),
         enabled: isUrlValid,
         staleTime: STALE_TIME
     });
 
-    const {data: answersData, isLoading: answersIsLoading, error: answersError} = useQuery({
+    const {data: answersData, isLoading: answersIsLoading, isError: answersIsError} = useQuery({
         queryKey: ['answers', day.month, day.day],
         queryFn: () => api(`/answers/${dayUrl}`),
         enabled: isUrlValid && isAuthenticated,
@@ -110,13 +110,14 @@ export default function Day({today}: { today: boolean }) {
                     <Question question={questionData ? questionData.question : undefined}
                               day={day}
                               isLoading={questionIsLoading}
-                              error={questionError}/>
+                              isError={questionIsError && !questionData}/>
 
                 {isAuthenticated &&
                     <>
                         {answersIsLoading && <p>Loading...</p>}
-                        {answersError && <p>Error loading answers</p>}
-                        {answersData && (
+                        {answersIsError && !answersData &&
+                            <p role="alert">Échec du chargement des réponses, réessaye plus tard.</p>}
+                        {answersData && questionData && (
                             <>
                                 <AnswerInput
                                     key={`${day.month}-${day.day}`}

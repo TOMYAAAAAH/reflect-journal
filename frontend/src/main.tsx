@@ -16,6 +16,11 @@ import NotFound from "./routes/NotFound.tsx";
 import Layout from "./Layout.tsx";
 import OnBoarding from "./routes/OnBoarding.tsx";
 import Dev from "./routes/Dev.tsx";
+import ToastContainer from "./components/Toast.tsx";
+import AppErrorBoundary from "./components/AppErrorBoundary.tsx";
+import {queryClient} from "./api/queryClient.ts";
+import {showUnknownError} from "./services/toast.ts";
+import {QueryClientProvider} from "@tanstack/react-query";
 
 const router = createBrowserRouter([
     {path: "/dev", element: <Dev/>},
@@ -35,12 +40,6 @@ const router = createBrowserRouter([
     },
 ]);
 
-const queryClient = new QueryClient()
-
-
-// TANSTACK
-import {QueryClientProvider, QueryClient} from "@tanstack/react-query";
-
 declare global {
     interface Window {
         __TANSTACK_QUERY_CLIENT__:
@@ -52,14 +51,26 @@ window.__TANSTACK_QUERY_CLIENT__ = queryClient;
 
 import { DayProvider } from "./contexts/GlobalProvider.tsx";
 
+window.addEventListener('error', showUnknownError);
+window.addEventListener('unhandledrejection', showUnknownError);
+
 createRoot(document.getElementById('root')!, {
-    onUncaughtError: Sentry.reactErrorHandler(),
+    onUncaughtError: (error, errorInfo) => {
+        Sentry.reactErrorHandler()(error, errorInfo);
+        showUnknownError();
+    },
 }).render(
     <StrictMode>
-        <QueryClientProvider client={queryClient}>
-            <DayProvider>
-                <RouterProvider router={router} onError={(error) => Sentry.captureException(error)}/>
-            </DayProvider>
-        </QueryClientProvider>
+        <ToastContainer/>
+        <AppErrorBoundary>
+            <QueryClientProvider client={queryClient}>
+                <DayProvider>
+                    <RouterProvider router={router} onError={(error) => {
+                        Sentry.captureException(error);
+                        showUnknownError();
+                    }}/>
+                </DayProvider>
+            </QueryClientProvider>
+        </AppErrorBoundary>
     </StrictMode>,
 )

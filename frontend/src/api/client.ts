@@ -1,6 +1,13 @@
 const BASE_URL = import.meta.env.VITE_API_URL;
 const API_VERSION = import.meta.env.VITE_API_VERSION || "/v1";
 
+export class NetworkError extends Error {
+    constructor(cause: unknown) {
+        super('Unable to reach the server', {cause});
+        this.name = 'NetworkError';
+    }
+}
+
 export async function api(path: string, options: RequestInit = {}) {
 
     const token = localStorage.getItem('token');
@@ -13,11 +20,17 @@ export async function api(path: string, options: RequestInit = {}) {
 
     const url = BASE_URL + API_VERSION + path;
 
-    const res = await fetch(url, {
-        ...options,
-        headers,
-        body: options.body ?? undefined,
-    });
+    let res: Response;
+    try {
+        res = await fetch(url, {
+            ...options,
+            headers,
+            body: options.body ?? undefined,
+        });
+    } catch (error) {
+        if (error instanceof TypeError) throw new NetworkError(error);
+        throw error;
+    }
 
     let data: any;
     try {
