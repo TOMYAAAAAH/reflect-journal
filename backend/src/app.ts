@@ -12,7 +12,7 @@ export function buildApp(): FastifyInstance {
     app.register(cors, {
         origin: process.env.NODE_ENV === 'development'
             ? true
-            : ['https://journal.tomalmarcha.fr'],
+            : ['https://journal.tomalmarcha.fr', 'https://backoffice.journal.tomalmarcha.fr'],
         methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     });
 
