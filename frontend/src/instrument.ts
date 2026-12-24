@@ -4,6 +4,15 @@ Sentry.init({
     dsn: import.meta.env.VITE_SENTRY_DSN,
     environment: import.meta.env.MODE,
     maxBreadcrumbs: 0,
+    integrations: [
+        Sentry.browserTracingIntegration(),
+        Sentry.replayIntegration(),
+        Sentry.feedbackIntegration(),
+    ],
+    tracesSampleRate: 0.1,
+    tracePropagationTargets: [new URL(import.meta.env.VITE_API_URL).origin],
+    replaysSessionSampleRate: 0.1,
+    replaysOnErrorSampleRate: 1.0,
     dataCollection: {
         userInfo: false,
         cookies: false,
