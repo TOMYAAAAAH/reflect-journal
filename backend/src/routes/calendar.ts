@@ -1,6 +1,5 @@
-import {FastifyInstance, FastifyReply, FastifyRequest} from 'fastify';
+import {FastifyInstance} from 'fastify';
 import {prisma} from '../prisma/prisma';
-import getValidatedPlaylistId from '../helper/validatePlaylistId';
 import {getUserIdFromToken} from "../helper/getUserIdFromToken";
 import {captureServerError} from '../helper/captureServerError';
 
