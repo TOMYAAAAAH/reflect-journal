@@ -112,9 +112,16 @@ export default function Day({today}: { today: boolean }) {
                               isLoading={questionIsLoading}
                               isError={questionIsError && !questionData}/>
 
+                {(isLoading || (isAuthenticated && (answersIsLoading || (questionIsLoading && answersData)))) && (
+                    <div className="flex flex-col gap-3 rounded-xl bg-primary-1 p-3" role="status"
+                         aria-label="Chargement des réponses">
+                        <div className="h-5 w-16 rounded bg-primary-2 motion-safe:animate-pulse" aria-hidden="true"/>
+                        <div className="h-4 w-3/4 rounded bg-primary-2 motion-safe:animate-pulse" aria-hidden="true"/>
+                    </div>
+                )}
+
                 {isAuthenticated &&
                     <>
-                        {answersIsLoading && <p>Loading...</p>}
                         {answersIsError && !answersData &&
                             <p role="alert">Échec du chargement des réponses, réessaye plus tard.</p>}
                         {answersData && questionData && (

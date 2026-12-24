@@ -12,13 +12,17 @@ export default function Question({question, day, isLoading, isError}: {
                 <p className={'text-8xl font-bold'}>{day.day} </p>
             </div>
 
-            <p className={'text-lg text-center grow'} role={isError ? 'alert' : undefined}>
-
-            {isLoading && "Loading..."}
-            {isError && "Échec du chargement de la question, réessaye plus tard."}
-            {question && question.question_text}
-
-            </p>
+            {isLoading ? (
+                <div className="flex grow flex-col items-center gap-2" role="status" aria-label="Chargement de la question">
+                    <div className="h-6 w-full rounded bg-background-surface motion-safe:animate-pulse" aria-hidden="true"/>
+                    <div className="h-6 w-3/4 rounded bg-background-surface motion-safe:animate-pulse" aria-hidden="true"/>
+                </div>
+            ) : (
+                <p className={'text-lg text-center grow'} role={isError ? 'alert' : undefined}>
+                    {isError && "Échec du chargement de la question, réessaye plus tard."}
+                    {question && question.question_text}
+                </p>
+            )}
         </div>
     );
 }
