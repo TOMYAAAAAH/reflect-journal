@@ -1,6 +1,7 @@
 import {FastifyInstance} from 'fastify';
 import {prisma} from '../prisma/prisma';
 import getValidatedPlaylistId from '../helper/validatePlaylistId';
+import {captureServerError} from '../helper/captureServerError';
 
 export default async function questionsRoutes(fastify: FastifyInstance) {
 
@@ -35,6 +36,7 @@ export default async function questionsRoutes(fastify: FastifyInstance) {
 
         } catch (err) {
             console.error(err);
+            captureServerError(err, request);
             return reply.status(500).send({error: 'Failed to fetch question'});
         }
     });

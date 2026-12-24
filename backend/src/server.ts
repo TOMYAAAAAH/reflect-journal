@@ -1,7 +1,6 @@
-import dotenv from 'dotenv';
+import './instrument';
+import * as Sentry from '@sentry/node';
 import {buildApp} from "./app";
-
-dotenv.config();
 
 const fastify = buildApp();
 
@@ -13,6 +12,8 @@ const start = async (): Promise<void> => {
         console.log(`📚 Documentation available at http://localhost:${port}/documentation`);
     } catch (err) {
         fastify.log.error(err);
+        Sentry.captureException(err, {tags: {sensitive: 'true'}});
+        await Sentry.flush(2000);
         process.exit(1);
     }
 };

@@ -4,6 +4,7 @@ import swagger from '@fastify/swagger';
 import swaggerUI from '@fastify/swagger-ui';
 import routes from './routes';
 import fastifyJwt from "@fastify/jwt";
+import {captureServerError} from './helper/captureServerError';
 export function buildApp(): FastifyInstance {
     const app: FastifyInstance = Fastify({
         logger: {level: 'error'},
@@ -45,10 +46,14 @@ export function buildApp(): FastifyInstance {
         },
     });
 
-    app.setErrorHandler(async (error: Error, _request, reply) => {
+    app.setErrorHandler(async (error: Error, request, reply) => {
         // Log and respond
         app.log.error(error);
-        reply.status(500).send({
+        const statusCode = 'statusCode' in error ? error.statusCode : undefined;
+        if (typeof statusCode !== 'number' || statusCode >= 500) {
+            captureServerError(error, request);
+        }
+        await reply.status(500).send({
             error: 'Internal Server Error',
             message: process.env.NODE_ENV === 'development' ? error.message : undefined
         });

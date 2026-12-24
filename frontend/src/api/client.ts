@@ -32,7 +32,6 @@ export async function api(path: string, options: RequestInit = {}) {
         err.statusText = res.statusText;
         err.route = url;
         err.method = options.method;
-        err.body = options.body;
         throw err;
     }
 

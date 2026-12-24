@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 const contentSecurityPolicy = [
   "default-src 'none'",
   "base-uri 'self'",
-  "connect-src 'self' https://api.journal.tomalmarcha.fr",
+  "connect-src 'self' https://api.journal.tomalmarcha.fr https://o4512656270491648.ingest.de.sentry.io",
   "font-src 'self'",
   "form-action 'self'",
   "frame-src 'none'",

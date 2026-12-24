@@ -18,6 +18,15 @@ not contain plaintext answers; migrating older answers requires a separate scrip
 Run backend and frontend commands from their respective directories so their
 environment files are loaded.
 
+Sentry reports unexpected frontend errors and backend server errors when
+`VITE_SENTRY_DSN` and `SENTRY_DSN` are configured. Request bodies and
+breadcrumbs are excluded; frontend error messages and messages from login,
+registration, and answer submission are redacted. Tracing, logs, and session
+replay are not enabled. The frontend DSN is public and is embedded at build time.
+The frontend deployment workflow sets its DSN at build time. For the backend,
+set `SENTRY_DSN` and `NODE_ENV=production` in the hosting environment; the
+deployment workflow does not upload the local `.env` file.
+
 ## Frontend colors
 
 The light and dark palettes are defined in `frontend/src/index.css`. Use the

@@ -3,6 +3,7 @@ import {prisma} from '../prisma/prisma';
 import {getUserIdFromToken} from "../helper/getUserIdFromToken";
 import getValidatedPlaylistId from '../helper/validatePlaylistId';
 import {createAnswerEncryptionService} from '../services/answer-encryption';
+import {captureServerError} from '../helper/captureServerError';
 
 export default async function answersRoutes(fastify: FastifyInstance) {
     const answerEncryption = createAnswerEncryptionService(process.env.ANSWER_ENCRYPTION_KEY);
@@ -72,6 +73,7 @@ export default async function answersRoutes(fastify: FastifyInstance) {
 
         } catch (err) {
             console.error(err);
+            captureServerError(err, request);
             return reply.status(500).send({error: 'Failed to fetch question'});
         }
     })
@@ -159,6 +161,7 @@ export default async function answersRoutes(fastify: FastifyInstance) {
             return reply.status(200).send({answer: {...answer, answer_text: content}});
         } catch (err) {
             console.error(err);
+            captureServerError(err, request);
             return reply.status(500).send({error: 'Failed to post answer'});
         }
     })
@@ -203,6 +206,7 @@ export default async function answersRoutes(fastify: FastifyInstance) {
 
         } catch (err) {
             console.error(err);
+            captureServerError(err, request);
             return reply.status(500).send({error: 'Failed to post answer'});
         }
     })

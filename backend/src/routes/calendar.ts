@@ -2,6 +2,7 @@ import {FastifyInstance, FastifyReply, FastifyRequest} from 'fastify';
 import {prisma} from '../prisma/prisma';
 import getValidatedPlaylistId from '../helper/validatePlaylistId';
 import {getUserIdFromToken} from "../helper/getUserIdFromToken";
+import {captureServerError} from '../helper/captureServerError';
 
 export default async function calendarRoutes(fastify: FastifyInstance) {
 
@@ -53,6 +54,7 @@ export default async function calendarRoutes(fastify: FastifyInstance) {
 
         } catch (err) {
             console.error(err);
+            captureServerError(err, request);
             return reply.status(500).send({error: 'Failed to get calendar'});
         }
     });

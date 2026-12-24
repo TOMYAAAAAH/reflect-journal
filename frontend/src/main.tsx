@@ -1,5 +1,7 @@
+import './instrument.ts'
 import {StrictMode} from 'react'
 import {createRoot} from 'react-dom/client'
+import * as Sentry from '@sentry/react'
 import './index.css'
 import {createBrowserRouter, RouterProvider} from "react-router-dom";
 
@@ -50,11 +52,13 @@ window.__TANSTACK_QUERY_CLIENT__ = queryClient;
 
 import { DayProvider } from "./contexts/GlobalProvider.tsx";
 
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById('root')!, {
+    onUncaughtError: Sentry.reactErrorHandler(),
+}).render(
     <StrictMode>
         <QueryClientProvider client={queryClient}>
             <DayProvider>
-                <RouterProvider router={router}/>
+                <RouterProvider router={router} onError={(error) => Sentry.captureException(error)}/>
             </DayProvider>
         </QueryClientProvider>
     </StrictMode>,
