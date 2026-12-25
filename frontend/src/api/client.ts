@@ -1,3 +1,5 @@
+import * as Sentry from '@sentry/react';
+
 const BASE_URL = import.meta.env.VITE_API_URL;
 const API_VERSION = import.meta.env.VITE_API_VERSION || "/v1";
 
@@ -28,7 +30,18 @@ export async function api(path: string, options: RequestInit = {}) {
             body: options.body ?? undefined,
         });
     } catch (error) {
-        if (error instanceof TypeError) throw new NetworkError(error);
+        if (error instanceof TypeError) {
+            const requestUrl = new URL(url);
+            Sentry.captureException(error, {
+                tags: {
+                    api_method: options.method ?? 'GET',
+                    api_path: requestUrl.pathname,
+                    api_origin: requestUrl.origin,
+                    client_origin: window.location.origin,
+                },
+            });
+            throw new NetworkError(error);
+        }
         throw error;
     }
 

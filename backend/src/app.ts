@@ -5,9 +5,36 @@ import swaggerUI from '@fastify/swagger-ui';
 import routes from './routes';
 import fastifyJwt from "@fastify/jwt";
 import {captureServerError} from './helper/captureServerError';
+import * as Sentry from '@sentry/node';
 export function buildApp(): FastifyInstance {
     const app: FastifyInstance = Fastify({
         logger: {level: 'error'},
+    });
+
+    app.addHook('onResponse', (request, reply, done) => {
+        const statusCode = reply.statusCode;
+        if (statusCode < 300 || statusCode >= 400) {
+            done();
+            return;
+        }
+
+        const route = request.routeOptions.url ?? request.url.split('?')[0];
+        const locationHeader = reply.getHeader('location');
+        const location = typeof locationHeader === 'string'
+            ? locationHeader.split(/[?#]/, 1)[0]
+            : 'none';
+        const tags = {
+            status_code: String(statusCode),
+            method: request.method,
+            route,
+            origin: request.headers.origin ?? 'none',
+            location,
+            request_id: request.id,
+        };
+
+        request.log.error({event: 'unexpected_api_redirect', ...tags}, 'Unexpected API redirect');
+        Sentry.captureMessage('Unexpected API redirect', {level: 'warning', tags});
+        done();
     });
 
     app.register(cors, {

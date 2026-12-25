@@ -1,7 +1,10 @@
-import {it, expect, beforeAll, afterAll} from 'vitest'
+import {it, expect, beforeAll, afterAll, vi} from 'vitest'
 import request from 'supertest'
 import {FastifyInstance} from "fastify";
 import {buildApp} from '../src/app';
+import * as Sentry from '@sentry/node';
+
+vi.mock('@sentry/node', () => ({captureMessage: vi.fn(), captureException: vi.fn()}));
 
 let app: FastifyInstance;
 
@@ -21,6 +24,10 @@ function buildAppForEnvironment(nodeEnv: string): FastifyInstance {
 
 beforeAll(async () => {
     app = buildApp();
+    app.get('/v1/test-redirect', async (_request, reply) => reply
+        .code(307)
+        .header('location', 'https://api.example.com/v1/login?ignored=secret')
+        .send());
     await app.ready();
 });
 afterAll(async () => {
@@ -35,6 +42,25 @@ it('✔️ 200 index', async () => {
 it('✔️ 200 health check ok', async () => {
     const res = await request(app.server).get('/v1/health')
     expect(res.statusCode).toBe(200)
+})
+
+it('logs and reports redirects without logging query parameters', async () => {
+    const res = await request(app.server)
+        .get('/v1/test-redirect')
+        .set('Origin', 'https://journal.tomalmarcha.fr');
+
+    expect(res.statusCode).toBe(307);
+    expect(vi.mocked(Sentry.captureMessage)).toHaveBeenCalledWith('Unexpected API redirect', {
+        level: 'warning',
+        tags: expect.objectContaining({
+            status_code: '307',
+            method: 'GET',
+            route: '/v1/test-redirect',
+            origin: 'https://journal.tomalmarcha.fr',
+            location: 'https://api.example.com/v1/login',
+        }),
+    });
+    expect(JSON.stringify(vi.mocked(Sentry.captureMessage).mock.calls)).not.toContain('ignored=secret');
 })
 
 it('✔️ 200 with CORS headers in development', async () => {
