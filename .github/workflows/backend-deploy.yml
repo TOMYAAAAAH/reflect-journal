@@ -29,11 +29,16 @@ jobs:
       - name: Build backend (TS -> JS)
         working-directory: ./backend
         run: npm run build
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_BACKEND_AUTH_TOKEN }}
+          SENTRY_ORG: tom-mm
+          SENTRY_PROJECT: journal-backend
 
       - name: Prepare deploy folder
         run: |
           mkdir -p staging/backend/src
           cp -R backend/dist/* staging/backend/src/
+          find staging/backend/src -type f -name '*.map' -delete
           cp backend/package.json staging/backend/
           cp backend/package-lock.json staging/backend/
 

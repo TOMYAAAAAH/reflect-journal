@@ -33,7 +33,7 @@ jobs:
           VITE_API_URL: https://api.journal.tomalmarcha.fr
           VITE_API_VERSION: /v1
           VITE_SENTRY_DSN: https://4024586e25b64e45c00e3f8d2d90c026@o4512656270491648.ingest.de.sentry.io/4512656287924304
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_FRONTEND_AUTH_TOKEN }}
 
       - name: Include Apache configuration
         run: cp frontend/.htaccess frontend/dist/.htaccess

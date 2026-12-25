@@ -37,6 +37,7 @@ export default defineConfig({
     },
   }, sentryVitePlugin({
     org: "tom-mm",
-    project: "journal-frontend"
+    project: "journal-frontend",
+    authToken: process.env.SENTRY_AUTH_TOKEN,
   })],
 })

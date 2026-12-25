@@ -5,8 +5,9 @@
   "scripts": {
     "test": "vitest",
     "coverage": "vitest run --coverage",
-    "build": "tsc",
-    "start": "npx ts-node src/server.ts"
+    "build": "tsc && npm run sentry:sourcemaps",
+    "start": "npx ts-node src/server.ts",
+    "sentry:sourcemaps": "sentry sourcemap upload ./dist"
   },
   "keywords": [],
   "author": "",
@@ -35,6 +36,7 @@
     "@types/supertest": "^7.2.1",
     "@vitest/coverage-v8": "^5.1.2",
     "prisma": "^7.10.1",
+    "sentry": "^4.9.0",
     "supertest": "^7.3.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
