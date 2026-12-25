@@ -15,7 +15,8 @@ export default function Calendar() {
     const navigate = useNavigate();
     const {isAuthenticated} = useAuth();
 
-    const year = new Date().getFullYear();
+    const today = new Date();
+    const year = today.getFullYear();
 
     const {pathname, hash} = useLocation();
     const isYearMode = pathname.startsWith('/year');
@@ -35,6 +36,10 @@ export default function Calendar() {
 
     function isDayFilled(month: number, day: number): boolean {
         return isAuthenticated && (data?.dates[month]?.includes(day) || false);
+    }
+
+    function isToday(month: number, day: number): boolean {
+        return month === today.getMonth() + 1 && day === today.getDate();
     }
 
     function getDayFillClasses(month: number, day: number, daysInMonth: number): string {
@@ -127,11 +132,19 @@ export default function Calendar() {
 
                                             return (
                                                 <Link
-                                                    className={`text-[0.6rem] month:text-2xl w-full text-center month:cursor-pointer py-1 month:py-5 font-medium ${getDayFillClasses(monthNb, day, month.length)}`}
+                                                    className={`relative text-[0.6rem] month:text-2xl w-full text-center month:cursor-pointer py-1 month:py-5 font-medium ${getDayFillClasses(monthNb, day, month.length)}`}
                                                     key={day}
                                                     tabIndex={isYearMode ? -1 : 0}
                                                     to={!isYearMode ? `/day/${monthNb}/${day}` : ''}>
-                                                    {day}
+                                                    <span className={isToday(monthNb, day) ? 'relative z-10 text-primary-1' : ''}>
+                                                        {day}
+                                                    </span>
+                                                    {isToday(monthNb, day) && (
+                                                        <span
+                                                            aria-hidden="true"
+                                                            className="pointer-events-none absolute left-1/2 top-1/2 z-0 size-[2em] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-5"
+                                                        />
+                                                    )}
                                                 </Link>
 
                                             )
