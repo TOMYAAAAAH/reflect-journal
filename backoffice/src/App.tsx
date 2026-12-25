@@ -1,0 +1,56 @@
+import {useState} from 'react';
+import type {FormEvent} from 'react';
+import {getSession, InvalidCredentialsError, login} from './services/auth';
+import './style.css';
+
+export default function App() {
+    const [initialSession] = useState(() => {
+        try {
+            return {authenticated: getSession(), error: ''};
+        } catch {
+            return {authenticated: false, error: 'Le stockage de session est indisponible.'};
+        }
+    });
+    const [authenticated, setAuthenticated] = useState(initialSession.authenticated);
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState(initialSession.error);
+    const [pending, setPending] = useState(false);
+
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        setError('');
+        setPending(true);
+        try {
+            await login(email, password);
+            setAuthenticated(true);
+        } catch (error) {
+            setError(error instanceof InvalidCredentialsError
+                ? 'Adresse e-mail ou mot de passe incorrect, ou accès administrateur refusé.'
+                : 'La connexion a échoué. Veuillez réessayer.');
+        } finally {
+            setPending(false);
+        }
+    }
+
+    if (authenticated) return <main className="mx-auto my-12 max-w-sm px-6">Hello world</main>;
+
+    return (
+        <main className="mx-auto my-12 max-w-sm px-6">
+            <h1 className="my-5 text-3xl font-bold">Connexion administrateur</h1>
+            <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
+                <label htmlFor="email">Adresse e-mail</label>
+                <input id="email" className="border border-zinc-500 bg-white p-3" autoComplete="username" required
+                    value={email} onChange={event => setEmail(event.target.value)} />
+                <label htmlFor="password">Mot de passe</label>
+                <input id="password" className="border border-zinc-500 bg-white p-3" type="password" autoComplete="current-password" required
+                    value={password} onChange={event => setPassword(event.target.value)} />
+                {error && <p role="alert" className="text-red-800">{error}</p>}
+                <button className="cursor-pointer border border-zinc-500 bg-zinc-100 p-3 disabled:cursor-wait"
+                    type="submit" disabled={pending}>
+                    {pending ? 'Connexion…' : 'Se connecter'}
+                </button>
+            </form>
+        </main>
+    );
+}

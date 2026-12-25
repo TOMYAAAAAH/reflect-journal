@@ -1,0 +1,49 @@
+name: Deploy Backoffice
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backoffice/**'
+      - '.github/workflows/backoffice-deploy.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy-backoffice:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Install backoffice dependencies
+        working-directory: ./backoffice
+        run: npm ci
+
+      - name: Test backoffice
+        working-directory: ./backoffice
+        run: npm test
+
+      - name: Build backoffice
+        working-directory: ./backoffice
+        run: npm run build
+        env:
+          VITE_API_URL: https://api.journal.tomalmarcha.fr
+
+      - name: Include Apache configuration
+        run: cp backoffice/.htaccess backoffice/dist/.htaccess
+
+      - name: Deploy backoffice via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_BACKOFFICE_HOST }}
+          username: ${{ secrets.FTP_BACKOFFICE_USERNAME }}
+          password: ${{ secrets.FTP_BACKOFFICE_PASSWORD }}
+          local-dir: ./backoffice/dist/
+          server-dir: /
