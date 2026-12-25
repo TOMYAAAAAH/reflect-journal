@@ -85,7 +85,7 @@ export default function Calendar() {
         <div data-theme={isYearMode ? '' : 'month'} className={'scroll-smooth'}>
             {/*<button className={'p-5 bg-amber-800 sticky top-16 z-10'} onClick={navigateToYear}>to year</button>*/}
 
-            <div className={'flex flex-wrap gap-x-3 gap-y-6 justify-center month:gap-y-20'}>
+            <div className={'flex flex-wrap gap-x-3 gap-y-6 justify-between month:justify-center month:gap-y-20'}>
 
 
                 {/*allDays.map((month) => {
@@ -110,7 +110,7 @@ export default function Calendar() {
 
                             <button
                                 onClick={() => isYearMode && navigateToMonth(monthNb)} key={monthNb}
-                                className={'w-3/10 month:w-full cursor-pointer month:cursor-auto min-w-24'}
+                                className={'w-3/10 grow month:w-full cursor-pointer month:cursor-auto min-w-24 max-w-36 month:max-w-106'}
                                 tabIndex={isYearMode ? 0 : -1}
                             >
 
@@ -132,7 +132,7 @@ export default function Calendar() {
 
                                             return (
                                                 <Link
-                                                    className={`relative text-[0.6rem] month:text-2xl w-full text-center month:cursor-pointer py-1 month:py-5 font-medium ${getDayFillClasses(monthNb, day, month.length)}`}
+                                                    className={`relative text-[0.5rem] month:text-xl w-full text-center month:cursor-pointer py-0.75 month:py-3 font-medium ${getDayFillClasses(monthNb, day, month.length)}`}
                                                     key={day}
                                                     tabIndex={isYearMode ? -1 : 0}
                                                     to={!isYearMode ? `/day/${monthNb}/${day}` : ''}>
