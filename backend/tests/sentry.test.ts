@@ -27,7 +27,7 @@ describe('Sentry privacy', () => {
     it('marks login, registration and answer submissions as sensitive', async () => {
         const app = Fastify();
         await app.register(async (routes) => {
-            const paths = ['/login', '/register', '/answers/question/:questionId/year/:year', '/other'];
+            const paths = ['/login', '/admin/login', '/register', '/answers/question/:questionId/year/:year', '/other'];
             for (const path of paths) {
                 routes.post(path, async (request) => {
                     captureServerError(new Error('failure'), request);
@@ -36,10 +36,11 @@ describe('Sentry privacy', () => {
             }
         }, {prefix: '/v1'});
         try {
-            for (const path of ['/v1/login', '/v1/register', '/v1/answers/question/1/year/2026', '/v1/other']) {
+            for (const path of ['/v1/login', '/v1/admin/login', '/v1/register', '/v1/answers/question/1/year/2026', '/v1/other']) {
                 await app.inject({method: 'POST', url: path});
             }
             expect(vi.mocked(Sentry.captureException).mock.calls.map((call) => call[1])).toEqual([
+                {level: 'error', tags: {sensitive: 'true'}},
                 {level: 'error', tags: {sensitive: 'true'}},
                 {level: 'error', tags: {sensitive: 'true'}},
                 {level: 'error', tags: {sensitive: 'true'}},

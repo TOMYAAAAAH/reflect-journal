@@ -11,7 +11,19 @@
 |----|--------|--------------|-----------------------|-------|-----------------------------------------------|
 | ✔️ | POST   | /v1/register | Create account        | -     | `{ "email": "string", "password": "string" }` |
 | ✔️ | POST   | /v1/login    | Login, returns JWT    | -     | `{ "email": "string", "password": "string" }` |
+| ✔️ | POST   | /v1/admin/login | Admin login, returns admin-scoped JWT | - | `{ "email": "string", "password": "string" }` |
 | ✔️ | GET    | /v1/me       | Get current user info | 🔒    |                                               |
+
+Admin login uses existing journal credentials and requires `users.is_admin`. It
+returns `{ "token": "...", "user": { "id": 1, "email": "..." } }` on success,
+400 for malformed credentials, and 401 for invalid credentials or a non-admin.
+Admin tokens expire after seven days. Future admin routes must use the
+`requireAdmin` pre-handler, which checks both token scope and current user role
+on every request. It returns 401 for invalid, expired or non-admin-scoped tokens,
+and 403 for deleted or no-longer-admin users. No admin data routes are included.
+
+Admin tokens can also access journal endpoints; journal tokens are not accepted
+by admin routes. Revoking the admin role blocks admin routes immediately.
 
 ## 2. Questions Routes `routes/questions.ts`
 

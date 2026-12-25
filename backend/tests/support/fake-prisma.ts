@@ -3,6 +3,7 @@ export type TestUser = {
     email: string;
     password: string;
     name: string | null;
+    is_admin?: boolean;
     default_playlist_id: number;
     created_at: Date;
 };
@@ -63,6 +64,7 @@ export const testPrisma = {
                 email: data.email,
                 password: data.password,
                 name: null,
+                is_admin: false,
                 default_playlist_id: 1,
                 created_at: new Date(),
             };
