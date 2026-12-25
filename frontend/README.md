@@ -1,15 +1,49 @@
 # React + TypeScript + Vite
 
+## Browser automation
+
+From `frontend`, install dependencies and Playwright's Chromium browser:
+
+```sh
+npm ci
+npx playwright install chromium
+```
+
+Start the app with `npm run dev`. The default address is
+`http://localhost:5173`; start the backend separately for features that need
+the API. Use a test environment and test data, not production data.
+
+Agents can use Playwright's Node.js API from `frontend` to inspect and interact
+with the app. For example:
+
+```sh
+node --input-type=module <<'EOF'
+import { chromium } from '@playwright/test'
+
+const browser = await chromium.launch()
+try {
+  const page = await browser.newPage()
+  await page.goto('http://localhost:5173')
+  console.log(await page.title())
+  // Use page.getByRole(...), click(), fill(), etc. to interact with the app.
+} finally {
+  await browser.close()
+}
+EOF
+```
+
+For an interactive browser and locator generation, run
+`npx playwright codegen http://localhost:5173`.
+
+Future Playwright tests belong in `e2e/` and run with `npm run test:e2e`.
+Start the app separately before running them. The existing `npm test` command
+remains for Vitest tests and excludes `e2e/`. Playwright reports, test results,
+and `playwright/.auth/` are ignored by Git; do not commit credentials or browser
+storage state.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+The app uses [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react) for React Fast Refresh.
 
 ## Expanding the ESLint configuration
 

@@ -3,7 +3,6 @@ import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {deleteAnswer as deleteAnswerRequest, saveAnswer as saveAnswerRequest} from "../services/answers.ts";
 import {useRef, useState} from "react";
 import {Check, Pencil} from "lucide-react";
-import Button from "./buttons/Button.tsx";
 import getMonthFromNumber from "../utils/getMonthFromNumber.ts";
 import {showToast, ToastSeverity} from "../services/toast.ts";
 
@@ -17,6 +16,8 @@ export default function AnswerInput({answers, questionId, month, day}: {
     const DEBOUNCE_MS = 2000;
 
     const [answerTextByYear, setAnswerTextByYear] = useState<Record<number, string>>({})
+    const [focusedYear, setFocusedYear] = useState<number | null>(null)
+    const textareas = useRef<Record<number, HTMLTextAreaElement | null>>({})
 
     const autoResize = (element: HTMLTextAreaElement) => {
         if (!element) return
@@ -108,8 +109,6 @@ export default function AnswerInput({answers, questionId, month, day}: {
         console.error(error)
     }
 
-    const inputRefs = useRef<Record<number, HTMLTextAreaElement | null>>({});
-    const currentYear = new Date().getFullYear();
     const answersByNewestYear = [...answers].sort((a, b) => b.year - a.year);
 
     return (
@@ -117,58 +116,48 @@ export default function AnswerInput({answers, questionId, month, day}: {
 
             {answersByNewestYear.map((answer: Answer) => (
 
-                <div key={answer.year}
-                     className={'group flex flex-col p-3 items-start rounded-xl bg-primary-1 ' +
-                         'focus-within:ring-2 focus-within:ring-primary-4 '}
-                     onMouseDown={e => {
-                         e.preventDefault();
-                         inputRefs.current[answer.year]?.focus()
-                     }}
+                <div className={'flex gap-1'} key={answer.year}>
+
+                <label
+                     className={'group grow flex flex-col p-3 items-start rounded-xl rounded-r-md bg-background-surface '
+                         }
                 >
-                    <div className="flex w-full items-center justify-between">
-                        <p className="py-1">{answer.year}</p>
-                        <Button
-                            label="Valider"
-                            icon={Check}
-                            size="sm"
-                            variant="primary"
-                            className="group-not-has-[textarea:focus]:hidden"
-                            onMouseDown={e => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                            }}
-                            onClick={() => inputRefs.current[answer.year]?.blur()}
-                        />
-                        {answer.year === currentYear && (
-                            <Button
-                                label="Écrire"
-                                icon={Pencil}
-                                size="sm"
-                                variant="primary"
-                                className="group-has-[textarea:focus]:hidden"
-                                onMouseDown={e => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                }}
-                                onClick={() => inputRefs.current[answer.year]?.focus()}
-                            />
-                        )}
-                    </div>
+                    <span className="flex w-full items-center justify-between">
+                       
+                        <span className="py-1">{answer.year}</span>
+
+                    </span>
                     <textarea value={answerTextByYear[answer.year] ?? answer.answer_text}
                               onChange={e => handleChange(answer, e.target.value)}
-                              onBlur={() => handleBlur(answer)}
-                              onFocus={e => autoResize(e.target)}
+                              onBlur={e => { setFocusedYear(null); handleBlur(answer); autoResize(e.target); }}
+                              onFocus={e => { setFocusedYear(answer.year); autoResize(e.target); }}
                               ref={(el) => {
-                                  inputRefs.current[answer.year] = el;
+                                  textareas.current[answer.year] = el;
                                   if (el) autoResize(el);
                               }}
                               className={'w-full focus:outline-none resize-none'}
                               rows={1}
-
                     >
                     </textarea>
 
+                </label>
+
+                    <button type="button"
+                            aria-label={focusedYear === answer.year ? `Terminer la modification de ${answer.year}` : `Modifier la réponse de ${answer.year}`}
+                            onPointerDown={e => {
+                                if (focusedYear === answer.year) e.preventDefault();
+                            }}
+                            onClick={() => {
+                                const textarea = textareas.current[answer.year];
+                                if (document.activeElement === textarea) textarea?.blur();
+                                else textarea?.focus();
+                            }}
+                            className={'flex p-2 items-center justify-center rounded-xl rounded-l-md bg-primary-1'}>
+                        {focusedYear === answer.year ? <Check /> : <Pencil />}
+                    </button>
+
                 </div>
+
 
             ))}
         </div>
