@@ -28,9 +28,7 @@ export default function CalendarHeader() {
 
     function navigateBack() {
         if (backUrl === "/year") {
-            document.startViewTransition(() => {
-                navigate(backUrl, {replace: true});
-            });
+            navigate(backUrl, {replace: true, viewTransition: true});
         } else {
             navigate(backUrl, {replace: true});
         }

@@ -39,11 +39,7 @@ export default function Calendar() {
 
 
     function navigateToMonth(month: number) {
-
-        document.startViewTransition(() => {
-
-            navigate(`/month#${month}`);
-        })
+        navigate(`/month#${month}`, {viewTransition: true});
     }
 
     useEffect(() => {
@@ -91,16 +87,19 @@ export default function Calendar() {
                         return (
 
                             <button
-                                style={{viewTransitionName: `monthName-${monthNb}`}}
                                 onClick={() => isYearMode && navigateToMonth(monthNb)} key={monthNb}
-                                className={'w-3/10 month:w-full cursor-pointer month:cursor-auto'}
+                                className={'w-3/10 month:w-full cursor-pointer month:cursor-auto min-w-24'}
                                 tabIndex={isYearMode ? 0 : -1}
                             >
 
                                 <h2
-                                    className={'text-left text-2xl pl-1 month:text-2xl font-medium pb-2 month:top-16'}>{monthName.slice(0, isYearMode ? 3 : 20)}</h2>
+                                    style={{viewTransitionName: `monthName-${monthNb}`}}
+                                    className={'w-fit text-left text-lg pl-1 month:text-2xl font-medium pb-2 month:top-16'}>
+                                    {monthName}
+                                </h2>
 
                                 <div
+                                    style={{viewTransitionName: `monthDays-${monthNb}`}}
                                     className={'grid grid-cols-7 justify-items-center '}
                                     id={monthNb.toString()}
                                     ref={el => {

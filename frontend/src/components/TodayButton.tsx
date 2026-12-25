@@ -22,10 +22,7 @@ export default function TodayButton() {
 
     function navigateTo(url: string) {
         if (currentPage === '/year') {
-
-            document.startViewTransition(() => {
-                navigate(url, {replace: true})
-            })
+            navigate(url, {replace: true, viewTransition: true});
         } else {
             navigate(url, {replace: true})
         }
