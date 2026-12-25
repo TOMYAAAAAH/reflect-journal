@@ -12,7 +12,7 @@ const start = async (): Promise<void> => {
         console.log(`📚 Documentation available at http://localhost:${port}/v1/documentation`);
     } catch (err) {
         fastify.log.error(err);
-        Sentry.captureException(err, {tags: {sensitive: 'true'}});
+        Sentry.captureException(err, {level: 'error', tags: {sensitive: 'true'}});
         await Sentry.flush(2000);
         process.exit(1);
     }

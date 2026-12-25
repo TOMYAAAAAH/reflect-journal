@@ -40,10 +40,10 @@ describe('Sentry privacy', () => {
                 await app.inject({method: 'POST', url: path});
             }
             expect(vi.mocked(Sentry.captureException).mock.calls.map((call) => call[1])).toEqual([
-                {tags: {sensitive: 'true'}},
-                {tags: {sensitive: 'true'}},
-                {tags: {sensitive: 'true'}},
-                {tags: {sensitive: 'false'}},
+                {level: 'error', tags: {sensitive: 'true'}},
+                {level: 'error', tags: {sensitive: 'true'}},
+                {level: 'error', tags: {sensitive: 'true'}},
+                {level: 'error', tags: {sensitive: 'false'}},
             ]);
         } finally {
             await app.close();

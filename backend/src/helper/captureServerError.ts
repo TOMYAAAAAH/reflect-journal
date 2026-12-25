@@ -5,5 +5,5 @@ export function captureServerError(error: unknown, request: FastifyRequest): voi
     const route = request.routeOptions.url;
     const sensitive = request.method === 'POST' &&
         (route === '/v1/login' || route === '/v1/register' || route === '/v1/answers/question/:questionId/year/:year');
-    Sentry.captureException(error, {tags: {sensitive: String(sensitive)}});
+    Sentry.captureException(error, {level: 'error', tags: {sensitive: String(sensitive)}});
 }

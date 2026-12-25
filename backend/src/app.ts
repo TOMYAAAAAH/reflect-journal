@@ -13,6 +13,21 @@ export function buildApp(): FastifyInstance {
 
     app.addHook('onResponse', (request, reply, done) => {
         const statusCode = reply.statusCode;
+        if (statusCode >= 400 && statusCode < 500) {
+            const route = request.routeOptions.url ?? request.url.split('?')[0];
+            Sentry.captureMessage('API client error response', {
+                level: 'info',
+                tags: {
+                    status_code: String(statusCode),
+                    method: request.method,
+                    route,
+                    request_id: request.id,
+                },
+            });
+            done();
+            return;
+        }
+
         if (statusCode < 300 || statusCode >= 400) {
             done();
             return;
@@ -74,14 +89,16 @@ export function buildApp(): FastifyInstance {
     });
 
     app.setErrorHandler(async (error: Error, request, reply) => {
-        // Log and respond
-        app.log.error(error);
         const statusCode = 'statusCode' in error ? error.statusCode : undefined;
-        if (typeof statusCode !== 'number' || statusCode >= 500) {
+        const responseStatusCode = typeof statusCode === 'number' && statusCode >= 400 && statusCode < 600
+            ? statusCode
+            : 500;
+        if (responseStatusCode >= 500) {
+            app.log.error(error);
             captureServerError(error, request);
         }
-        await reply.status(500).send({
-            error: 'Internal Server Error',
+        await reply.status(responseStatusCode).send({
+            error: responseStatusCode >= 500 ? 'Internal Server Error' : error.message,
             message: process.env.NODE_ENV === 'development' ? error.message : undefined
         });
     });

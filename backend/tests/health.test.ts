@@ -24,6 +24,12 @@ function buildAppForEnvironment(nodeEnv: string): FastifyInstance {
 
 beforeAll(async () => {
     app = buildApp();
+    app.get('/v1/test-client-error', async () => {
+        throw Object.assign(new Error('Invalid request'), {statusCode: 400});
+    });
+    app.get('/v1/test-server-error', async () => {
+        throw new Error('Unexpected failure');
+    });
     app.get('/v1/test-redirect', async (_request, reply) => reply
         .code(307)
         .header('location', 'https://api.example.com/v1/login?ignored=secret')
@@ -106,6 +112,36 @@ it('✔️ 200 without CORS headers for other origins in production', async () =
 })
 
 it('✖️ 404 invalid url', async () => {
+    vi.clearAllMocks();
     const res = await request(app.server).get('/v1/invalid-url')
     expect(res.statusCode).toBe(404)
+    expect(Sentry.captureMessage).toHaveBeenCalledWith('API client error response', {
+        level: 'info',
+        tags: expect.objectContaining({
+            status_code: '404',
+            method: 'GET',
+            route: '/v1/invalid-url',
+        }),
+    });
+})
+
+it('reports thrown client errors to Sentry at info level', async () => {
+    vi.clearAllMocks();
+    const res = await request(app.server).get('/v1/test-client-error');
+    expect(res.statusCode).toBe(400);
+    expect(Sentry.captureMessage).toHaveBeenCalledWith('API client error response', {
+        level: 'info',
+        tags: expect.objectContaining({status_code: '400'}),
+    });
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+});
+
+it('reports thrown server errors to Sentry at error level', async () => {
+    vi.clearAllMocks();
+    const res = await request(app.server).get('/v1/test-server-error');
+    expect(res.statusCode).toBe(500);
+    expect(Sentry.captureException).toHaveBeenCalledWith(
+        expect.objectContaining({message: 'Unexpected failure'}),
+        expect.objectContaining({level: 'error'}),
+    );
 })
