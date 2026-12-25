@@ -153,7 +153,7 @@ export default function AnswerInput({answers, questionId, month, day}: {
                                 else textarea?.focus();
                             }}
                             className={'flex p-2 items-center justify-center rounded-xl rounded-l-md bg-primary-1'}>
-                        {focusedYear === answer.year ? <Check /> : <Pencil />}
+                        {focusedYear === answer.year ? <Check size={20} /> : <Pencil size={20} />}
                     </button>
 
                 </div>

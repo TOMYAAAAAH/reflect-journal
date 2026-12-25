@@ -65,7 +65,7 @@ export default function Register() {
         <div>
             <BasicHeader/>
 
-            <form className={'flex flex-col gap-4 p-8'} onSubmit={handleSubmit}>
+            <form className={'flex flex-col gap-4 py-8'} onSubmit={handleSubmit}>
                 <div>
                     <input name={'email'} value={email} onChange={e => setEmail(e.target.value)} placeholder="Adresse e-mail" autoComplete={'email'} required={true}
                            aria-label="Adresse e-mail" aria-describedby="email-rule"

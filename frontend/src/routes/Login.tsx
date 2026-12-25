@@ -55,7 +55,7 @@ export default function Login() {
         <div>
             <BasicHeader/>
 
-            <form className={'flex flex-col gap-4 p-8'} onSubmit={handleSubmit}>
+            <form className={'flex flex-col gap-4 py-8'} onSubmit={handleSubmit}>
                 <input name={'email'} value={email} onChange={e => setEmail(e.target.value)} placeholder="Adresse e-mail" autoComplete={'on'} required={true}
                        className="h-14 w-full rounded-xl bg-zinc-100 px-4 text-lg focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:bg-zinc-800 dark:focus:ring-zinc-500"/>
                 <div className="relative">
