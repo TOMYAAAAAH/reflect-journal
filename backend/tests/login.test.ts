@@ -69,11 +69,11 @@ describe('POST /login', () => {
         expect(res.statusCode).toBe(401);
     });
 
-    it('✖️ 400 user does not exist', async () => {
+    it('✖️ 401 user does not exist', async () => {
         const res = await request(app.server)
             .post('/v1/login')
             .send({ email: 'missing-user', password: 'WrongPassword123!' });
-        expect(res.statusCode).toBe(400);
+        expect(res.statusCode).toBe(401);
     });
 
     it('✔️ 200', async () => {

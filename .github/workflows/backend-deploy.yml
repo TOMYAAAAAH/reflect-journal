@@ -26,6 +26,10 @@ jobs:
         working-directory: ./backend
         run: npm ci
 
+      - name: Test backend
+        working-directory: ./backend
+        run: npm test -- --run
+
       - name: Build backend (TS -> JS)
         working-directory: ./backend
         run: npm run build
