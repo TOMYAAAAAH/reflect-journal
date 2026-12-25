@@ -37,6 +37,23 @@ export default function Calendar() {
         return isAuthenticated && (data?.dates[month]?.includes(day) || false);
     }
 
+    function getDayFillClasses(month: number, day: number, daysInMonth: number): string {
+        if (!isDayFilled(month, day)) return '';
+
+        const hasLeft = day > 1 && (day - 1) % 7 !== 0 && isDayFilled(month, day - 1);
+        const hasRight = day < daysInMonth && day % 7 !== 0 && isDayFilled(month, day + 1);
+        const hasAbove = day > 7 && isDayFilled(month, day - 7);
+        const hasBelow = day + 7 <= daysInMonth && isDayFilled(month, day + 7);
+        const classes = ['bg-primary-1', 'text-primary-5'];
+
+        if (!hasAbove && !hasLeft) classes.push('rounded-tl-md month:rounded-tl-2xl');
+        if (!hasAbove && !hasRight) classes.push('rounded-tr-md month:rounded-tr-2xl');
+        if (!hasBelow && !hasLeft) classes.push('rounded-bl-md month:rounded-bl-2xl');
+        if (!hasBelow && !hasRight) classes.push('rounded-br-md month:rounded-br-2xl');
+
+        return classes.join(' ');
+    }
+
 
     function navigateToMonth(month: number) {
         navigate(`/month#${month}`, {viewTransition: true});
@@ -110,7 +127,7 @@ export default function Calendar() {
 
                                             return (
                                                 <Link
-                                                    className={`text-[0.6rem] month:text-2xl w-full text-center month:cursor-pointer py-1 month:py-5 font-medium ${isDayFilled(monthNb, day) && 'text-primary-5'} `}
+                                                    className={`text-[0.6rem] month:text-2xl w-full text-center month:cursor-pointer py-1 month:py-5 font-medium ${getDayFillClasses(monthNb, day, month.length)}`}
                                                     key={day}
                                                     tabIndex={isYearMode ? -1 : 0}
                                                     to={!isYearMode ? `/day/${monthNb}/${day}` : ''}>
