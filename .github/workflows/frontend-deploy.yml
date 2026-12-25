@@ -29,6 +29,8 @@ jobs:
       - name: Test frontend
         working-directory: ./frontend
         run: npm test -- --run
+        env:
+          VITE_API_URL: http://localhost:3000
 
       - name: Build frontend
         working-directory: ./frontend
