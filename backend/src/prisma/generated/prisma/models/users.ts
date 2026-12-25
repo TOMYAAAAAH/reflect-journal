@@ -41,6 +41,7 @@ export type UsersMinAggregateOutputType = {
   email: string | null
   password: string | null
   name: string | null
+  is_admin: boolean | null
   default_playlist_id: number | null
   created_at: Date | null
 }
@@ -50,6 +51,7 @@ export type UsersMaxAggregateOutputType = {
   email: string | null
   password: string | null
   name: string | null
+  is_admin: boolean | null
   default_playlist_id: number | null
   created_at: Date | null
 }
@@ -59,6 +61,7 @@ export type UsersCountAggregateOutputType = {
   email: number
   password: number
   name: number
+  is_admin: number
   default_playlist_id: number
   created_at: number
   _all: number
@@ -80,6 +83,7 @@ export type UsersMinAggregateInputType = {
   email?: true
   password?: true
   name?: true
+  is_admin?: true
   default_playlist_id?: true
   created_at?: true
 }
@@ -89,6 +93,7 @@ export type UsersMaxAggregateInputType = {
   email?: true
   password?: true
   name?: true
+  is_admin?: true
   default_playlist_id?: true
   created_at?: true
 }
@@ -98,6 +103,7 @@ export type UsersCountAggregateInputType = {
   email?: true
   password?: true
   name?: true
+  is_admin?: true
   default_playlist_id?: true
   created_at?: true
   _all?: true
@@ -194,6 +200,7 @@ export type UsersGroupByOutputType = {
   email: string
   password: string
   name: string | null
+  is_admin: boolean
   default_playlist_id: number
   created_at: Date
   _count: UsersCountAggregateOutputType | null
@@ -226,6 +233,7 @@ export type usersWhereInput = {
   email?: Prisma.StringFilter<"users"> | string
   password?: Prisma.StringFilter<"users"> | string
   name?: Prisma.StringNullableFilter<"users"> | string | null
+  is_admin?: Prisma.BoolFilter<"users"> | boolean
   default_playlist_id?: Prisma.IntFilter<"users"> | number
   created_at?: Prisma.DateTimeFilter<"users"> | Date | string
   answers?: Prisma.AnswersListRelationFilter
@@ -236,6 +244,7 @@ export type usersOrderByWithRelationInput = {
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
+  is_admin?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   answers?: Prisma.answersOrderByRelationAggregateInput
@@ -250,6 +259,7 @@ export type usersWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.usersWhereInput | Prisma.usersWhereInput[]
   password?: Prisma.StringFilter<"users"> | string
   name?: Prisma.StringNullableFilter<"users"> | string | null
+  is_admin?: Prisma.BoolFilter<"users"> | boolean
   default_playlist_id?: Prisma.IntFilter<"users"> | number
   created_at?: Prisma.DateTimeFilter<"users"> | Date | string
   answers?: Prisma.AnswersListRelationFilter
@@ -260,6 +270,7 @@ export type usersOrderByWithAggregationInput = {
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
+  is_admin?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   _count?: Prisma.usersCountOrderByAggregateInput
@@ -277,6 +288,7 @@ export type usersScalarWhereWithAggregatesInput = {
   email?: Prisma.StringWithAggregatesFilter<"users"> | string
   password?: Prisma.StringWithAggregatesFilter<"users"> | string
   name?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
+  is_admin?: Prisma.BoolWithAggregatesFilter<"users"> | boolean
   default_playlist_id?: Prisma.IntWithAggregatesFilter<"users"> | number
   created_at?: Prisma.DateTimeWithAggregatesFilter<"users"> | Date | string
 }
@@ -285,6 +297,7 @@ export type usersCreateInput = {
   email: string
   password: string
   name?: string | null
+  is_admin?: boolean
   default_playlist_id?: number
   created_at?: Date | string
   answers?: Prisma.answersCreateNestedManyWithoutUsersInput
@@ -295,6 +308,7 @@ export type usersUncheckedCreateInput = {
   email: string
   password: string
   name?: string | null
+  is_admin?: boolean
   default_playlist_id?: number
   created_at?: Date | string
   answers?: Prisma.answersUncheckedCreateNestedManyWithoutUsersInput
@@ -304,6 +318,7 @@ export type usersUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   answers?: Prisma.answersUpdateManyWithoutUsersNestedInput
@@ -314,6 +329,7 @@ export type usersUncheckedUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   answers?: Prisma.answersUncheckedUpdateManyWithoutUsersNestedInput
@@ -324,6 +340,7 @@ export type usersCreateManyInput = {
   email: string
   password: string
   name?: string | null
+  is_admin?: boolean
   default_playlist_id?: number
   created_at?: Date | string
 }
@@ -332,6 +349,7 @@ export type usersUpdateManyMutationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -341,6 +359,7 @@ export type usersUncheckedUpdateManyInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -361,6 +380,7 @@ export type usersCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  is_admin?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
@@ -375,6 +395,7 @@ export type usersMaxOrderByAggregateInput = {
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  is_admin?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
@@ -384,6 +405,7 @@ export type usersMinOrderByAggregateInput = {
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  is_admin?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
@@ -411,10 +433,15 @@ export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
 }
 
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
 export type usersCreateWithoutAnswersInput = {
   email: string
   password: string
   name?: string | null
+  is_admin?: boolean
   default_playlist_id?: number
   created_at?: Date | string
 }
@@ -424,6 +451,7 @@ export type usersUncheckedCreateWithoutAnswersInput = {
   email: string
   password: string
   name?: string | null
+  is_admin?: boolean
   default_playlist_id?: number
   created_at?: Date | string
 }
@@ -448,6 +476,7 @@ export type usersUpdateWithoutAnswersInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -457,6 +486,7 @@ export type usersUncheckedUpdateWithoutAnswersInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -497,6 +527,7 @@ export type usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   email?: boolean
   password?: boolean
   name?: boolean
+  is_admin?: boolean
   default_playlist_id?: boolean
   created_at?: boolean
   answers?: boolean | Prisma.users$answersArgs<ExtArgs>
@@ -510,11 +541,12 @@ export type usersSelectScalar = {
   email?: boolean
   password?: boolean
   name?: boolean
+  is_admin?: boolean
   default_playlist_id?: boolean
   created_at?: boolean
 }
 
-export type usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password" | "name" | "default_playlist_id" | "created_at", ExtArgs["result"]["users"]>
+export type usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password" | "name" | "is_admin" | "default_playlist_id" | "created_at", ExtArgs["result"]["users"]>
 export type usersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   answers?: boolean | Prisma.users$answersArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
@@ -530,6 +562,7 @@ export type $usersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     email: string
     password: string
     name: string | null
+    is_admin: boolean
     default_playlist_id: number
     created_at: Date
   }, ExtArgs["result"]["users"]>
@@ -906,6 +939,7 @@ export interface usersFieldRefs {
   readonly email: Prisma.FieldRef<"users", 'String'>
   readonly password: Prisma.FieldRef<"users", 'String'>
   readonly name: Prisma.FieldRef<"users", 'String'>
+  readonly is_admin: Prisma.FieldRef<"users", 'Boolean'>
   readonly default_playlist_id: Prisma.FieldRef<"users", 'Int'>
   readonly created_at: Prisma.FieldRef<"users", 'DateTime'>
 }
