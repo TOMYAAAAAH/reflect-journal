@@ -1,3 +1,4 @@
+import { sentryVitePlugin } from "@sentry/bundler-plugins/vite";
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -18,25 +19,24 @@ const contentSecurityPolicy = [
 ].join('; ')
 
 export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-    {
-      name: 'production-content-security-policy',
-      apply: 'build',
-      transformIndexHtml: {
-        order: 'pre',
-        handler: () => [
-          {
-            tag: 'meta',
-            attrs: {
-              'http-equiv': 'Content-Security-Policy',
-              content: contentSecurityPolicy,
-            },
-            injectTo: 'head-prepend',
+  plugins: [react(), tailwindcss(), {
+    name: 'production-content-security-policy',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: () => [
+        {
+          tag: 'meta',
+          attrs: {
+            'http-equiv': 'Content-Security-Policy',
+            content: contentSecurityPolicy,
           },
-        ],
-      },
+          injectTo: 'head-prepend',
+        },
+      ],
     },
-  ],
+  }, sentryVitePlugin({
+    org: "tom-mm",
+    project: "journal-frontend"
+  })],
 })
