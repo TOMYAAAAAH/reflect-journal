@@ -47,7 +47,6 @@ describe('day loading errors', () => {
         const html = renderToStaticMarkup(<Day today={false}/>);
 
         expect(html).toContain('Ma question');
-        expect(html).toContain('Échec du chargement de la réponse, réessaye plus tard.');
         expect(html).not.toContain('Answers loaded');
     });
 

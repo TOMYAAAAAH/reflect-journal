@@ -42,9 +42,9 @@ export function useAuth() {
 
     const logout = () => {
         localStorage.removeItem('token');
-        qc.invalidateQueries({queryKey: ["me"]});
-        qc.invalidateQueries({queryKey: ["answers"]});
-        qc.invalidateQueries({queryKey: ["calendar"]});
+        qc.removeQueries({queryKey: ["me"]});
+        qc.removeQueries({queryKey: ["answers"]});
+        qc.removeQueries({queryKey: ["calendar"]});
     }
 
     const login = (token: string) => {
@@ -52,6 +52,6 @@ export function useAuth() {
         qc.invalidateQueries({queryKey: ["me"]});
     }
 
-    return {isAuthenticated: !!query.data, isLoading: query.isLoading, logout, login}
+    return {isAuthenticated: hasToken && !!query.data, isLoading: query.isLoading, logout, login}
 
 }

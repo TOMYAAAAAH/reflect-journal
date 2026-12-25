@@ -12,7 +12,6 @@ vi.mock('@tanstack/react-query', () => ({
         mutations.options.push(options);
         return {mutate: vi.fn()};
     },
-    useQueryClient: () => ({invalidateQueries: vi.fn()}),
 }));
 
 describe('answer errors', () => {

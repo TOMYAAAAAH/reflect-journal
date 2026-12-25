@@ -44,15 +44,22 @@ export default function Profile() {
             </div>
 
 
+
+            <h2 className={'text-3xl mb-3 mt-6'}>App</h2>
             {/*<Button asChild label="Revoir la bienvenue" variant="quiet"><Link to="/welcome"/></Button>*/}
 
 
-            <h2 className={'text-3xl mb-3 mt-6'}>Compte</h2>
+            <div className="flex items-center justify-between w-full">
+                <span>Version</span>
+                <span>1.1</span>
+            </div>
+
 
 
             {isAuthenticated && !isLoading &&
 
                 <>
+            <h2 className={'text-3xl mb-3 mt-6'}>Compte</h2>
                     <div className="flex items-center justify-between w-full">
                         <span>Email</span>
                         <span>{data?.user?.email}</span>
@@ -70,21 +77,15 @@ export default function Profile() {
                         <span>Création du compte</span>
                         <span>{getFormatedDate(data?.user?.createdAt)}</span>
                     </div>
+
+            <hr className={'border-border my-2'}/>
+
+
+
+
+                <Button className={"w-full"} label="Me déconnecter" variant="dangerQuiet" onClick={disconnect} icon={LogOut}/>
                 </>
             }
-
-            <hr className={'border-border my-2'}/>
-
-            <div className="flex items-center justify-between w-full">
-                <span>Version</span>
-                <span>1.1</span>
-            </div>
-
-            <hr className={'border-border my-2'}/>
-
-            <Button className={"w-full"} label="Me déconnecter" variant="dangerQuiet" onClick={disconnect} icon={LogOut}/>
-
-
 
 
         </>
