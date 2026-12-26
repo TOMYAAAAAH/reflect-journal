@@ -12,31 +12,54 @@ vi.mock('@tanstack/react-query', () => ({
     useQuery: ({queryKey}: {queryKey: string[]}) =>
         queryKey[0] === 'question' ? state.question : state.answers,
 }));
-vi.mock('react-router-dom', () => ({useParams: () => ({})}));
+vi.mock('react-router-dom', () => ({
+    useParams: () => ({paramMonth: '3', paramDay: '12'}),
+}));
 vi.mock('../src/hooks/useDayContext.ts', () => ({
-    useDayContext: () => ({currentDay: {month: 3, day: 12}, setCurrentDay: vi.fn()}),
+    useDayContext: () => ({
+        currentDay: {month: 5, day: 20},
+        setCurrentDay: vi.fn(),
+    }),
 }));
 vi.mock('../src/hooks/useAuth.ts', () => ({
     useAuth: () => ({isAuthenticated: state.isAuthenticated, isLoading: false}),
 }));
 vi.mock('../src/components/CalendarHeader.tsx', () => ({default: () => null}));
 vi.mock('../src/components/Footer.tsx', () => ({default: () => null}));
-vi.mock('../src/components/AnswerConnect.tsx', () => ({default: () => <p>Connect</p>}));
-vi.mock('../src/components/AnswerInput.tsx', () => ({default: () => <p>Answers loaded</p>}));
+vi.mock('../src/components/AnswerConnect.tsx', () => ({
+    default: () => <p>Connect</p>,
+}));
+vi.mock('../src/components/AnswerInput.tsx', () => ({
+    default: () => <p>Answers loaded</p>,
+}));
 
 describe('day loading errors', () => {
     beforeEach(() => {
-        state.question = {data: {question: {id: 1, question_text: 'Ma question'}}, isLoading: false, isError: false};
+        state.question = {
+            data: {question: {id: 1, question_text: 'Ma question'}},
+            isLoading: false,
+            isError: false,
+        };
         state.answers = {data: {answers: []}, isLoading: false, isError: false};
         state.isAuthenticated = true;
+    });
+
+    it('renders the URL date before the day context is synchronized', () => {
+        const html = renderToStaticMarkup(<Day today={false} />);
+
+        expect(html).toContain('>12 </p>');
+        expect(html).toContain('view-transition-name:date-number');
+        expect(html).not.toContain('>20 </p>');
     });
 
     it('shows a message in place of a failed question', () => {
         state.question = {data: undefined, isLoading: false, isError: true};
 
-        const html = renderToStaticMarkup(<Day today={false}/>);
+        const html = renderToStaticMarkup(<Day today={false} />);
 
-        expect(html).toContain('Échec du chargement de la question, réessaye plus tard.');
+        expect(html).toContain(
+            'Échec du chargement de la question, réessaye plus tard.',
+        );
         expect(html).not.toContain('Ma question');
         expect(html).not.toContain('Échec du chargement de la réponse');
     });
@@ -44,7 +67,7 @@ describe('day loading errors', () => {
     it('shows a message in place of failed answers', () => {
         state.answers = {data: undefined, isLoading: false, isError: true};
 
-        const html = renderToStaticMarkup(<Day today={false}/>);
+        const html = renderToStaticMarkup(<Day today={false} />);
 
         expect(html).toContain('Ma question');
         expect(html).not.toContain('Answers loaded');
@@ -54,7 +77,7 @@ describe('day loading errors', () => {
         state.question.isError = true;
         state.answers.isError = true;
 
-        const html = renderToStaticMarkup(<Day today={false}/>);
+        const html = renderToStaticMarkup(<Day today={false} />);
 
         expect(html).toContain('Ma question');
         expect(html).toContain('Answers loaded');
@@ -65,7 +88,7 @@ describe('day loading errors', () => {
         state.isAuthenticated = false;
         state.answers = {data: undefined, isLoading: false, isError: true};
 
-        const html = renderToStaticMarkup(<Day today={false}/>);
+        const html = renderToStaticMarkup(<Day today={false} />);
 
         expect(html).toContain('Connect');
         expect(html).not.toContain('Échec du chargement de la réponse');

@@ -1,8 +1,7 @@
-import {useLocation, useNavigate} from "react-router-dom";
-import Button from "./buttons/Button.tsx";
+import {useLocation, useNavigate} from 'react-router-dom';
+import Button from './buttons/Button.tsx';
 
 export default function TodayButton() {
-
     const location = useLocation();
     const currentPage = location.pathname;
 
@@ -15,20 +14,23 @@ export default function TodayButton() {
             break;
         default:
             url = '/';
-
     }
 
     const navigate = useNavigate();
 
     function navigateTo(url: string) {
-        if (currentPage === '/year') {
+        if (currentPage === '/year' || currentPage === '/month') {
             navigate(url, {replace: true, viewTransition: true});
         } else {
-            navigate(url, {replace: true})
+            navigate(url, {replace: true});
         }
     }
 
     return (
-        <Button onClick={() => navigateTo(url)} label="Aujourd'hui" size={"lg"}/>
-    )
+        <Button
+            onClick={() => navigateTo(url)}
+            label="Aujourd'hui"
+            size={'lg'}
+        />
+    );
 }

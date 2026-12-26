@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -26,15 +26,47 @@
     --palette-text-secondary: #a8a29e;
     --palette-border: #afad9a;
     --palette-primary-base: #c026d3;
-    --palette-primary-shade-1: color-mix(in lab, var(--palette-primary-base) 15%, white);
-    --palette-primary-shade-2: color-mix(in lab, var(--palette-primary-base) 40%, white);
-    --palette-primary-shade-3: color-mix(in lab, var(--palette-primary-base) 60%, white);
-    --palette-primary-shade-4: color-mix(in lab, var(--palette-primary-base) 80%, white);
+    --palette-primary-shade-1: color-mix(
+        in lab,
+        var(--palette-primary-base) 15%,
+        white
+    );
+    --palette-primary-shade-2: color-mix(
+        in lab,
+        var(--palette-primary-base) 40%,
+        white
+    );
+    --palette-primary-shade-3: color-mix(
+        in lab,
+        var(--palette-primary-base) 60%,
+        white
+    );
+    --palette-primary-shade-4: color-mix(
+        in lab,
+        var(--palette-primary-base) 80%,
+        white
+    );
     --palette-primary-shade-5: var(--palette-primary-base);
-    --palette-primary-shade-6: color-mix(in lab, var(--palette-primary-base) 80%, black);
-    --palette-primary-shade-7: color-mix(in lab, var(--palette-primary-base) 65%, black);
-    --palette-primary-shade-8: color-mix(in lab, var(--palette-primary-base) 28%, black);
-    --palette-primary-shade-9: color-mix(in lab, var(--palette-primary-base) 22%, black);
+    --palette-primary-shade-6: color-mix(
+        in lab,
+        var(--palette-primary-base) 80%,
+        black
+    );
+    --palette-primary-shade-7: color-mix(
+        in lab,
+        var(--palette-primary-base) 65%,
+        black
+    );
+    --palette-primary-shade-8: color-mix(
+        in lab,
+        var(--palette-primary-base) 28%,
+        black
+    );
+    --palette-primary-shade-9: color-mix(
+        in lab,
+        var(--palette-primary-base) 22%,
+        black
+    );
     --palette-primary-1: var(--palette-primary-shade-1);
     --palette-primary-2: var(--palette-primary-shade-2);
     --palette-primary-3: var(--palette-primary-shade-3);
@@ -51,7 +83,6 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-
 }
 
 :root.dark {
@@ -69,12 +100,13 @@
     --palette-primary-7: var(--palette-primary-shade-3);
     --palette-primary-8: var(--palette-primary-shade-2);
     --palette-primary-9: var(--palette-primary-shade-1);
-
 }
 
 @custom-variant month {
-    &:where([data-theme="month"] *){ /*noinspection CssInvalidAtRule*/
-        @slot }
+    &:where([data-theme='month'] *) {
+        /*noinspection CssInvalidAtRule*/
+        @slot;
+    }
 }
 
 body {
@@ -86,6 +118,13 @@ html {
     scrollbar-gutter: stable;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(date-number),
+    ::view-transition-old(date-number),
+    ::view-transition-new(date-number) {
+        animation-duration: 0s;
+    }
+}
 
 @theme {
     --animate-toast-in: toast-in 200ms ease-out;
