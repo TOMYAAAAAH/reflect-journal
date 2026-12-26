@@ -10,7 +10,7 @@ const contentSecurityPolicy = [
     "frame-src 'none'",
     "object-src 'none'",
     "script-src 'self'",
-    "style-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
     'upgrade-insecure-requests',
 ].join('; ');
 
@@ -23,11 +23,16 @@ export default defineConfig({
             apply: 'build',
             transformIndexHtml: {
                 order: 'pre',
-                handler: () => [{
-                    tag: 'meta',
-                    attrs: {'http-equiv': 'Content-Security-Policy', content: contentSecurityPolicy},
-                    injectTo: 'head-prepend',
-                }],
+                handler: () => [
+                    {
+                        tag: 'meta',
+                        attrs: {
+                            'http-equiv': 'Content-Security-Policy',
+                            content: contentSecurityPolicy,
+                        },
+                        injectTo: 'head-prepend',
+                    },
+                ],
             },
         },
     ],

@@ -1,14 +1,16 @@
 # Backoffice
 
 Copy `.env.example` to `.env`, then run `npm ci` and `npm run dev`. The
-backend must support `POST /v1/admin/login`. Styles use Tailwind utility
-classes; `src/style.css` only imports Tailwind.
+backend must support `POST /v1/admin/login` and `GET /v1/admin/stats/nb_answers_by_date`.
+Styles use Tailwind utility classes and MUI; `src/style.css` imports Tailwind.
 
 The admin token is kept in session storage, so a refresh in the same tab
-retains the login. The API does not currently provide an admin session
-validation endpoint, so the placeholder page cannot detect expiry or revoked
-access. Future protected API routes must validate the token and admin role on
-the server.
+retains the login. The statistics request checks the admin session and returns
+the user to login if access has expired or been revoked. The chart counts
+existing answers by creation date for the last 30 UTC days, including today.
+Each bar distinguishes answers created on their question's day, month, and year
+from answers created on other dates.
+The static site's content security policy allows inline styles for MUI.
 
 The backoffice deployment workflow requires `FTP_BACKOFFICE_HOST`,
 `FTP_BACKOFFICE_USERNAME`, and `FTP_BACKOFFICE_PASSWORD` GitHub Actions
