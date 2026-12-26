@@ -1,16 +1,20 @@
 import {getToken} from './auth';
 
-export type DailyAnswerCount = {date: string; total: number; sameDay: number};
+export type AnswerCount = {date: string; total: number; sameDay: number};
+export type DateRange = {start: string; end: string};
+export type Grouping = 'day' | 'week' | 'month' | 'year';
+export type StatsFilter = DateRange & {group: Grouping};
 
 export class SessionExpiredError extends Error {}
 
 export async function getAnswersByDate(
+    filter: StatsFilter,
     signal: AbortSignal,
-): Promise<DailyAnswerCount[]> {
+): Promise<AnswerCount[]> {
     const token = getToken();
     if (!token) throw new SessionExpiredError();
     const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/v1/admin/stats/nb_answers_by_date`,
+        `${import.meta.env.VITE_API_URL}/v1/admin/stats/nb_answers_by_date?${new URLSearchParams(filter)}`,
         {
             headers: {Authorization: `Bearer ${token}`},
             signal,

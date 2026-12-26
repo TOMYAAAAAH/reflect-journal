@@ -6,14 +6,74 @@ import type {Prisma} from '../prisma/generated/prisma/client';
 const DAY_SECONDS = 24 * 60 * 60;
 const DAYS = 30;
 type Numeric = number | bigint | Prisma.Decimal;
+type Grouping = 'day' | 'week' | 'month' | 'year';
+
+function bucketStart(day: number, group: Grouping): number {
+    if (group === 'day') return day;
+    const date = new Date(day * DAY_SECONDS * 1000);
+    if (group === 'week') return day - ((date.getUTCDay() + 6) % 7);
+    if (group === 'month') date.setUTCDate(1);
+    else date.setUTCMonth(0, 1);
+    return date.getTime() / (DAY_SECONDS * 1000);
+}
+
+function nextBucket(day: number, group: Grouping): number {
+    if (group === 'day') return day + 1;
+    if (group === 'week') return day + 7;
+    const date = new Date(day * DAY_SECONDS * 1000);
+    if (group === 'month') date.setUTCMonth(date.getUTCMonth() + 1);
+    else date.setUTCFullYear(date.getUTCFullYear() + 1);
+    return date.getTime() / (DAY_SECONDS * 1000);
+}
+
+function parseDate(value: unknown): number | undefined {
+    if (
+        typeof value !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+        value.startsWith('0000-')
+    )
+        return undefined;
+    const date = new Date(`${value}T00:00:00.000Z`);
+    if (
+        Number.isNaN(date.getTime()) ||
+        date.toISOString().slice(0, 10) !== value
+    ) {
+        return undefined;
+    }
+    return date.getTime() / (DAY_SECONDS * 1000);
+}
 
 export default async function adminStatsRoutes(fastify: FastifyInstance) {
     fastify.get(
         '/admin/stats/nb_answers_by_date',
         {preHandler: requireAdmin},
-        async () => {
+        async (request, reply) => {
             const today = Math.floor(Date.now() / (DAY_SECONDS * 1000));
-            const start = today - DAYS + 1;
+            const query = request.query as {
+                start?: unknown;
+                end?: unknown;
+                group?: unknown;
+            };
+            const start =
+                query.start === undefined && query.end === undefined
+                    ? today - DAYS + 1
+                    : parseDate(query.start);
+            const end =
+                query.start === undefined && query.end === undefined
+                    ? today
+                    : parseDate(query.end);
+            if (start === undefined || end === undefined || start > end) {
+                return reply.status(400).send({error: 'Invalid date range'});
+            }
+            const group = query.group ?? 'day';
+            if (
+                group !== 'day' &&
+                group !== 'week' &&
+                group !== 'month' &&
+                group !== 'year'
+            ) {
+                return reply.status(400).send({error: 'Invalid grouping'});
+            }
             const rows = await prisma.$queryRaw<
                 {day: Numeric; total: Numeric; same_day: Numeric}[]
             >`
@@ -29,32 +89,34 @@ export default async function adminStatsRoutes(fastify: FastifyInstance) {
                 FROM answers a
                 JOIN questions q ON q.id = a.question_id
                 WHERE UNIX_TIMESTAMP(a.created_at) >= ${start * DAY_SECONDS}
-                  AND UNIX_TIMESTAMP(a.created_at) < ${(today + 1) * DAY_SECONDS}
+                  AND UNIX_TIMESTAMP(a.created_at) < ${(end + 1) * DAY_SECONDS}
             ) AS dated_answers
             GROUP BY day
             ORDER BY day
         `;
-            const totals = new Map(
-                rows.map((row) => [
-                    Number(row.day),
-                    {
-                        total: Number(row.total),
-                        sameDay: Number(row.same_day),
-                    },
-                ]),
-            );
-            return {
-                days: Array.from({length: DAYS}, (_, index) => {
-                    const day = start + index;
-                    return {
-                        date: new Date(day * DAY_SECONDS * 1000)
-                            .toISOString()
-                            .slice(0, 10),
-                        total: totals.get(day)?.total ?? 0,
-                        sameDay: totals.get(day)?.sameDay ?? 0,
-                    };
-                }),
-            };
+            const totals = new Map<number, {total: number; sameDay: number}>();
+            for (const row of rows) {
+                const day = bucketStart(Number(row.day), group);
+                const counts = totals.get(day) ?? {total: 0, sameDay: 0};
+                counts.total += Number(row.total);
+                counts.sameDay += Number(row.same_day);
+                totals.set(day, counts);
+            }
+            const days = [];
+            for (
+                let day = bucketStart(start, group);
+                day <= end;
+                day = nextBucket(day, group)
+            ) {
+                days.push({
+                    date: new Date(day * DAY_SECONDS * 1000)
+                        .toISOString()
+                        .slice(0, 10),
+                    total: totals.get(day)?.total ?? 0,
+                    sameDay: totals.get(day)?.sameDay ?? 0,
+                });
+            }
+            return {days};
         },
     );
 }
