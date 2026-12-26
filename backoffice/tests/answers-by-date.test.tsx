@@ -4,6 +4,7 @@ import type {ReactNode} from 'react';
 import {createRoot, type Root} from 'react-dom/client';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import App from '../src/App';
+import {clearStatsCache} from '../src/services/stats-cache';
 
 vi.mock('@mui/x-charts/BarChart', () => ({
     BarChart: ({
@@ -41,22 +42,12 @@ vi.mock('@mui/x-charts/ChartsReferenceLine', () => ({
 let container: HTMLDivElement;
 let root: Root;
 
-async function submit() {
-    await act(async () => {
-        container
-            .querySelector('form')!
-            .dispatchEvent(
-                new Event('submit', {bubbles: true, cancelable: true}),
-            );
-    });
-}
-
 async function renderChart() {
     await act(async () => root.render(<App />));
-    await submit();
 }
 
 beforeEach(() => {
+    clearStatsCache();
     Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
     window.history.replaceState(null, '', '/');
     vi.spyOn(Date, 'now').mockReturnValue(
@@ -104,10 +95,9 @@ describe('answer statistics', () => {
         );
         expect(window.location.pathname).toBe('/answers-by-weekday');
         expect(container.textContent).not.toContain('Regroupement');
-        expect(fetch).not.toHaveBeenCalled();
-        await submit();
+        expect(fetch).toHaveBeenCalledTimes(1);
         expect(fetch).toHaveBeenCalledWith(
-            'https://api.example.com/v1/admin/stats/nb_answers_by_date?start=2026-01-31&end=2026-03-01',
+            'https://api.example.com/v1/admin/stats/nb_answers_by_date?all=true',
             expect.objectContaining({signal: expect.any(AbortSignal)}),
         );
         const chart = container.querySelector('[data-chart]')!;
@@ -160,6 +150,7 @@ describe('answer statistics', () => {
     it.each(['5', '10', '15', '30', '60'])(
         'loads time-of-day counts with %s-minute grouping',
         async (group) => {
+            window.history.replaceState(null, '', '/answers-by-time');
             const buckets = Array.from({length: 288}, (_, index) => {
                 const minute = index * 5;
                 return {
@@ -170,14 +161,13 @@ describe('answer statistics', () => {
             });
             const fetch = vi
                 .fn()
-                .mockResolvedValue(
-                    new Response(JSON.stringify({buckets}), {status: 200}),
+                .mockImplementation(() =>
+                    Promise.resolve(
+                        new Response(JSON.stringify({buckets}), {status: 200}),
+                    ),
                 );
             vi.stubGlobal('fetch', fetch);
             await act(async () => root.render(<App />));
-            await act(async () =>
-                container.querySelectorAll('nav a')[2].click(),
-            );
             const week = [...container.querySelectorAll('button')].find(
                 (button) => button.textContent?.trim() === 'Semaine (7 jours)',
             )!;
@@ -186,7 +176,7 @@ describe('answer statistics', () => {
                 `input[name="stats-group"][value="${group}"]`,
             ) as HTMLInputElement;
             await act(async () => radio.click());
-            expect(fetch).toHaveBeenCalledTimes(1);
+            expect(fetch).toHaveBeenCalledTimes(2);
             expect(fetch).toHaveBeenCalledWith(
                 `https://api.example.com/v1/admin/stats/nb_answers_by_time?start=2026-02-23&end=2026-03-01`,
                 expect.objectContaining({
@@ -234,21 +224,23 @@ describe('answer statistics', () => {
         );
         await act(async () => root.render(<App />));
         await act(async () => container.querySelectorAll('nav a')[2].click());
-        await submit();
         expect(container.querySelector('[role="alert"]')?.textContent).toBe(
             'Impossible de charger les statistiques.',
         );
     });
 
-    it('loads only after validation and navigates between pages', async () => {
+    it('loads all-time data on entry and reuses it when navigating', async () => {
         const fetch = vi
             .fn()
             .mockResolvedValue(new Response('{"days":[]}', {status: 200}));
         vi.stubGlobal('fetch', fetch);
         await act(async () => root.render(<App />));
-        expect(fetch).not.toHaveBeenCalled();
-        expect(container.querySelector('[data-chart]')).toBeNull();
-        expect(container.querySelector('[role="status"]')).toBeNull();
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(fetch).toHaveBeenCalledWith(
+            'https://api.example.com/v1/admin/stats/nb_answers_by_date?all=true',
+            expect.anything(),
+        );
+        expect(container.querySelector('[data-chart]')).not.toBeNull();
 
         const buttons = [...container.querySelectorAll('nav a')];
         await act(async () => buttons[0].click());
@@ -257,16 +249,61 @@ describe('answer statistics', () => {
         );
         expect(window.location.pathname).toBe('/home');
         expect(buttons[0].getAttribute('aria-current')).toBe('page');
-        expect(fetch).not.toHaveBeenCalled();
+        expect(fetch).toHaveBeenCalledTimes(1);
         await act(async () => buttons[1].click());
         expect(buttons[1].getAttribute('aria-current')).toBe('page');
-        expect(fetch).not.toHaveBeenCalled();
-        await submit();
         expect(fetch).toHaveBeenCalledTimes(1);
         expect(container.querySelector('[data-chart]')).not.toBeNull();
     });
 
+    it('reuses the selected range when returning to a chart', async () => {
+        const buckets = Array.from({length: 288}, (_, index) => {
+            const minute = index * 5;
+            return {
+                time: `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`,
+                total: 0,
+                sameDay: 0,
+            };
+        });
+        const fetch = vi.fn((url: string) =>
+            Promise.resolve(
+                new Response(
+                    JSON.stringify(
+                        url.includes('nb_answers_by_time')
+                            ? {buckets}
+                            : {days: []},
+                    ),
+                ),
+            ),
+        );
+        vi.stubGlobal('fetch', fetch);
+        await act(async () => root.render(<App />));
+        const week = [...container.querySelectorAll('button')].find(
+            (button) => button.textContent?.trim() === 'Semaine (7 jours)',
+        )!;
+        await act(async () => week.click());
+        await act(async () =>
+            container
+                .querySelector<HTMLAnchorElement>('a[href="/answers-by-time"]')!
+                .click(),
+        );
+        await act(async () =>
+            container
+                .querySelector<HTMLAnchorElement>('a[href="/answers-by-date"]')!
+                .click(),
+        );
+        expect(fetch).toHaveBeenCalledTimes(3);
+        expect(
+            container.querySelector<HTMLInputElement>('#stats-start')?.value,
+        ).toBe('2026-02-23');
+        expect(container.querySelector('[data-chart]')).not.toBeNull();
+    });
+
     it('supports direct links, refresh and browser history', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(() => new Promise(() => {})),
+        );
         window.history.replaceState(null, '', '/answers-by-time');
         await act(async () => root.render(<App />));
         expect(container.querySelector('h1')?.textContent).toBe(
@@ -344,7 +381,7 @@ describe('answer statistics', () => {
         await renderChart();
 
         expect(fetch).toHaveBeenCalledWith(
-            'https://api.example.com/v1/admin/stats/nb_answers_by_date?start=2026-01-31&end=2026-03-01',
+            'https://api.example.com/v1/admin/stats/nb_answers_by_date?all=true',
             expect.objectContaining({
                 headers: {Authorization: 'Bearer admin-token'},
                 signal: expect.any(AbortSignal),
@@ -509,7 +546,7 @@ describe('answer statistics', () => {
         const all = [...container.querySelectorAll('button')].find(
             (button) => button.textContent?.trim() === 'Depuis toujours',
         )!;
-        await act(async () => all.click());
+        expect(all.getAttribute('aria-pressed')).toBe('true');
         expect(fetch).toHaveBeenLastCalledWith(
             'https://api.example.com/v1/admin/stats/nb_answers_by_date?all=true',
             expect.anything(),
@@ -554,14 +591,16 @@ describe('answer statistics', () => {
     ])('applies the %s shortcut', async (label, start) => {
         const fetch = vi
             .fn()
-            .mockResolvedValue(new Response('{"days":[]}', {status: 200}));
+            .mockImplementation(() =>
+                Promise.resolve(new Response('{"days":[]}', {status: 200})),
+            );
         vi.stubGlobal('fetch', fetch);
         await act(async () => root.render(<App />));
         const button = [...container.querySelectorAll('button')].find(
             (item) => item.textContent?.trim() === label,
         )!;
         await act(async () => button.click());
-        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(fetch).toHaveBeenCalledTimes(2);
         expect(fetch).toHaveBeenLastCalledWith(
             `https://api.example.com/v1/admin/stats/nb_answers_by_date?start=${start}&end=2026-03-01`,
             expect.objectContaining({signal: expect.any(AbortSignal)}),
@@ -577,7 +616,9 @@ describe('answer statistics', () => {
     it('submits a custom range and rejects a reversed range', async () => {
         const fetch = vi
             .fn()
-            .mockResolvedValue(new Response('{"days":[]}', {status: 200}));
+            .mockImplementation(() =>
+                Promise.resolve(new Response('{"days":[]}', {status: 200})),
+            );
         vi.stubGlobal('fetch', fetch);
         await act(async () => root.render(<App />));
         const start = container.querySelector(
@@ -620,7 +661,7 @@ describe('answer statistics', () => {
         expect(
             container.querySelector('[role="alert"]')?.textContent,
         ).toContain('période valide');
-        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(fetch).toHaveBeenCalledTimes(2);
     });
 
     it.each(['week', 'month', 'year', 'day'])(
@@ -669,7 +710,9 @@ describe('answer statistics', () => {
     it('applies the selected grouping when using a date shortcut', async () => {
         const fetch = vi
             .fn()
-            .mockResolvedValue(new Response('{"days":[]}', {status: 200}));
+            .mockImplementation(() =>
+                Promise.resolve(new Response('{"days":[]}', {status: 200})),
+            );
         vi.stubGlobal('fetch', fetch);
         await act(async () => root.render(<App />));
         const radio = container.querySelector(
@@ -682,7 +725,7 @@ describe('answer statistics', () => {
             (item) => item.textContent?.trim() === 'Année (365 jours)',
         )!;
         await act(async () => button.click());
-        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(fetch).toHaveBeenCalledTimes(2);
         expect(fetch).toHaveBeenLastCalledWith(
             'https://api.example.com/v1/admin/stats/nb_answers_by_date?start=2025-03-02&end=2026-03-01',
             expect.objectContaining({signal: expect.any(AbortSignal)}),

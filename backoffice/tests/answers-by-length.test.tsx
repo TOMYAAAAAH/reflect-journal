@@ -4,6 +4,7 @@ import type {ReactNode} from 'react';
 import {createRoot, type Root} from 'react-dom/client';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import App from '../src/App';
+import {clearStatsCache} from '../src/services/stats-cache';
 
 vi.mock('@mui/x-charts/BarChart', () => ({
     BarChart: ({
@@ -36,6 +37,7 @@ let container: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
+    clearStatsCache();
     Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
     window.history.replaceState(null, '', '/answers-by-length');
     vi.stubEnv('VITE_API_URL', 'https://api.example.com');
@@ -72,12 +74,6 @@ describe('answer length statistics', () => {
         );
         vi.stubGlobal('fetch', fetch);
         await act(async () => root.render(<App />));
-        expect(fetch).not.toHaveBeenCalled();
-        await act(async () => {
-            [...container.querySelectorAll('button')]
-                .find((button) => button.textContent === 'Depuis toujours')!
-                .click();
-        });
         expect(fetch).toHaveBeenCalledWith(
             'https://api.example.com/v1/admin/stats/answers_by_length?all=true',
             expect.objectContaining({signal: expect.any(AbortSignal)}),
@@ -137,11 +133,6 @@ describe('answer length statistics', () => {
         vi.stubGlobal('fetch', fetch);
         await act(async () => root.render(<App />));
         const form = container.querySelector('form')!;
-        await act(async () =>
-            form.dispatchEvent(
-                new Event('submit', {bubbles: true, cancelable: true}),
-            ),
-        );
         expect(container.textContent).toContain(
             'Aucune réponse pendant cette période.',
         );
@@ -169,13 +160,6 @@ describe('answer length statistics', () => {
                 ),
         );
         await act(async () => root.render(<App />));
-        await act(async () =>
-            container
-                .querySelector('form')!
-                .dispatchEvent(
-                    new Event('submit', {bubbles: true, cancelable: true}),
-                ),
-        );
         expect(container.textContent).toContain('Médiane : 5');
         expect(container.textContent).toContain('Moyenne : 3,3');
         expect(container.querySelector('[data-bar]')?.textContent).toBe('0');

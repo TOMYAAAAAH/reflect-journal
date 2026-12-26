@@ -17,7 +17,7 @@ export function lastDays(count: number): DateRange {
 function usePeriodState() {
     const [initialRange] = useState(() => lastDays(30));
     const [draft, setDraft] = useState(initialRange);
-    const [period, setPeriod] = useState<StatsPeriod | null>(null);
+    const [period, setPeriod] = useState<StatsPeriod | null>({all: 'true'});
     return {draft, setDraft, period, setPeriod};
 }
 

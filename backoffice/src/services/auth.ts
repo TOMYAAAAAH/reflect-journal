@@ -1,3 +1,5 @@
+import {clearStatsCache} from './stats-cache';
+
 const TOKEN_KEY = 'backoffice-token';
 
 export class InvalidCredentialsError extends Error {}
@@ -11,6 +13,7 @@ export function getToken(): string | null {
 }
 
 export function clearSession(): void {
+    clearStatsCache();
     sessionStorage.removeItem(TOKEN_KEY);
 }
 
@@ -38,5 +41,6 @@ export async function login(email: string, password: string): Promise<void> {
         throw new Error('Invalid admin login response');
     }
 
+    clearStatsCache();
     sessionStorage.setItem(TOKEN_KEY, data.token);
 }

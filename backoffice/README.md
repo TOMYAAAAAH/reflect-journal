@@ -18,10 +18,14 @@ The admin token is kept in session storage, so a refresh in the same tab
 retains the login. The statistics request checks the admin session and returns
 the user to login if access has expired or been revoked. The chart counts
 existing answers by creation date for an inclusive UTC date range. The default
-is the last 30 days, including today. Select **Valider** to load a custom range;
+is all recorded answers. Select **Valider** to load a custom range;
 shortcuts immediately load the last 7, 30, or 365 days, or all recorded answers
 (including future dates). The selected period is shared between charts while
-the app remains open. Changing grouping updates the chart immediately without
+the app remains open. Successful statistics responses are cached in memory per
+endpoint and period for 10 minutes, so revisiting a chart can show data up to
+10 minutes old without another request. Reloading the app clears the cache;
+cached results do not recheck admin access until the next request.
+Changing grouping updates the chart immediately without
 a request. Date grouping supports day, week (starting Monday), month, and year.
 Partial first and last periods include only dates within the selected range;
 empty periods remain visible. Custom ranges have no fixed length limit, but
