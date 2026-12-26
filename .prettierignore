@@ -1,0 +1,5 @@
+backend/src/prisma/generated/
+**/package-lock.json
+**/dist/
+**/build/
+**/coverage/

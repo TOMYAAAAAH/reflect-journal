@@ -3,10 +3,23 @@
 how to run
 backend / npx ts-node server.ts
 
-## Environment setup
+## Node.js
 
 Use Node.js 24.24.0, the latest version supported by o2switch Node.js apps.
 With nvm, run `nvm install` and `nvm use` from the project root.
+
+## Formatting
+
+After cloning, run `npm install` from the repository root to install Prettier and
+set up the Git pre-commit hook. The hook formats staged supported files before
+each commit, regardless of editor. It does not run on save.
+
+Run `npm run format` to format the whole project or `npm run format:check` to
+check it without making changes. Generated Prisma files, lockfiles, and build
+outputs are excluded. Existing files are not reformatted until you run the
+formatter or stage them for a commit.
+
+## Environment setup
 
 Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to
 `frontend/.env`, then fill in the values. Generate a random `JWT_SECRET` (for

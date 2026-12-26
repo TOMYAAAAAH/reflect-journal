@@ -1,0 +1,17 @@
+{
+    "name": "reflect-journal",
+    "private": true,
+    "scripts": {
+        "prepare": "husky",
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
+    },
+    "devDependencies": {
+        "husky": "^9.1.7",
+        "lint-staged": "^17.7.1",
+        "prettier": "^3.10.3"
+    },
+    "lint-staged": {
+        "*": "prettier --write --ignore-unknown"
+    }
+}
