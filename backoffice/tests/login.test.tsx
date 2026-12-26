@@ -7,6 +7,9 @@ import App from '../src/App';
 vi.mock('../src/AnswersByDate', () => ({
     default: () => <main>Nombre de réponses par date</main>,
 }));
+vi.mock('../src/AnswersByTime', () => ({
+    default: () => <main>Réponses au cours de la journée</main>,
+}));
 
 let container: HTMLDivElement;
 let root: Root;
@@ -38,6 +41,7 @@ async function submit(email: string, password: string) {
 
 beforeEach(() => {
     Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
+    window.history.replaceState(null, '', '/');
     vi.stubEnv('VITE_API_URL', 'https://api.example.com');
     sessionStorage.clear();
     container = document.createElement('div');
@@ -53,6 +57,51 @@ afterEach(async () => {
 });
 
 describe('admin login', () => {
+    it('serves the login page directly and redirects authenticated users', async () => {
+        window.history.replaceState(null, '', '/login');
+        await render();
+        expect(window.location.pathname).toBe('/login');
+        expect(container.querySelector('h1')?.textContent).toBe(
+            'Connexion administrateur',
+        );
+
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue(
+                new Response(JSON.stringify({token: 'admin-token'}), {
+                    status: 200,
+                }),
+            ),
+        );
+        await submit('admin@example.com', 'password');
+        expect(window.location.pathname).toBe('/answers-by-date');
+
+        await act(async () => root.unmount());
+        root = createRoot(container);
+        window.history.replaceState(null, '', '/login');
+        await render();
+        expect(window.location.pathname).toBe('/answers-by-date');
+    });
+
+    it('opens the requested page after login', async () => {
+        window.history.replaceState(null, '', '/answers-by-time');
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue(
+                new Response(JSON.stringify({token: 'admin-token'}), {
+                    status: 200,
+                }),
+            ),
+        );
+        await render();
+        expect(window.location.pathname).toBe('/login');
+        await submit('admin@example.com', 'password');
+        expect(window.location.pathname).toBe('/answers-by-time');
+        expect(container.querySelector('main')?.textContent).toBe(
+            'Réponses au cours de la journée',
+        );
+    });
+
     it('authenticates and retains the session on refresh', async () => {
         const fetch = vi.fn().mockResolvedValue(
             new Response(JSON.stringify({token: 'admin-token'}), {

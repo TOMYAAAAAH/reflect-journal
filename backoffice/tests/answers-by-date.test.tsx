@@ -54,6 +54,7 @@ async function renderChart() {
 
 beforeEach(() => {
     Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
+    window.history.replaceState(null, '', '/');
     vi.spyOn(Date, 'now').mockReturnValue(
         new Date('2026-03-01T12:00:00Z').getTime(),
     );
@@ -97,7 +98,7 @@ describe('answer statistics', () => {
             vi.stubGlobal('fetch', fetch);
             await act(async () => root.render(<App />));
             await act(async () =>
-                container.querySelectorAll('nav button')[2].click(),
+                container.querySelectorAll('nav a')[2].click(),
             );
             const radio = container.querySelector(
                 `input[name="stats-group"][value="${group}"]`,
@@ -141,9 +142,7 @@ describe('answer statistics', () => {
                 ),
         );
         await act(async () => root.render(<App />));
-        await act(async () =>
-            container.querySelectorAll('nav button')[2].click(),
-        );
+        await act(async () => container.querySelectorAll('nav a')[2].click());
         await submit();
         expect(container.querySelector('[role="alert"]')?.textContent).toBe(
             'Impossible de charger les statistiques.',
@@ -160,11 +159,12 @@ describe('answer statistics', () => {
         expect(container.querySelector('[data-chart]')).toBeNull();
         expect(container.querySelector('[role="status"]')).toBeNull();
 
-        const buttons = [...container.querySelectorAll('nav button')];
+        const buttons = [...container.querySelectorAll('nav a')];
         await act(async () => buttons[0].click());
         expect(container.querySelector('main')?.textContent).toBe(
             'Hello world',
         );
+        expect(window.location.pathname).toBe('/home');
         expect(buttons[0].getAttribute('aria-current')).toBe('page');
         expect(fetch).not.toHaveBeenCalled();
         await act(async () => buttons[1].click());
@@ -173,6 +173,57 @@ describe('answer statistics', () => {
         await submit();
         expect(fetch).toHaveBeenCalledTimes(1);
         expect(container.querySelector('[data-chart]')).not.toBeNull();
+    });
+
+    it('supports direct links, refresh and browser history', async () => {
+        window.history.replaceState(null, '', '/answers-by-time');
+        await act(async () => root.render(<App />));
+        expect(container.querySelector('h1')?.textContent).toBe(
+            'Réponses au cours de la journée',
+        );
+        expect(
+            container
+                .querySelector('nav a[aria-current="page"]')
+                ?.getAttribute('href'),
+        ).toBe('/answers-by-time');
+
+        await act(async () => root.unmount());
+        root = createRoot(container);
+        await act(async () => root.render(<App />));
+        expect(container.querySelector('h1')?.textContent).toBe(
+            'Réponses au cours de la journée',
+        );
+        await act(async () =>
+            container
+                .querySelector<HTMLAnchorElement>('a[href="/answers-by-date"]')!
+                .click(),
+        );
+        expect(window.location.pathname).toBe('/answers-by-date');
+        await act(async () => {
+            const popped = new Promise<void>((resolve) =>
+                window.addEventListener('popstate', () => resolve(), {
+                    once: true,
+                }),
+            );
+            window.history.back();
+            await popped;
+        });
+
+        expect(window.location.pathname).toBe('/answers-by-time');
+        expect(container.querySelector('h1')?.textContent).toBe(
+            'Réponses au cours de la journée',
+        );
+    });
+
+    it('serves the home page directly after refresh', async () => {
+        window.history.replaceState(null, '', '/home');
+        await act(async () => root.render(<App />));
+        expect(container.querySelector('h1')?.textContent).toBe('Hello world');
+        expect(
+            container
+                .querySelector('nav a[aria-current="page"]')
+                ?.getAttribute('href'),
+        ).toBe('/home');
     });
 
     it('shows a loading state while the request is pending', async () => {
@@ -512,6 +563,7 @@ describe('answer statistics', () => {
             );
             await renderChart();
             expect(sessionStorage.getItem('backoffice-token')).toBeNull();
+            expect(window.location.pathname).toBe('/login');
             expect(
                 container.querySelector('[role="alert"]')?.textContent,
             ).toContain('Veuillez vous reconnecter');
