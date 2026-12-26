@@ -13,9 +13,13 @@ vi.mock('@mui/x-charts/BarChart', () => ({
     }: {
         series: {data: number[]; stack: string}[];
         children?: ReactNode;
-        xAxis: {label: string}[];
+        xAxis: {label: string; data: string[]}[];
     }) => (
-        <div data-chart data-axis-label={xAxis[0].label}>
+        <div
+            data-chart
+            data-axis-label={xAxis[0].label}
+            data-axis-values={xAxis[0].data.join(',')}
+        >
             {series
                 .map((item) => `${item.stack}:${item.data.join(',')}`)
                 .join('|')}
@@ -75,21 +79,95 @@ afterEach(async () => {
 });
 
 describe('answer statistics', () => {
+    it('aggregates daily counts into seven Monday-first UTC weekdays', async () => {
+        const fetch = vi.fn().mockResolvedValue(
+            new Response(
+                JSON.stringify({
+                    days: [
+                        {date: '2026-02-22', total: 4, sameDay: 1},
+                        {date: '2026-02-23', total: 3, sameDay: 2},
+                        {date: '2026-03-01', total: 2, sameDay: 2},
+                        {date: '2026-02-16', total: 5, sameDay: 1},
+                    ],
+                }),
+                {status: 200},
+            ),
+        );
+        vi.stubGlobal('fetch', fetch);
+        await act(async () => root.render(<App />));
+        await act(async () =>
+            container
+                .querySelector<HTMLAnchorElement>(
+                    'a[href="/answers-by-weekday"]',
+                )!
+                .click(),
+        );
+        expect(window.location.pathname).toBe('/answers-by-weekday');
+        expect(container.textContent).not.toContain('Regroupement');
+        expect(fetch).not.toHaveBeenCalled();
+        await submit();
+        expect(fetch).toHaveBeenCalledWith(
+            'https://api.example.com/v1/admin/stats/nb_answers_by_date?start=2026-01-31&end=2026-03-01',
+            expect.objectContaining({signal: expect.any(AbortSignal)}),
+        );
+        const chart = container.querySelector('[data-chart]')!;
+        expect(chart.getAttribute('data-axis-values')).toBe(
+            'Lundi,Mardi,Mercredi,Jeudi,Vendredi,Samedi,Dimanche',
+        );
+        expect(chart.textContent).toBe(
+            'answers:3,0,0,0,0,0,3|answers:5,0,0,0,0,0,3',
+        );
+        expect(container.textContent).not.toContain('Moyenne');
+        expect(container.querySelector('[data-reference-y]')).toBeNull();
+    });
+
+    it('shows seven empty weekdays for an empty range', async () => {
+        window.history.replaceState(null, '', '/answers-by-weekday');
+        vi.stubGlobal(
+            'fetch',
+            vi
+                .fn()
+                .mockResolvedValue(new Response('{"days":[]}', {status: 200})),
+        );
+        await renderChart();
+        expect(container.querySelector('[data-chart]')?.textContent).toBe(
+            'answers:0,0,0,0,0,0,0|answers:0,0,0,0,0,0,0',
+        );
+        expect(container.textContent).toContain(
+            'Aucune réponse pendant cette période.',
+        );
+    });
+
+    it('reports invalid dates in weekday statistics', async () => {
+        window.history.replaceState(null, '', '/answers-by-weekday');
+        vi.stubGlobal(
+            'fetch',
+            vi
+                .fn()
+                .mockResolvedValue(
+                    new Response(
+                        '{"days":[{"date":"2026-02-30","total":1,"sameDay":1}]}',
+                        {status: 200},
+                    ),
+                ),
+        );
+        await renderChart();
+        expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+            'Impossible de charger les statistiques.',
+        );
+    });
+
     it.each(['5', '10', '15', '30', '60'])(
         'loads time-of-day counts with %s-minute grouping',
         async (group) => {
-            const interval = Number(group);
-            const buckets = Array.from(
-                {length: 1440 / interval},
-                (_, index) => {
-                    const minute = index * interval;
-                    return {
-                        time: `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`,
-                        total: index === 0 ? 3 : 0,
-                        sameDay: index === 0 ? 1 : 0,
-                    };
-                },
-            );
+            const buckets = Array.from({length: 288}, (_, index) => {
+                const minute = index * 5;
+                return {
+                    time: `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`,
+                    total: index < 3 ? 3 : 0,
+                    sameDay: index < 3 ? 1 : 0,
+                };
+            });
             const fetch = vi
                 .fn()
                 .mockResolvedValue(
@@ -100,18 +178,17 @@ describe('answer statistics', () => {
             await act(async () =>
                 container.querySelectorAll('nav a')[2].click(),
             );
-            const radio = container.querySelector(
-                `input[name="stats-group"][value="${group}"]`,
-            ) as HTMLInputElement;
-            await act(async () => radio.click());
             const week = [...container.querySelectorAll('button')].find(
                 (button) => button.textContent?.trim() === 'Semaine (7 jours)',
             )!;
             await act(async () => week.click());
-            expect(fetch).not.toHaveBeenCalled();
-            await submit();
+            const radio = container.querySelector(
+                `input[name="stats-group"][value="${group}"]`,
+            ) as HTMLInputElement;
+            await act(async () => radio.click());
+            expect(fetch).toHaveBeenCalledTimes(1);
             expect(fetch).toHaveBeenCalledWith(
-                `https://api.example.com/v1/admin/stats/nb_answers_by_time?start=2026-02-23&end=2026-03-01&group=${group}`,
+                `https://api.example.com/v1/admin/stats/nb_answers_by_time?start=2026-02-23&end=2026-03-01`,
                 expect.objectContaining({
                     headers: {Authorization: 'Bearer admin-token'},
                     signal: expect.any(AbortSignal),
@@ -119,8 +196,22 @@ describe('answer statistics', () => {
             );
             const chart = container.querySelector('[data-chart]')!;
             expect(chart.getAttribute('data-axis-label')).toBe('Heure (UTC)');
+            const size = Number(group) / 5;
+            const grouped = Array.from({length: 288 / size}, (_, index) => {
+                const values = buckets.slice(index * size, (index + 1) * size);
+                return {
+                    total: values.reduce(
+                        (sum, bucket) => sum + bucket.total,
+                        0,
+                    ),
+                    sameDay: values.reduce(
+                        (sum, bucket) => sum + bucket.sameDay,
+                        0,
+                    ),
+                };
+            });
             expect(chart.textContent).toBe(
-                `answers:${buckets.map((bucket) => bucket.sameDay).join(',')}|answers:${buckets.map((bucket) => bucket.total - bucket.sameDay).join(',')}`,
+                `answers:${grouped.map((bucket) => bucket.sameDay).join(',')}|answers:${grouped.map((bucket) => bucket.total - bucket.sameDay).join(',')}`,
             );
             const legend = container.querySelector(
                 '[aria-label="Légende du graphique"]',
@@ -253,7 +344,7 @@ describe('answer statistics', () => {
         await renderChart();
 
         expect(fetch).toHaveBeenCalledWith(
-            'https://api.example.com/v1/admin/stats/nb_answers_by_date?start=2026-01-31&end=2026-03-01&group=day',
+            'https://api.example.com/v1/admin/stats/nb_answers_by_date?start=2026-01-31&end=2026-03-01',
             expect.objectContaining({
                 headers: {Authorization: 'Bearer admin-token'},
                 signal: expect.any(AbortSignal),
@@ -308,16 +399,13 @@ describe('answer statistics', () => {
     );
 
     it('recalculates the average when grouping changes', async () => {
-        const fetch = vi.fn((url: string) => {
-            const totals =
-                new URL(url).searchParams.get('group') === 'month'
-                    ? [0, 0, 6]
-                    : [2, 8];
+        const fetch = vi.fn(() => {
+            const totals = [2, 8];
             return Promise.resolve(
                 new Response(
                     JSON.stringify({
                         days: totals.map((total, index) => ({
-                            date: `2026-0${index + 1}-01`,
+                            date: `2026-01-0${index + 1}`,
                             total,
                             sameDay: 0,
                         })),
@@ -343,12 +431,120 @@ describe('answer statistics', () => {
         expect(
             container.querySelector('[aria-label="Légende du graphique"]')
                 ?.textContent,
-        ).toContain('Moyenne : 5');
-        await submit();
+        ).toContain('Moyenne : 10');
         const legend = container.querySelector(
             '[aria-label="Légende du graphique"]',
         );
-        expect(legend?.textContent).toContain('Moyenne : 2');
+        expect(legend?.textContent).toContain('Moyenne : 10');
+    });
+
+    it('regroups dates instantly across week, month, year and leap-day boundaries', async () => {
+        const fetch = vi.fn().mockResolvedValue(
+            new Response(
+                JSON.stringify({
+                    days: [
+                        {date: '2023-12-31', total: 2, sameDay: 1},
+                        {date: '2024-01-01', total: 3, sameDay: 2},
+                        {date: '2024-02-29', total: 0, sameDay: 0},
+                        {date: '2024-03-01', total: 4, sameDay: 1},
+                    ],
+                }),
+                {status: 200},
+            ),
+        );
+        vi.stubGlobal('fetch', fetch);
+        await renderChart();
+        for (const [group, dates, series] of [
+            [
+                'week',
+                '2023-12-25,2024-01-01,2024-02-26',
+                'answers:1,2,1|answers:1,1,3',
+            ],
+            [
+                'month',
+                '2023-12-01,2024-01-01,2024-02-01,2024-03-01',
+                'answers:1,2,0,1|answers:1,1,0,3',
+            ],
+            ['year', '2023-01-01,2024-01-01', 'answers:1,3|answers:1,4'],
+            [
+                'day',
+                '2023-12-31,2024-01-01,2024-02-29,2024-03-01',
+                'answers:1,2,0,1|answers:1,1,0,3',
+            ],
+        ]) {
+            const radio = container.querySelector<HTMLInputElement>(
+                `input[name="stats-group"][value="${group}"]`,
+            )!;
+            await act(async () => radio.click());
+            const chart = container.querySelector('[data-chart]')!;
+            expect(chart.getAttribute('data-axis-values')).toBe(dates);
+            expect(chart.textContent).toBe(series);
+        }
+        expect(fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('shares all-time and shortcut periods between the three charts', async () => {
+        const buckets = Array.from({length: 288}, (_, index) => {
+            const minute = index * 5;
+            return {
+                time: `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`,
+                total: 0,
+                sameDay: 0,
+            };
+        });
+        const fetch = vi.fn((url: string) =>
+            Promise.resolve(
+                new Response(
+                    JSON.stringify(
+                        url.includes('nb_answers_by_time')
+                            ? {buckets}
+                            : {days: []},
+                    ),
+                    {status: 200},
+                ),
+            ),
+        );
+        vi.stubGlobal('fetch', fetch);
+        await act(async () => root.render(<App />));
+        const all = [...container.querySelectorAll('button')].find(
+            (button) => button.textContent?.trim() === 'Depuis toujours',
+        )!;
+        await act(async () => all.click());
+        expect(fetch).toHaveBeenLastCalledWith(
+            'https://api.example.com/v1/admin/stats/nb_answers_by_date?all=true',
+            expect.anything(),
+        );
+        await act(async () =>
+            container
+                .querySelector<HTMLAnchorElement>('a[href="/answers-by-time"]')!
+                .click(),
+        );
+        expect(fetch).toHaveBeenLastCalledWith(
+            'https://api.example.com/v1/admin/stats/nb_answers_by_time?all=true',
+            expect.anything(),
+        );
+        expect(
+            container.querySelector('button[aria-pressed="true"]')?.textContent,
+        ).toBe('Depuis toujours');
+        const week = [...container.querySelectorAll('button')].find(
+            (button) => button.textContent?.trim() === 'Semaine (7 jours)',
+        )!;
+        await act(async () => week.click());
+        await act(async () =>
+            container
+                .querySelector<HTMLAnchorElement>(
+                    'a[href="/answers-by-weekday"]',
+                )!
+                .click(),
+        );
+        expect(fetch).toHaveBeenLastCalledWith(
+            'https://api.example.com/v1/admin/stats/nb_answers_by_date?start=2026-02-23&end=2026-03-01',
+            expect.anything(),
+        );
+        expect(
+            container.querySelector<HTMLInputElement>('#stats-start')?.value,
+        ).toBe('2026-02-23');
+        expect(fetch).toHaveBeenCalledTimes(4);
     });
 
     it.each([
@@ -365,10 +561,9 @@ describe('answer statistics', () => {
             (item) => item.textContent?.trim() === label,
         )!;
         await act(async () => button.click());
-        expect(fetch).not.toHaveBeenCalled();
-        await submit();
+        expect(fetch).toHaveBeenCalledTimes(1);
         expect(fetch).toHaveBeenLastCalledWith(
-            `https://api.example.com/v1/admin/stats/nb_answers_by_date?start=${start}&end=2026-03-01&group=day`,
+            `https://api.example.com/v1/admin/stats/nb_answers_by_date?start=${start}&end=2026-03-01`,
             expect.objectContaining({signal: expect.any(AbortSignal)}),
         );
         expect(
@@ -407,7 +602,7 @@ describe('answer statistics', () => {
                 );
         });
         expect(fetch).toHaveBeenLastCalledWith(
-            'https://api.example.com/v1/admin/stats/nb_answers_by_date?start=2024-02-29&end=2024-03-01&group=day',
+            'https://api.example.com/v1/admin/stats/nb_answers_by_date?start=2024-02-29&end=2024-03-01',
             expect.objectContaining({signal: expect.any(AbortSignal)}),
         );
 
@@ -457,7 +652,7 @@ describe('answer statistics', () => {
                     );
             });
             expect(fetch).toHaveBeenLastCalledWith(
-                `https://api.example.com/v1/admin/stats/nb_answers_by_date?start=2026-01-31&end=2026-03-01&group=${group}`,
+                `https://api.example.com/v1/admin/stats/nb_answers_by_date?start=2026-01-31&end=2026-03-01`,
                 expect.objectContaining({signal: expect.any(AbortSignal)}),
             );
             expect(container.querySelector('[data-chart]')?.textContent).toBe(
@@ -487,10 +682,9 @@ describe('answer statistics', () => {
             (item) => item.textContent?.trim() === 'Année (365 jours)',
         )!;
         await act(async () => button.click());
-        expect(fetch).not.toHaveBeenCalled();
-        await submit();
+        expect(fetch).toHaveBeenCalledTimes(1);
         expect(fetch).toHaveBeenLastCalledWith(
-            'https://api.example.com/v1/admin/stats/nb_answers_by_date?start=2025-03-02&end=2026-03-01&group=month',
+            'https://api.example.com/v1/admin/stats/nb_answers_by_date?start=2025-03-02&end=2026-03-01',
             expect.objectContaining({signal: expect.any(AbortSignal)}),
         );
     });
@@ -519,8 +713,7 @@ describe('answer statistics', () => {
             (item) => item.textContent?.trim() === 'Semaine (7 jours)',
         )!;
         await act(async () => button.click());
-        expect(fetch).toHaveBeenCalledTimes(1);
-        await submit();
+        expect(fetch).toHaveBeenCalledTimes(2);
         await act(async () =>
             resolveFirst(
                 new Response(

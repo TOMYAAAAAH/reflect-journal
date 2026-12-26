@@ -1,27 +1,17 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import type {FormEvent} from 'react';
 import {BarChart} from '@mui/x-charts/BarChart';
 import {ChartsReferenceLine} from '@mui/x-charts/ChartsReferenceLine';
 import {SessionExpiredError} from './services/stats';
-import type {AnswerCount, DateRange} from './services/stats';
+import type {AnswerCount, DateRange, StatsPeriod} from './services/stats';
+import {lastDays, useStatsPeriod} from './StatsPeriod';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const SAME_DAY_COLOR = '#e4175f';
 const OTHER_DAY_COLOR = '#e3870f';
 const AVERAGE_COLOR = '#27bbf1';
 const numberFormatter = new Intl.NumberFormat('fr-FR', {
     maximumFractionDigits: 1,
 });
-
-function lastDays(count: number): DateRange {
-    const today = Math.floor(Date.now() / DAY_MS) * DAY_MS;
-    return {
-        start: new Date(today - (count - 1) * DAY_MS)
-            .toISOString()
-            .slice(0, 10),
-        end: new Date(today).toISOString().slice(0, 10),
-    };
-}
 
 function isValidDate(value: string): boolean {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000-'))
@@ -42,6 +32,7 @@ export default function AnswersStatsPage<Group extends string>({
     initialGroup,
     groups,
     loadStats,
+    groupStats,
     axisLabel,
     formatLabel,
 }: {
@@ -49,32 +40,36 @@ export default function AnswersStatsPage<Group extends string>({
     title: string;
     description: string;
     initialGroup: Group;
-    groups: readonly (readonly [Group, string])[];
+    groups?: readonly (readonly [Group, string])[];
     loadStats: (
-        filter: DateRange & {group: Group},
+        filter: StatsPeriod,
         signal: AbortSignal,
     ) => Promise<ChartStats>;
+    groupStats?: (days: AnswerCount[], group: Group) => ChartStats;
     axisLabel: string;
     formatLabel?: (label: string, group: Group) => string;
 }) {
-    const [stats, setStats] = useState<ChartStats | null>(null);
+    const [rawStats, setStats] = useState<ChartStats | null>(null);
+    const {draft, setDraft, period, setPeriod} = useStatsPeriod();
+    const {start, end} = draft;
+    const [group, setGroup] = useState<Group>(initialGroup);
+    const stats = useMemo(
+        () =>
+            rawStats && groupStats
+                ? groupStats(rawStats.days, group)
+                : rawStats,
+        [rawStats, groupStats, group],
+    );
     const days = stats?.days ?? null;
     const [error, setError] = useState('');
-    const [initialRange] = useState(() => lastDays(30));
-    const [filter, setFilter] = useState<(DateRange & {group: Group}) | null>(
-        null,
-    );
-    const [start, setStart] = useState(initialRange.start);
-    const [end, setEnd] = useState(initialRange.end);
-    const [group, setGroup] = useState<Group>(initialGroup);
     const [rangeError, setRangeError] = useState('');
 
     useEffect(() => {
-        if (!filter) return;
+        if (!period) return;
         const controller = new AbortController();
         setStats(null);
         setError('');
-        loadStats(filter, controller.signal)
+        loadStats(period, controller.signal)
             .then((result) => {
                 if (!controller.signal.aborted) setStats(result);
             })
@@ -87,12 +82,12 @@ export default function AnswersStatsPage<Group extends string>({
                 }
             });
         return () => controller.abort();
-    }, [onSessionExpired, filter, loadStats]);
+    }, [onSessionExpired, period, loadStats]);
 
     function applyRange(next: DateRange) {
-        setStart(next.start);
-        setEnd(next.end);
+        setDraft(next);
         setRangeError('');
+        setPeriod(next);
     }
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -104,18 +99,18 @@ export default function AnswersStatsPage<Group extends string>({
             return;
         }
         setRangeError('');
-        setFilter({start, end, group});
+        setPeriod({start, end});
     }
 
     return (
         <main className="mx-auto my-12 max-w-5xl px-6">
             <h1 className="my-5 text-3xl font-bold">{title}</h1>
             <p>{description}</p>
-            <form
-                className="my-5 rounded-lg border border-zinc-300 bg-zinc-50 p-5"
-                onSubmit={handleSubmit}
-            >
-                <div className="flex flex-col gap-6 lg:flex-row">
+            <div className="my-5 flex flex-col gap-4 lg:flex-row">
+                <form
+                    className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-zinc-50 p-5"
+                    onSubmit={handleSubmit}
+                >
                     <fieldset className="min-w-0 flex-1">
                         <legend className="mb-3 text-lg font-semibold">
                             Période
@@ -138,7 +133,10 @@ export default function AnswersStatsPage<Group extends string>({
                                         rangeError ? 'range-error' : undefined
                                     }
                                     onChange={(event) =>
-                                        setStart(event.target.value)
+                                        setDraft({
+                                            ...draft,
+                                            start: event.target.value,
+                                        })
                                     }
                                 />
                             </div>
@@ -157,10 +155,19 @@ export default function AnswersStatsPage<Group extends string>({
                                         rangeError ? 'range-error' : undefined
                                     }
                                     onChange={(event) =>
-                                        setEnd(event.target.value)
+                                        setDraft({
+                                            ...draft,
+                                            end: event.target.value,
+                                        })
                                     }
                                 />
                             </div>
+                            <button
+                                className="cursor-pointer self-end border border-zinc-500 bg-white p-3"
+                                type="submit"
+                            >
+                                Valider
+                            </button>
                         </div>
                         <div
                             className="mt-3 flex flex-wrap gap-2"
@@ -183,6 +190,18 @@ export default function AnswersStatsPage<Group extends string>({
                                     {label}
                                 </button>
                             ))}
+                            <button
+                                className="cursor-pointer border border-zinc-500 bg-white p-3"
+                                type="button"
+                                aria-pressed={!!period && 'all' in period}
+                                onClick={() => {
+                                    setDraft({start: '', end: ''});
+                                    setRangeError('');
+                                    setPeriod({all: 'true'});
+                                }}
+                            >
+                                Depuis toujours
+                            </button>
                         </div>
                         {rangeError && (
                             <p
@@ -194,7 +213,9 @@ export default function AnswersStatsPage<Group extends string>({
                             </p>
                         )}
                     </fieldset>
-                    <fieldset className="min-w-0 lg:w-48">
+                </form>
+                {groups && (
+                    <fieldset className="min-w-0 rounded-lg border border-zinc-300 bg-zinc-50 p-5 lg:w-48">
                         <legend className="mb-3 text-lg font-semibold">
                             Regroupement
                         </legend>
@@ -216,14 +237,8 @@ export default function AnswersStatsPage<Group extends string>({
                             ))}
                         </div>
                     </fieldset>
-                </div>
-                <button
-                    className="mt-5 w-full cursor-pointer border border-zinc-500 bg-white p-3"
-                    type="submit"
-                >
-                    Valider
-                </button>
-            </form>
+                )}
+            </div>
             {days && days.length > 365 && (
                 <p>
                     Les longues périodes peuvent ralentir l’affichage du
@@ -235,7 +250,7 @@ export default function AnswersStatsPage<Group extends string>({
                     {error}
                 </p>
             )}
-            {filter && !days && !error && <p role="status">Chargement…</p>}
+            {period && !days && !error && <p role="status">Chargement…</p>}
             {days && (
                 <>
                     {days.every((day) => day.total === 0) && (
@@ -289,8 +304,8 @@ export default function AnswersStatsPage<Group extends string>({
                                 scaleType: 'band',
                                 label: axisLabel,
                                 valueFormatter: (date: string) =>
-                                    filter && formatLabel
-                                        ? formatLabel(date, filter.group)
+                                    formatLabel
+                                        ? formatLabel(date, group)
                                         : date,
                             },
                         ]}

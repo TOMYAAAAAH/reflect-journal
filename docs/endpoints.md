@@ -27,13 +27,23 @@ by admin routes. Revoking the admin role blocks admin routes immediately.
 
 ### Admin answer statistics
 
-`GET /v1/admin/stats/nb_answers_by_time` requires an admin token. Optional
+`GET /v1/admin/stats/nb_answers_by_date` and
+`GET /v1/admin/stats/nb_answers_by_time` require an admin token. Optional
 `start` and `end` are inclusive UTC dates in `YYYY-MM-DD` format and must be
-provided together; the default is the last 30 UTC days. `group` is the bucket
-size in minutes: `5`, `10`, `15`, `30`, or `60` (default). The response is
+provided together; the default is the last 30 UTC days. Alternatively, use
+`all=true` without dates to include every recorded answer, including future
+dates. The removed `group` parameter is rejected.
+
+The date endpoint returns `{ "days": [{ "date": "2026-03-01", "total": 0,
+"sameDay": 0 }, ...] }` with one entry per day, including empty days. For all
+time, it covers the first through last answer date, or returns an empty array
+when there are no answers.
+
+The time endpoint returns five-minute UTC buckets:
 `{ "buckets": [{ "time": "00:00", "total": 0, "sameDay": 0 }, ...] }`,
-including empty buckets throughout the day. `sameDay` counts answers created
-on the UTC date of their question, using the answer's year.
+including empty buckets throughout the day. In both responses, `sameDay`
+counts answers created on the UTC date of their question, using the answer's
+year.
 
 ## 2. Questions Routes `routes/questions.ts`
 

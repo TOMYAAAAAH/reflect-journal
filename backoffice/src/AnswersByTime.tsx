@@ -1,6 +1,6 @@
 import AnswersStatsPage from './AnswersStatsPage';
-import {getAnswersByTime} from './services/stats';
-import type {TimeGrouping, TimeStatsFilter} from './services/stats';
+import {getAnswersByTime, groupAnswersByTime} from './services/stats';
+import type {TimeGrouping, StatsPeriod} from './services/stats';
 
 const groups = [
     ['5', '5 min'],
@@ -10,7 +10,7 @@ const groups = [
     ['60', '1 h'],
 ] as const;
 
-async function loadStats(filter: TimeStatsFilter, signal: AbortSignal) {
+async function loadStats(filter: StatsPeriod, signal: AbortSignal) {
     const buckets = await getAnswersByTime(filter, signal);
     return {
         days: buckets.map(({time, total, sameDay}) => ({
@@ -34,6 +34,7 @@ export default function AnswersByTime({
             initialGroup="60"
             groups={groups}
             loadStats={loadStats}
+            groupStats={groupAnswersByTime}
             axisLabel="Heure (UTC)"
         />
     );

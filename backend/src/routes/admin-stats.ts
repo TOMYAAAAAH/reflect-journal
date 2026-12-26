@@ -6,25 +6,6 @@ import type {Prisma} from '../prisma/generated/prisma/client';
 const DAY_SECONDS = 24 * 60 * 60;
 const DAYS = 30;
 type Numeric = number | bigint | Prisma.Decimal;
-type Grouping = 'day' | 'week' | 'month' | 'year';
-
-function bucketStart(day: number, group: Grouping): number {
-    if (group === 'day') return day;
-    const date = new Date(day * DAY_SECONDS * 1000);
-    if (group === 'week') return day - ((date.getUTCDay() + 6) % 7);
-    if (group === 'month') date.setUTCDate(1);
-    else date.setUTCMonth(0, 1);
-    return date.getTime() / (DAY_SECONDS * 1000);
-}
-
-function nextBucket(day: number, group: Grouping): number {
-    if (group === 'day') return day + 1;
-    if (group === 'week') return day + 7;
-    const date = new Date(day * DAY_SECONDS * 1000);
-    if (group === 'month') date.setUTCMonth(date.getUTCMonth() + 1);
-    else date.setUTCFullYear(date.getUTCFullYear() + 1);
-    return date.getTime() / (DAY_SECONDS * 1000);
-}
 
 function parseDate(value: unknown): number | undefined {
     if (
@@ -43,7 +24,14 @@ function parseDate(value: unknown): number | undefined {
     return date.getTime() / (DAY_SECONDS * 1000);
 }
 
-function dateRange(query: {start?: unknown; end?: unknown}) {
+function dateRange(query: {start?: unknown; end?: unknown; all?: unknown}) {
+    if (query.all !== undefined) {
+        return query.all === 'true' &&
+            query.start === undefined &&
+            query.end === undefined
+            ? {all: true, start: 0, end: 0}
+            : undefined;
+    }
     const today = Math.floor(Date.now() / (DAY_SECONDS * 1000));
     const start =
         query.start === undefined && query.end === undefined
@@ -55,7 +43,7 @@ function dateRange(query: {start?: unknown; end?: unknown}) {
             : parseDate(query.end);
     return start === undefined || end === undefined || start > end
         ? undefined
-        : {start, end};
+        : {all: false, start, end};
 }
 
 export default async function adminStatsRoutes(fastify: FastifyInstance) {
@@ -66,21 +54,16 @@ export default async function adminStatsRoutes(fastify: FastifyInstance) {
             const query = request.query as {
                 start?: unknown;
                 end?: unknown;
+                all?: unknown;
                 group?: unknown;
             };
+            if (query.group !== undefined)
+                return reply
+                    .status(400)
+                    .send({error: 'Grouping is not supported'});
             const range = dateRange(query);
             if (!range) {
                 return reply.status(400).send({error: 'Invalid date range'});
-            }
-            const {start, end} = range;
-            const group = query.group ?? 'day';
-            if (
-                group !== 'day' &&
-                group !== 'week' &&
-                group !== 'month' &&
-                group !== 'year'
-            ) {
-                return reply.status(400).send({error: 'Invalid grouping'});
             }
             const rows = await prisma.$queryRaw<
                 {day: Numeric; total: Numeric; same_day: Numeric}[]
@@ -96,26 +79,30 @@ export default async function adminStatsRoutes(fastify: FastifyInstance) {
                     a.year AS answer_year, q.month AS question_month, q.day AS question_day
                 FROM answers a
                 JOIN questions q ON q.id = a.question_id
-                WHERE UNIX_TIMESTAMP(a.created_at) >= ${start * DAY_SECONDS}
-                  AND UNIX_TIMESTAMP(a.created_at) < ${(end + 1) * DAY_SECONDS}
+                WHERE ${range.all} OR (
+                    UNIX_TIMESTAMP(a.created_at) >= ${range.start * DAY_SECONDS}
+                    AND UNIX_TIMESTAMP(a.created_at) < ${(range.end + 1) * DAY_SECONDS}
+                )
             ) AS dated_answers
             GROUP BY day
             ORDER BY day
         `;
             const totals = new Map<number, {total: number; sameDay: number}>();
+            let first = Infinity;
+            let last = -Infinity;
             for (const row of rows) {
-                const day = bucketStart(Number(row.day), group);
+                const day = Number(row.day);
+                first = Math.min(first, day);
+                last = Math.max(last, day);
                 const counts = totals.get(day) ?? {total: 0, sameDay: 0};
                 counts.total += Number(row.total);
                 counts.sameDay += Number(row.same_day);
                 totals.set(day, counts);
             }
             const days = [];
-            for (
-                let day = bucketStart(start, group);
-                day <= end;
-                day = nextBucket(day, group)
-            ) {
+            const start = range.all ? first : range.start;
+            const end = range.all ? last : range.end;
+            for (let day = start; day <= end; day++) {
                 days.push({
                     date: new Date(day * DAY_SECONDS * 1000)
                         .toISOString()
@@ -135,21 +122,16 @@ export default async function adminStatsRoutes(fastify: FastifyInstance) {
             const query = request.query as {
                 start?: unknown;
                 end?: unknown;
+                all?: unknown;
                 group?: unknown;
             };
+            if (query.group !== undefined)
+                return reply
+                    .status(400)
+                    .send({error: 'Grouping is not supported'});
             const range = dateRange(query);
             if (!range)
                 return reply.status(400).send({error: 'Invalid date range'});
-            const group = query.group ?? '60';
-            if (
-                group !== '5' &&
-                group !== '10' &&
-                group !== '15' &&
-                group !== '30' &&
-                group !== '60'
-            )
-                return reply.status(400).send({error: 'Invalid grouping'});
-
             const rows = await prisma.$queryRaw<
                 {minute: Numeric; total: Numeric; same_day: Numeric}[]
             >`
@@ -165,13 +147,15 @@ export default async function adminStatsRoutes(fastify: FastifyInstance) {
                         a.year AS answer_year, q.month AS question_month, q.day AS question_day
                     FROM answers a
                     JOIN questions q ON q.id = a.question_id
-                    WHERE UNIX_TIMESTAMP(a.created_at) >= ${range.start * DAY_SECONDS}
-                      AND UNIX_TIMESTAMP(a.created_at) < ${(range.end + 1) * DAY_SECONDS}
+                    WHERE ${range.all} OR (
+                        UNIX_TIMESTAMP(a.created_at) >= ${range.start * DAY_SECONDS}
+                        AND UNIX_TIMESTAMP(a.created_at) < ${(range.end + 1) * DAY_SECONDS}
+                    )
                 ) AS timed_answers
                 GROUP BY minute
                 ORDER BY minute
             `;
-            const interval = Number(group);
+            const interval = 5;
             const buckets = Array.from(
                 {length: 1440 / interval},
                 (_, index) => {

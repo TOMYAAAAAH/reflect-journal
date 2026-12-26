@@ -11,14 +11,18 @@ import {
 import {clearSession, getSession} from './services/auth';
 import AnswersByDate from './AnswersByDate';
 import AnswersByTime from './AnswersByTime';
+import AnswersByWeekday from './AnswersByWeekday';
 import Home from './Home';
 import Login from './Login';
+import {StatsPeriodProvider} from './StatsPeriod';
 import './style.css';
 
 export default function App() {
     return (
         <BrowserRouter>
-            <AppContent />
+            <StatsPeriodProvider>
+                <AppContent />
+            </StatsPeriodProvider>
         </BrowserRouter>
     );
 }
@@ -120,6 +124,14 @@ function AppContent() {
                         />
                     }
                 />
+                <Route
+                    path="/answers-by-weekday"
+                    element={
+                        <AnswersByWeekday
+                            onSessionExpired={handleSessionExpired}
+                        />
+                    }
+                />
                 <Route path="/home" element={<Home />} />
                 <Route
                     path="*"
@@ -143,12 +155,16 @@ function AuthenticatedLayout() {
                 aria-label="Navigation principale"
                 className="border-b border-zinc-300 bg-zinc-100 p-3 md:min-h-screen md:w-56 md:shrink-0 md:border-r md:border-b-0"
             >
-                <div className="flex gap-2 md:flex-col">
+                <div className="flex flex-wrap gap-2 md:flex-col">
                     {(
                         [
                             ['/home', 'Accueil'],
                             ['/answers-by-date', 'Réponses par date'],
                             ['/answers-by-time', 'Réponses par heure'],
+                            [
+                                '/answers-by-weekday',
+                                'Réponses par jour de la semaine',
+                            ],
                         ] as const
                     ).map(([path, label]) => (
                         <NavLink

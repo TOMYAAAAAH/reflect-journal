@@ -67,57 +67,92 @@ afterAll(async () => {
     await app.close();
 });
 
+describe.each([
+    ['/v1/admin/stats/nb_answers_by_date', 'days'],
+    ['/v1/admin/stats/nb_answers_by_time', 'buckets'],
+])('GET %s all time', (endpoint, field) => {
+    it('✔️ 200 includes past and future answers', async () => {
+        resetTestDatabase({
+            users: [admin],
+            questions: [question(1, 3, 1)],
+            answers: [
+                answer(1, '2026-03-01T00:01:00Z', 1),
+                answer(2, '2026-03-03T00:06:00Z', 1),
+            ],
+        });
+        const token = app.jwt.sign({userId: '1', scope: 'admin'});
+        const res = await request(app.server)
+            .get(endpoint)
+            .query({all: 'true'})
+            .auth(token, {type: 'bearer'});
+        expect(res.statusCode).toBe(200);
+        const buckets = res.body[field] as {total: number; sameDay: number}[];
+        expect(buckets.reduce((sum, bucket) => sum + bucket.total, 0)).toBe(2);
+        expect(buckets[0]).toMatchObject({total: 1, sameDay: 1});
+        expect(buckets[field === 'days' ? 1 : 2].total).toBe(0);
+    });
+
+    it('✔️ 200 handles no answers', async () => {
+        const token = app.jwt.sign({userId: '1', scope: 'admin'});
+        const res = await request(app.server)
+            .get(endpoint)
+            .query({all: 'true'})
+            .auth(token, {type: 'bearer'});
+        expect(res.statusCode).toBe(200);
+        expect(res.body[field]).toHaveLength(field === 'days' ? 0 : 288);
+    });
+
+    it('✖️ 400 rejects the removed grouping parameter', async () => {
+        const token = app.jwt.sign({userId: '1', scope: 'admin'});
+        const res = await request(app.server)
+            .get(endpoint)
+            .query({group: 'day'})
+            .auth(token, {type: 'bearer'});
+        expect(res.statusCode).toBe(400);
+        expect(res.body.error).toBe('Grouping is not supported');
+    });
+});
+
 describe('GET /v1/admin/stats/nb_answers_by_time', () => {
     const timeUrl = '/v1/admin/stats/nb_answers_by_time';
-    it.each([5, 10, 15, 30, 60])(
-        '✔️ 200 groups the inclusive UTC range into %s-minute buckets',
-        async (group) => {
-            resetTestDatabase({
-                users: [admin],
-                questions: [question(1, 2, 29), question(2, 3, 1)],
-                answers: [
-                    answer(1, '2024-02-28T23:59:59Z', 1, 2024),
-                    answer(2, '2024-02-29T00:00:00Z', 1, 2024),
-                    answer(3, '2024-03-01T00:04:59Z', 1, 2024),
-                    answer(4, '2024-03-01T23:59:59Z', 2, 2024),
-                    answer(5, '2024-03-02T00:00:00Z', 2, 2024),
-                    answer(
-                        6,
-                        `2024-03-01T00:${String(group).padStart(2, '0')}:00Z`.replace(
-                            '00:60',
-                            '01:00',
-                        ),
-                        2,
-                        2024,
-                    ),
-                ],
-            });
-            const token = app.jwt.sign({userId: '1', scope: 'admin'});
-            const res = await request(app.server)
-                .get(timeUrl)
-                .query({start: '2024-02-29', end: '2024-03-01', group})
-                .auth(token, {type: 'bearer'});
-            expect(res.statusCode).toBe(200);
-            expect(res.body.buckets).toHaveLength(1440 / group);
-            expect(res.body.buckets[0]).toEqual({
-                time: '00:00',
-                total: 2,
-                sameDay: 1,
-            });
-            expect(res.body.buckets[1].total).toBe(1);
-            expect(res.body.buckets[2].total).toBe(0);
-            expect(res.body.buckets.at(-1)).toEqual({
-                time: `23:${String(60 - group).padStart(2, '0')}`,
-                total: 1,
-                sameDay: 1,
-            });
-        },
-    );
+    it('✔️ 200 returns five-minute buckets for the inclusive UTC range', async () => {
+        resetTestDatabase({
+            users: [admin],
+            questions: [question(1, 2, 29), question(2, 3, 1)],
+            answers: [
+                answer(1, '2024-02-28T23:59:59Z', 1, 2024),
+                answer(2, '2024-02-29T00:00:00Z', 1, 2024),
+                answer(3, '2024-03-01T00:04:59Z', 1, 2024),
+                answer(4, '2024-03-01T23:59:59Z', 2, 2024),
+                answer(5, '2024-03-02T00:00:00Z', 2, 2024),
+                answer(6, '2024-03-01T00:05:00Z', 2, 2024),
+            ],
+        });
+        const token = app.jwt.sign({userId: '1', scope: 'admin'});
+        const res = await request(app.server)
+            .get(timeUrl)
+            .query({start: '2024-02-29', end: '2024-03-01'})
+            .auth(token, {type: 'bearer'});
+        expect(res.statusCode).toBe(200);
+        expect(res.body.buckets).toHaveLength(288);
+        expect(res.body.buckets[0]).toEqual({
+            time: '00:00',
+            total: 2,
+            sameDay: 1,
+        });
+        expect(res.body.buckets[1].total).toBe(1);
+        expect(res.body.buckets[2].total).toBe(0);
+        expect(res.body.buckets.at(-1)).toEqual({
+            time: '23:55',
+            total: 1,
+            sameDay: 1,
+        });
+    });
     it.each([
-        ['?group=20', 'Invalid grouping'],
-        ['?group=5&group=10', 'Invalid grouping'],
         ['?start=2024-02-30&end=2024-03-01', 'Invalid date range'],
         ['?start=2024-03-01', 'Invalid date range'],
+        ['?all=false', 'Invalid date range'],
+        ['?all=true&start=2024-03-01', 'Invalid date range'],
     ])('✖️ 400 rejects invalid parameters %s', async (query, error) => {
         const token = app.jwt.sign({userId: '1', scope: 'admin'});
         const res = await request(app.server)
@@ -126,13 +161,13 @@ describe('GET /v1/admin/stats/nb_answers_by_time', () => {
         expect(res.statusCode).toBe(400);
         expect(res.body.error).toBe(error);
     });
-    it('✔️ 200 defaults to 30 days and hourly buckets', async () => {
+    it('✔️ 200 defaults to 30 days and five-minute buckets', async () => {
         const token = app.jwt.sign({userId: '1', scope: 'admin'});
         const res = await request(app.server)
             .get(timeUrl)
             .auth(token, {type: 'bearer'});
         expect(res.statusCode).toBe(200);
-        expect(res.body.buckets).toHaveLength(24);
+        expect(res.body.buckets).toHaveLength(288);
         expect(res.body.buckets[0]).toEqual({
             time: '00:00',
             total: 0,
@@ -262,148 +297,6 @@ describe('GET /v1/admin/stats/nb_answers_by_date', () => {
         expect(res.body.days[0].date).toBe('2020-01-01');
         expect(res.body.days[2192].date).toBe('2026-01-01');
     });
-
-    it.each([
-        [
-            'week',
-            '2024-01-09',
-            [
-                {date: '2023-12-25', total: 2, sameDay: 1},
-                {date: '2024-01-01', total: 1, sameDay: 1},
-                {date: '2024-01-08', total: 1, sameDay: 1},
-            ],
-        ],
-        [
-            'month',
-            '2024-03-03',
-            [
-                {date: '2023-12-01', total: 2, sameDay: 1},
-                {date: '2024-01-01', total: 2, sameDay: 2},
-                {date: '2024-02-01', total: 0, sameDay: 0},
-                {date: '2024-03-01', total: 1, sameDay: 1},
-            ],
-        ],
-        [
-            'year',
-            '2025-01-01',
-            [
-                {date: '2023-01-01', total: 2, sameDay: 1},
-                {date: '2024-01-01', total: 4, sameDay: 3},
-                {date: '2025-01-01', total: 0, sameDay: 0},
-            ],
-        ],
-    ])(
-        '✔️ 200 groups answers by %s with partial and empty periods',
-        async (group, end, expected) => {
-            resetTestDatabase({
-                users: [admin],
-                questions: [
-                    question(1, 12, 30),
-                    question(2, 12, 31),
-                    question(3, 1, 1),
-                    question(4, 1, 9),
-                    question(5, 3, 3),
-                ],
-                answers: [
-                    answer(1, '2023-12-29T23:59:59Z', 1, 2023),
-                    answer(2, '2023-12-30T00:00:00Z', 1, 2023),
-                    answer(3, '2023-12-31T23:59:59Z', 2, 2022),
-                    answer(4, '2024-01-01T00:00:00Z', 3, 2024),
-                    answer(5, '2024-01-09T23:59:59Z', 4, 2024),
-                    answer(6, '2024-03-03T23:59:59Z', 5, 2024),
-                    answer(7, '2024-03-04T00:00:00Z', 5, 2024),
-                ],
-            });
-            const token = app.jwt.sign(
-                {userId: '1', scope: 'admin'},
-                {expiresIn: '7d'},
-            );
-            const res = await request(app.server)
-                .get(url)
-                .query({start: '2023-12-30', end, group})
-                .auth(token, {type: 'bearer'});
-            expect(res.statusCode).toBe(200);
-            expect(res.body.days).toEqual(expected);
-        },
-    );
-
-    it.each([
-        ['day', ['2024-02-29', '2024-03-01']],
-        ['week', ['2024-02-26']],
-        ['month', ['2024-02-01', '2024-03-01']],
-        ['year', ['2024-01-01']],
-    ])(
-        '✔️ 200 includes empty %s periods across leap day',
-        async (group, dates) => {
-            const token = app.jwt.sign(
-                {userId: '1', scope: 'admin'},
-                {expiresIn: '7d'},
-            );
-            const res = await request(app.server)
-                .get(url)
-                .query({start: '2024-02-29', end: '2024-03-01', group})
-                .auth(token, {type: 'bearer'});
-            expect(res.statusCode).toBe(200);
-            expect(res.body.days).toEqual(
-                dates.map((date) => ({date, total: 0, sameDay: 0})),
-            );
-        },
-    );
-
-    it('✔️ 200 groups the full supported date range by year', async () => {
-        const token = app.jwt.sign(
-            {userId: '1', scope: 'admin'},
-            {expiresIn: '7d'},
-        );
-        const res = await request(app.server)
-            .get(url)
-            .query({start: '0001-01-01', end: '9999-12-31', group: 'year'})
-            .auth(token, {type: 'bearer'});
-        expect(res.statusCode).toBe(200);
-        expect(res.body.days).toHaveLength(9999);
-        expect(res.body.days[0].date).toBe('0001-01-01');
-        expect(res.body.days[9998].date).toBe('9999-01-01');
-    });
-
-    it('✔️ 200 includes empty weeks between answers', async () => {
-        resetTestDatabase({
-            users: [admin],
-            questions: [question(1, 1, 1), question(2, 1, 21)],
-            answers: [
-                answer(1, '2024-01-01T00:00:00Z', 1, 2024),
-                answer(2, '2024-01-21T23:59:59Z', 2, 2024),
-            ],
-        });
-        const token = app.jwt.sign(
-            {userId: '1', scope: 'admin'},
-            {expiresIn: '7d'},
-        );
-        const res = await request(app.server)
-            .get(url)
-            .query({start: '2024-01-01', end: '2024-01-21', group: 'week'})
-            .auth(token, {type: 'bearer'});
-        expect(res.statusCode).toBe(200);
-        expect(res.body.days).toEqual([
-            {date: '2024-01-01', total: 1, sameDay: 1},
-            {date: '2024-01-08', total: 0, sameDay: 0},
-            {date: '2024-01-15', total: 1, sameDay: 1},
-        ]);
-    });
-
-    it.each(['?group=decade', '?group=', '?group=day&group=week'])(
-        '✖️ 400 rejects invalid grouping %s',
-        async (query) => {
-            const token = app.jwt.sign(
-                {userId: '1', scope: 'admin'},
-                {expiresIn: '7d'},
-            );
-            const res = await request(app.server)
-                .get(url + query)
-                .auth(token, {type: 'bearer'});
-            expect(res.statusCode).toBe(400);
-            expect(res.body.error).toBe('Invalid grouping');
-        },
-    );
 
     it.each([
         '?start=2026-03-01',

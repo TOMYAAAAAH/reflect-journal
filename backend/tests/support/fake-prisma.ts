@@ -52,6 +52,7 @@ export const testPrisma = {
     $queryRaw: async (
         query: TemplateStringsArray,
         daySeconds: number,
+        all: boolean,
         start: number,
         end: number,
     ) => {
@@ -59,7 +60,7 @@ export const testPrisma = {
         const totals = new Map<number, {total: number; sameDay: number}>();
         for (const answer of answers) {
             const timestamp = answer.created_at.getTime() / 1000;
-            if (timestamp >= start && timestamp < end) {
+            if (all || (timestamp >= start && timestamp < end)) {
                 const question = questions.find(
                     (question) => question.id === answer.question_id,
                 );

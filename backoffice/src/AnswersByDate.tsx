@@ -1,5 +1,5 @@
 import AnswersStatsPage from './AnswersStatsPage';
-import {getAnswersByDate} from './services/stats';
+import {getAnswersByDate, groupAnswersByDate} from './services/stats';
 import type {Grouping} from './services/stats';
 
 const groups = [
@@ -30,6 +30,7 @@ export default function AnswersByDate({
             initialGroup="day"
             groups={groups}
             loadStats={getAnswersByDate}
+            groupStats={groupAnswersByDate}
             axisLabel="Date"
             formatLabel={formatLabel}
         />

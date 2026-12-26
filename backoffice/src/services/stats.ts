@@ -6,17 +6,16 @@ export type AnswerStats = {
     average: number | null;
 };
 export type DateRange = {start: string; end: string};
+export type StatsPeriod = DateRange | {all: 'true'};
 export type Grouping = 'day' | 'week' | 'month' | 'year';
-export type StatsFilter = DateRange & {group: Grouping};
 export type TimeGrouping = '5' | '10' | '15' | '30' | '60';
-export type TimeStatsFilter = DateRange & {group: TimeGrouping};
 export type TimeBucket = {time: string; total: number; sameDay: number};
 
 export class SessionExpiredError extends Error {}
 
 async function fetchStats(
     endpoint: string,
-    filter: StatsFilter | TimeStatsFilter,
+    filter: StatsPeriod,
     signal: AbortSignal,
 ): Promise<unknown> {
     const token = getToken();
@@ -54,7 +53,7 @@ function validCounts(
 }
 
 export async function getAnswersByDate(
-    filter: StatsFilter,
+    filter: StatsPeriod,
     signal: AbortSignal,
 ): Promise<AnswerStats> {
     const data = await fetchStats('nb_answers_by_date', filter, signal);
@@ -68,7 +67,11 @@ export async function getAnswersByDate(
                 validCounts(day) &&
                 'date' in day &&
                 typeof day.date === 'string' &&
-                /^\d{4}-\d{2}-\d{2}$/.test(day.date),
+                /^\d{4}-\d{2}-\d{2}$/.test(day.date) &&
+                !Number.isNaN(Date.parse(`${day.date}T00:00:00.000Z`)) &&
+                new Date(`${day.date}T00:00:00.000Z`)
+                    .toISOString()
+                    .slice(0, 10) === day.date,
         )
     ) {
         throw new Error('Invalid answer statistics response');
@@ -81,11 +84,11 @@ export async function getAnswersByDate(
 }
 
 export async function getAnswersByTime(
-    filter: TimeStatsFilter,
+    filter: StatsPeriod,
     signal: AbortSignal,
 ): Promise<TimeBucket[]> {
     const data = await fetchStats('nb_answers_by_time', filter, signal);
-    const interval = Number(filter.group);
+    const interval = 5;
     if (
         typeof data !== 'object' ||
         data === null ||
@@ -106,4 +109,75 @@ export async function getAnswersByTime(
     )
         throw new Error('Invalid answer statistics response');
     return data.buckets;
+}
+
+export async function getAnswersByWeekday(
+    filter: StatsPeriod,
+    signal: AbortSignal,
+): Promise<{days: AnswerCount[]}> {
+    const {days} = await getAnswersByDate(filter, signal);
+    const weekdays = [
+        'Lundi',
+        'Mardi',
+        'Mercredi',
+        'Jeudi',
+        'Vendredi',
+        'Samedi',
+        'Dimanche',
+    ].map((date) => ({date, total: 0, sameDay: 0}));
+    for (const day of days) {
+        const date = new Date(`${day.date}T00:00:00.000Z`);
+        if (
+            Number.isNaN(date.getTime()) ||
+            date.toISOString().slice(0, 10) !== day.date
+        )
+            throw new Error('Invalid answer statistics response');
+        const bucket = weekdays[(date.getUTCDay() + 6) % 7];
+        bucket.total += day.total;
+        bucket.sameDay += day.sameDay;
+    }
+    return {days: weekdays};
+}
+
+export function groupAnswersByDate(
+    days: AnswerCount[],
+    group: Grouping,
+): AnswerStats {
+    const buckets = new Map<string, AnswerCount>();
+    for (const day of days) {
+        const date = new Date(`${day.date}T00:00:00.000Z`);
+        if (group === 'week')
+            date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+        if (group === 'month') date.setUTCDate(1);
+        if (group === 'year') date.setUTCMonth(0, 1);
+        const key = date.toISOString().slice(0, 10);
+        const bucket = buckets.get(key) ?? {date: key, total: 0, sameDay: 0};
+        bucket.total += day.total;
+        bucket.sameDay += day.sameDay;
+        buckets.set(key, bucket);
+    }
+    const grouped = [...buckets.values()];
+    return {
+        days: grouped,
+        average: grouped.length
+            ? grouped.reduce((sum, day) => sum + day.total, 0) / grouped.length
+            : null,
+    };
+}
+
+export function groupAnswersByTime(
+    days: AnswerCount[],
+    group: TimeGrouping,
+): {days: AnswerCount[]} {
+    const size = Number(group) / 5;
+    const grouped: AnswerCount[] = [];
+    for (let index = 0; index < days.length; index += size) {
+        const bucket = {date: days[index].date, total: 0, sameDay: 0};
+        for (const day of days.slice(index, index + size)) {
+            bucket.total += day.total;
+            bucket.sameDay += day.sameDay;
+        }
+        grouped.push(bucket);
+    }
+    return {days: grouped};
 }
