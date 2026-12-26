@@ -11,7 +11,6 @@ import validateDay from '../utils/validateDay.ts';
 import type {Day} from '../types/Day.ts';
 import getShiftedDay from '../utils/getShiftedDay.ts';
 import CalendarHeader from '../components/CalendarHeader.tsx';
-import Footer from '../components/Footer.tsx';
 
 export default function Day({today}: {today: boolean}) {
     const STALE_TIME = 1000 * 60 * 60;
@@ -169,7 +168,6 @@ export default function Day({today}: {today: boolean}) {
                 )}
                 {!isAuthenticated && !isLoading && <AnswerConnect />}
             </div>
-            <Footer showDayUi={true} showTodayButton={true} />
         </div>
     );
 }

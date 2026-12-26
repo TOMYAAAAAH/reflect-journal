@@ -11,7 +11,6 @@ import type {Calendar} from '../types/Calendar.ts';
 import listAllDays from '../utils/listAllDays.ts';
 import {useEffect, useRef} from 'react';
 import CalendarHeader from '../components/CalendarHeader.tsx';
-import Footer from '../components/Footer.tsx';
 import {useAuth} from '../hooks/useAuth.ts';
 
 export default function Calendar() {
@@ -184,7 +183,6 @@ export default function Calendar() {
                     })}
                 </div>
             </div>
-            <Footer showDayUi={false} showTodayButton={true} />
         </div>
     );
 }
