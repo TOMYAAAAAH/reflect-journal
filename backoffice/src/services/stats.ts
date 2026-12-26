@@ -1,6 +1,10 @@
 import {getToken} from './auth';
 
 export type AnswerCount = {date: string; total: number; sameDay: number};
+export type AnswerStats = {
+    days: AnswerCount[];
+    average: number | null;
+};
 export type DateRange = {start: string; end: string};
 export type Grouping = 'day' | 'week' | 'month' | 'year';
 export type StatsFilter = DateRange & {group: Grouping};
@@ -10,7 +14,7 @@ export class SessionExpiredError extends Error {}
 export async function getAnswersByDate(
     filter: StatsFilter,
     signal: AbortSignal,
-): Promise<AnswerCount[]> {
+): Promise<AnswerStats> {
     const token = getToken();
     if (!token) throw new SessionExpiredError();
     const response = await fetch(
@@ -31,7 +35,7 @@ export async function getAnswersByDate(
         !('days' in data) ||
         !Array.isArray(data.days) ||
         !data.days.every(
-            (day: unknown) =>
+            (day: unknown): day is AnswerCount =>
                 typeof day === 'object' &&
                 day !== null &&
                 'date' in day &&
@@ -50,5 +54,9 @@ export async function getAnswersByDate(
     ) {
         throw new Error('Invalid answer statistics response');
     }
-    return data.days;
+    const days: AnswerCount[] = data.days;
+    if (days.length === 0) return {days, average: null};
+
+    const average = days.reduce((sum, day) => sum + day.total, 0) / days.length;
+    return {days, average};
 }

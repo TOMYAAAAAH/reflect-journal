@@ -27,6 +27,7 @@ export default function App() {
     const [password, setPassword] = useState('');
     const [error, setError] = useState(initialSession.error);
     const [pending, setPending] = useState(false);
+    const [page, setPage] = useState<'home' | 'answers'>('answers');
 
     const handleSessionExpired = useCallback(() => {
         try {
@@ -37,6 +38,7 @@ export default function App() {
         } catch {
             setError('Le stockage de session est indisponible.');
         }
+        setPage('answers');
         setAuthenticated(false);
     }, []);
 
@@ -59,7 +61,50 @@ export default function App() {
     }
 
     if (authenticated)
-        return <AnswersByDate onSessionExpired={handleSessionExpired} />;
+        return (
+            <div className="min-h-screen md:flex">
+                <nav
+                    aria-label="Navigation principale"
+                    className="border-b border-zinc-300 bg-zinc-100 p-3 md:min-h-screen md:w-56 md:shrink-0 md:border-r md:border-b-0"
+                >
+                    <div className="flex gap-2 md:flex-col">
+                        {(
+                            [
+                                ['home', 'Accueil'],
+                                ['answers', 'Réponses par date'],
+                            ] as const
+                        ).map(([value, label]) => (
+                            <button
+                                key={value}
+                                type="button"
+                                aria-current={
+                                    page === value ? 'page' : undefined
+                                }
+                                className={`cursor-pointer rounded-md px-4 py-3 text-left ${
+                                    page === value
+                                        ? 'bg-white font-semibold shadow-sm'
+                                        : 'hover:bg-zinc-200'
+                                }`}
+                                onClick={() => setPage(value)}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+                </nav>
+                <div className="min-w-0 flex-1">
+                    {page === 'answers' ? (
+                        <AnswersByDate
+                            onSessionExpired={handleSessionExpired}
+                        />
+                    ) : (
+                        <main className="mx-auto my-12 max-w-5xl px-6">
+                            <h1 className="text-3xl font-bold">Hello world</h1>
+                        </main>
+                    )}
+                </div>
+            </div>
+        );
 
     return (
         <main className="mx-auto my-12 max-w-sm px-6">

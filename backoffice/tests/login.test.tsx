@@ -54,13 +54,11 @@ afterEach(async () => {
 
 describe('admin login', () => {
     it('authenticates and retains the session on refresh', async () => {
-        const fetch = vi
-            .fn()
-            .mockResolvedValue(
-                new Response(JSON.stringify({token: 'admin-token'}), {
-                    status: 200,
-                }),
-            );
+        const fetch = vi.fn().mockResolvedValue(
+            new Response(JSON.stringify({token: 'admin-token'}), {
+                status: 200,
+            }),
+        );
         vi.stubGlobal('fetch', fetch);
         await render();
         await submit('admin@example.com', 'password');
@@ -76,13 +74,17 @@ describe('admin login', () => {
                 }),
             },
         );
-        expect(container.textContent).toBe('Nombre de réponses par date');
+        expect(container.querySelector('main')?.textContent).toBe(
+            'Nombre de réponses par date',
+        );
         expect(sessionStorage.getItem('backoffice-token')).toBe('admin-token');
 
         await act(async () => root.unmount());
         root = createRoot(container);
         await render();
-        expect(container.textContent).toBe('Nombre de réponses par date');
+        expect(container.querySelector('main')?.textContent).toBe(
+            'Nombre de réponses par date',
+        );
     });
 
     it('rejects invalid credentials and non-admin users', async () => {

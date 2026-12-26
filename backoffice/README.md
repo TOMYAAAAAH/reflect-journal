@@ -10,7 +10,8 @@ the user to login if access has expired or been revoked. The chart counts
 existing answers by creation date for an inclusive UTC date range. The default
 is the last 30 days, including today; shortcuts select the last 7, 30, or 365
 days. Grouping by day, week (starting Monday), month, or year determines the
-bars. Partial first and last periods include only dates within the selected
+bars. Choose a range and grouping, then select **Valider** to load or refresh
+the chart; shortcuts only update the dates. Partial first and last periods include only dates within the selected
 range; empty periods remain visible. Custom ranges have no fixed length limit,
 but charts with many bars may be slow. The endpoint accepts both `start` and
 `end` as `YYYY-MM-DD` query parameters, or neither for the 30-day default.
@@ -18,6 +19,9 @@ The optional `group` parameter is `day` (default), `week`, `month`, or `year`;
 each returned `date` is the UTC start of its calendar period.
 Each bar distinguishes answers created on their question's day, month, and year
 from answers created on other dates.
+The average line uses the total answers in each displayed period, including
+empty and partial periods. Its legend value is rounded to at most one decimal
+place.
 The static site's content security policy allows inline styles for MUI.
 
 The backoffice deployment workflow requires `FTP_BACKOFFICE_HOST`,

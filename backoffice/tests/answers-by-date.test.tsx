@@ -1,21 +1,56 @@
 // @vitest-environment jsdom
 import {act} from 'react';
+import type {ReactNode} from 'react';
 import {createRoot, type Root} from 'react-dom/client';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import App from '../src/App';
 
 vi.mock('@mui/x-charts/BarChart', () => ({
-    BarChart: ({series}: {series: {data: number[]; stack: string}[]}) => (
-        <div data-chart>
+    BarChart: ({
+        series,
+        children,
+        xAxis,
+    }: {
+        series: {data: number[]; stack: string}[];
+        children?: ReactNode;
+        xAxis: {label: string}[];
+    }) => (
+        <div data-chart data-axis-label={xAxis[0].label}>
             {series
                 .map((item) => `${item.stack}:${item.data.join(',')}`)
                 .join('|')}
+            {children}
         </div>
     ),
 }));
 
+vi.mock('@mui/x-charts/ChartsReferenceLine', () => ({
+    ChartsReferenceLine: ({
+        y,
+        lineStyle,
+    }: {
+        y: number;
+        lineStyle: {stroke: string};
+    }) => <span data-reference-y={y} data-color={lineStyle.stroke} />,
+}));
+
 let container: HTMLDivElement;
 let root: Root;
+
+async function submit() {
+    await act(async () => {
+        container
+            .querySelector('form')!
+            .dispatchEvent(
+                new Event('submit', {bubbles: true, cancelable: true}),
+            );
+    });
+}
+
+async function renderChart() {
+    await act(async () => root.render(<App />));
+    await submit();
+}
 
 beforeEach(() => {
     Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
@@ -39,12 +74,37 @@ afterEach(async () => {
 });
 
 describe('answer statistics', () => {
+    it('loads only after validation and navigates between pages', async () => {
+        const fetch = vi
+            .fn()
+            .mockResolvedValue(new Response('{"days":[]}', {status: 200}));
+        vi.stubGlobal('fetch', fetch);
+        await act(async () => root.render(<App />));
+        expect(fetch).not.toHaveBeenCalled();
+        expect(container.querySelector('[data-chart]')).toBeNull();
+        expect(container.querySelector('[role="status"]')).toBeNull();
+
+        const buttons = [...container.querySelectorAll('nav button')];
+        await act(async () => buttons[0].click());
+        expect(container.querySelector('main')?.textContent).toBe(
+            'Hello world',
+        );
+        expect(buttons[0].getAttribute('aria-current')).toBe('page');
+        expect(fetch).not.toHaveBeenCalled();
+        await act(async () => buttons[1].click());
+        expect(buttons[1].getAttribute('aria-current')).toBe('page');
+        expect(fetch).not.toHaveBeenCalled();
+        await submit();
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(container.querySelector('[data-chart]')).not.toBeNull();
+    });
+
     it('shows a loading state while the request is pending', async () => {
         vi.stubGlobal(
             'fetch',
             vi.fn(() => new Promise(() => {})),
         );
-        await act(async () => root.render(<App />));
+        await renderChart();
         expect(container.querySelector('[role="status"]')?.textContent).toBe(
             'Chargement…',
         );
@@ -63,7 +123,7 @@ describe('answer statistics', () => {
             ),
         );
         vi.stubGlobal('fetch', fetch);
-        await act(async () => root.render(<App />));
+        await renderChart();
 
         expect(fetch).toHaveBeenCalledWith(
             'https://api.example.com/v1/admin/stats/nb_answers_by_date?start=2026-01-31&end=2026-03-01&group=day',
@@ -75,9 +135,93 @@ describe('answer statistics', () => {
         expect(container.querySelector('[data-chart]')?.textContent).toBe(
             'answers:0,1|answers:0,2',
         );
-        expect(container.querySelector('table')?.textContent).toContain(
-            '2026-03-0131',
+        expect(container.querySelector('details')).toBeNull();
+    });
+
+    it.each([
+        [[9, 0, 3, 7, 0], '3,8', [3.8]],
+        [[0, 3], '1,5', [1.5]],
+        [[0, 0, 1], '0,3', [1 / 3]],
+        [[1, 2, 2], '1,7', [5 / 3]],
+        [[0, 0], '0', [0]],
+        [[7], '7', [7]],
+        [[], '—', []],
+    ])(
+        'displays the average for totals %j',
+        async (totals, average, lineValues) => {
+            vi.stubGlobal(
+                'fetch',
+                vi.fn().mockResolvedValue(
+                    new Response(
+                        JSON.stringify({
+                            days: totals.map((total, index) => ({
+                                date: `2026-03-${String(index + 1).padStart(2, '0')}`,
+                                total,
+                                sameDay: 0,
+                            })),
+                        }),
+                        {status: 200},
+                    ),
+                ),
+            );
+            await renderChart();
+
+            const legend = container.querySelector(
+                '[aria-label="Légende du graphique"]',
+            );
+            expect(legend?.textContent).toContain(`Moyenne : ${average}`);
+            expect(legend?.textContent).not.toContain('Médiane');
+            const lines = [...container.querySelectorAll('[data-reference-y]')];
+            expect(
+                lines.map((line) =>
+                    Number(line.getAttribute('data-reference-y')),
+                ),
+            ).toEqual(lineValues);
+        },
+    );
+
+    it('recalculates the average when grouping changes', async () => {
+        const fetch = vi.fn((url: string) => {
+            const totals =
+                new URL(url).searchParams.get('group') === 'month'
+                    ? [0, 0, 6]
+                    : [2, 8];
+            return Promise.resolve(
+                new Response(
+                    JSON.stringify({
+                        days: totals.map((total, index) => ({
+                            date: `2026-0${index + 1}-01`,
+                            total,
+                            sameDay: 0,
+                        })),
+                    }),
+                    {status: 200},
+                ),
+            );
+        });
+        vi.stubGlobal('fetch', fetch);
+        await renderChart();
+        expect(
+            container.querySelector('[aria-label="Légende du graphique"]')
+                ?.textContent,
+        ).toContain('Moyenne : 5');
+
+        const radio = container.querySelector(
+            'input[name="stats-group"][value="month"]',
+        ) as HTMLInputElement;
+        await act(async () => {
+            radio.click();
+        });
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(
+            container.querySelector('[aria-label="Légende du graphique"]')
+                ?.textContent,
+        ).toContain('Moyenne : 5');
+        await submit();
+        const legend = container.querySelector(
+            '[aria-label="Légende du graphique"]',
         );
+        expect(legend?.textContent).toContain('Moyenne : 2');
     });
 
     it.each([
@@ -94,6 +238,8 @@ describe('answer statistics', () => {
             (item) => item.textContent?.trim() === label,
         )!;
         await act(async () => button.click());
+        expect(fetch).not.toHaveBeenCalled();
+        await submit();
         expect(fetch).toHaveBeenLastCalledWith(
             `https://api.example.com/v1/admin/stats/nb_answers_by_date?start=${start}&end=2026-03-01&group=day`,
             expect.objectContaining({signal: expect.any(AbortSignal)}),
@@ -152,7 +298,7 @@ describe('answer statistics', () => {
         expect(
             container.querySelector('[role="alert"]')?.textContent,
         ).toContain('période valide');
-        expect(fetch).toHaveBeenCalledTimes(2);
+        expect(fetch).toHaveBeenCalledTimes(1);
     });
 
     it.each(['week', 'month', 'year', 'day'])(
@@ -170,12 +316,11 @@ describe('answer statistics', () => {
             );
             vi.stubGlobal('fetch', fetch);
             await act(async () => root.render(<App />));
-            const select = container.querySelector(
-                '#stats-group',
-            ) as HTMLSelectElement;
+            const radio = container.querySelector(
+                `input[name="stats-group"][value="${group}"]`,
+            ) as HTMLInputElement;
             await act(async () => {
-                select.value = group;
-                select.dispatchEvent(new Event('change', {bubbles: true}));
+                radio.click();
             });
             await act(async () => {
                 container
@@ -191,6 +336,11 @@ describe('answer statistics', () => {
             expect(container.querySelector('[data-chart]')?.textContent).toBe(
                 'answers:1|answers:2',
             );
+            expect(
+                container
+                    .querySelector('[data-chart]')
+                    ?.getAttribute('data-axis-label'),
+            ).toBe('Date');
         },
     );
 
@@ -200,17 +350,18 @@ describe('answer statistics', () => {
             .mockResolvedValue(new Response('{"days":[]}', {status: 200}));
         vi.stubGlobal('fetch', fetch);
         await act(async () => root.render(<App />));
-        const select = container.querySelector(
-            '#stats-group',
-        ) as HTMLSelectElement;
+        const radio = container.querySelector(
+            'input[name="stats-group"][value="month"]',
+        ) as HTMLInputElement;
         await act(async () => {
-            select.value = 'month';
-            select.dispatchEvent(new Event('change', {bubbles: true}));
+            radio.click();
         });
         const button = [...container.querySelectorAll('button')].find(
             (item) => item.textContent?.trim() === 'Année (365 jours)',
         )!;
         await act(async () => button.click());
+        expect(fetch).not.toHaveBeenCalled();
+        await submit();
         expect(fetch).toHaveBeenLastCalledWith(
             'https://api.example.com/v1/admin/stats/nb_answers_by_date?start=2025-03-02&end=2026-03-01&group=month',
             expect.objectContaining({signal: expect.any(AbortSignal)}),
@@ -236,11 +387,13 @@ describe('answer statistics', () => {
                 ),
             );
         vi.stubGlobal('fetch', fetch);
-        await act(async () => root.render(<App />));
+        await renderChart();
         const button = [...container.querySelectorAll('button')].find(
             (item) => item.textContent?.trim() === 'Semaine (7 jours)',
         )!;
         await act(async () => button.click());
+        expect(fetch).toHaveBeenCalledTimes(1);
+        await submit();
         await act(async () =>
             resolveFirst(
                 new Response(
@@ -268,7 +421,7 @@ describe('answer statistics', () => {
                 ),
             ),
         );
-        await act(async () => root.render(<App />));
+        await renderChart();
         expect(container.textContent).toContain(
             'Aucune réponse pendant cette période.',
         );
@@ -281,7 +434,7 @@ describe('answer statistics', () => {
                 'fetch',
                 vi.fn().mockResolvedValue(new Response('', {status})),
             );
-            await act(async () => root.render(<App />));
+            await renderChart();
             expect(sessionStorage.getItem('backoffice-token')).toBeNull();
             expect(
                 container.querySelector('[role="alert"]')?.textContent,
@@ -307,7 +460,7 @@ describe('answer statistics', () => {
         () => Promise.reject(new TypeError('Network error')),
     ])('reports a statistics loading failure', async (response) => {
         vi.stubGlobal('fetch', vi.fn(response));
-        await act(async () => root.render(<App />));
+        await renderChart();
         expect(container.querySelector('[role="alert"]')?.textContent).toBe(
             'Impossible de charger les statistiques.',
         );
