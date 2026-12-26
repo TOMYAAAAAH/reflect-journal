@@ -74,6 +74,82 @@ afterEach(async () => {
 });
 
 describe('answer statistics', () => {
+    it.each(['5', '10', '15', '30', '60'])(
+        'loads time-of-day counts with %s-minute grouping',
+        async (group) => {
+            const interval = Number(group);
+            const buckets = Array.from(
+                {length: 1440 / interval},
+                (_, index) => {
+                    const minute = index * interval;
+                    return {
+                        time: `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`,
+                        total: index === 0 ? 3 : 0,
+                        sameDay: index === 0 ? 1 : 0,
+                    };
+                },
+            );
+            const fetch = vi
+                .fn()
+                .mockResolvedValue(
+                    new Response(JSON.stringify({buckets}), {status: 200}),
+                );
+            vi.stubGlobal('fetch', fetch);
+            await act(async () => root.render(<App />));
+            await act(async () =>
+                container.querySelectorAll('nav button')[2].click(),
+            );
+            const radio = container.querySelector(
+                `input[name="stats-group"][value="${group}"]`,
+            ) as HTMLInputElement;
+            await act(async () => radio.click());
+            const week = [...container.querySelectorAll('button')].find(
+                (button) => button.textContent?.trim() === 'Semaine (7 jours)',
+            )!;
+            await act(async () => week.click());
+            expect(fetch).not.toHaveBeenCalled();
+            await submit();
+            expect(fetch).toHaveBeenCalledWith(
+                `https://api.example.com/v1/admin/stats/nb_answers_by_time?start=2026-02-23&end=2026-03-01&group=${group}`,
+                expect.objectContaining({
+                    headers: {Authorization: 'Bearer admin-token'},
+                    signal: expect.any(AbortSignal),
+                }),
+            );
+            const chart = container.querySelector('[data-chart]')!;
+            expect(chart.getAttribute('data-axis-label')).toBe('Heure (UTC)');
+            expect(chart.textContent).toBe(
+                `answers:${buckets.map((bucket) => bucket.sameDay).join(',')}|answers:${buckets.map((bucket) => bucket.total - bucket.sameDay).join(',')}`,
+            );
+            const legend = container.querySelector(
+                '[aria-label="Légende du graphique"]',
+            )!;
+            expect(legend.textContent).toContain('Le jour de la question');
+            expect(legend.textContent).toContain('Un autre jour');
+            expect(legend.textContent).not.toContain('Moyenne');
+            expect(container.querySelector('[data-reference-y]')).toBeNull();
+        },
+    );
+
+    it('reports an invalid time-of-day response', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi
+                .fn()
+                .mockResolvedValue(
+                    new Response('{"buckets":[]}', {status: 200}),
+                ),
+        );
+        await act(async () => root.render(<App />));
+        await act(async () =>
+            container.querySelectorAll('nav button')[2].click(),
+        );
+        await submit();
+        expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+            'Impossible de charger les statistiques.',
+        );
+    });
+
     it('loads only after validation and navigates between pages', async () => {
         const fetch = vi
             .fn()

@@ -43,28 +43,36 @@ function parseDate(value: unknown): number | undefined {
     return date.getTime() / (DAY_SECONDS * 1000);
 }
 
+function dateRange(query: {start?: unknown; end?: unknown}) {
+    const today = Math.floor(Date.now() / (DAY_SECONDS * 1000));
+    const start =
+        query.start === undefined && query.end === undefined
+            ? today - DAYS + 1
+            : parseDate(query.start);
+    const end =
+        query.start === undefined && query.end === undefined
+            ? today
+            : parseDate(query.end);
+    return start === undefined || end === undefined || start > end
+        ? undefined
+        : {start, end};
+}
+
 export default async function adminStatsRoutes(fastify: FastifyInstance) {
     fastify.get(
         '/admin/stats/nb_answers_by_date',
         {preHandler: requireAdmin},
         async (request, reply) => {
-            const today = Math.floor(Date.now() / (DAY_SECONDS * 1000));
             const query = request.query as {
                 start?: unknown;
                 end?: unknown;
                 group?: unknown;
             };
-            const start =
-                query.start === undefined && query.end === undefined
-                    ? today - DAYS + 1
-                    : parseDate(query.start);
-            const end =
-                query.start === undefined && query.end === undefined
-                    ? today
-                    : parseDate(query.end);
-            if (start === undefined || end === undefined || start > end) {
+            const range = dateRange(query);
+            if (!range) {
                 return reply.status(400).send({error: 'Invalid date range'});
             }
+            const {start, end} = range;
             const group = query.group ?? 'day';
             if (
                 group !== 'day' &&
@@ -117,6 +125,71 @@ export default async function adminStatsRoutes(fastify: FastifyInstance) {
                 });
             }
             return {days};
+        },
+    );
+
+    fastify.get(
+        '/admin/stats/nb_answers_by_time',
+        {preHandler: requireAdmin},
+        async (request, reply) => {
+            const query = request.query as {
+                start?: unknown;
+                end?: unknown;
+                group?: unknown;
+            };
+            const range = dateRange(query);
+            if (!range)
+                return reply.status(400).send({error: 'Invalid date range'});
+            const group = query.group ?? '60';
+            if (
+                group !== '5' &&
+                group !== '10' &&
+                group !== '15' &&
+                group !== '30' &&
+                group !== '60'
+            )
+                return reply.status(400).send({error: 'Invalid grouping'});
+
+            const rows = await prisma.$queryRaw<
+                {minute: Numeric; total: Numeric; same_day: Numeric}[]
+            >`
+                SELECT minute, COUNT(*) AS total,
+                    SUM(
+                        YEAR(DATE_ADD('1970-01-01', INTERVAL day DAY)) = answer_year
+                        AND MONTH(DATE_ADD('1970-01-01', INTERVAL day DAY)) = question_month
+                        AND DAYOFMONTH(DATE_ADD('1970-01-01', INTERVAL day DAY)) = question_day
+                    ) AS same_day
+                FROM (
+                    SELECT FLOOR(UNIX_TIMESTAMP(a.created_at) / ${DAY_SECONDS}) AS day,
+                        MOD(MOD(FLOOR(UNIX_TIMESTAMP(a.created_at) / 60), 1440) + 1440, 1440) AS minute,
+                        a.year AS answer_year, q.month AS question_month, q.day AS question_day
+                    FROM answers a
+                    JOIN questions q ON q.id = a.question_id
+                    WHERE UNIX_TIMESTAMP(a.created_at) >= ${range.start * DAY_SECONDS}
+                      AND UNIX_TIMESTAMP(a.created_at) < ${(range.end + 1) * DAY_SECONDS}
+                ) AS timed_answers
+                GROUP BY minute
+                ORDER BY minute
+            `;
+            const interval = Number(group);
+            const buckets = Array.from(
+                {length: 1440 / interval},
+                (_, index) => {
+                    const minute = index * interval;
+                    return {
+                        time: `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`,
+                        total: 0,
+                        sameDay: 0,
+                    };
+                },
+            );
+            for (const row of rows) {
+                const bucket =
+                    buckets[Math.floor(Number(row.minute) / interval)];
+                bucket.total += Number(row.total);
+                bucket.sameDay += Number(row.same_day);
+            }
+            return {buckets};
         },
     );
 }

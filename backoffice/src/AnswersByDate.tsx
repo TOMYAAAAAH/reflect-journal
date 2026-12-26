@@ -2,12 +2,19 @@ import {useEffect, useState} from 'react';
 import type {FormEvent} from 'react';
 import {BarChart} from '@mui/x-charts/BarChart';
 import {ChartsReferenceLine} from '@mui/x-charts/ChartsReferenceLine';
-import {getAnswersByDate, SessionExpiredError} from './services/stats';
+import {
+    getAnswersByDate,
+    getAnswersByTime,
+    SessionExpiredError,
+} from './services/stats';
 import type {
     AnswerStats,
     DateRange,
     Grouping,
     StatsFilter,
+    TimeBucket,
+    TimeGrouping,
+    TimeStatsFilter,
 } from './services/stats';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -40,36 +47,60 @@ function isValidDate(value: string): boolean {
 
 export default function AnswersByDate({
     onSessionExpired,
+    mode = 'date',
 }: {
     onSessionExpired: () => void;
+    mode?: 'date' | 'time';
 }) {
     const [stats, setStats] = useState<AnswerStats | null>(null);
-    const days = stats?.days ?? null;
+    const [timeStats, setTimeStats] = useState<TimeBucket[] | null>(null);
+    const days =
+        mode === 'date'
+            ? (stats?.days ?? null)
+            : (timeStats?.map(({time, total, sameDay}) => ({
+                  date: time,
+                  total,
+                  sameDay,
+              })) ?? null);
     const [error, setError] = useState('');
     const [initialRange] = useState(() => lastDays(30));
-    const [filter, setFilter] = useState<StatsFilter | null>(null);
+    const [filter, setFilter] = useState<
+        | {mode: 'date'; value: StatsFilter}
+        | {mode: 'time'; value: TimeStatsFilter}
+        | null
+    >(null);
     const [start, setStart] = useState(initialRange.start);
     const [end, setEnd] = useState(initialRange.end);
     const [group, setGroup] = useState<Grouping>('day');
+    const [timeGroup, setTimeGroup] = useState<TimeGrouping>('60');
     const [rangeError, setRangeError] = useState('');
 
     useEffect(() => {
         if (!filter) return;
         const controller = new AbortController();
         setStats(null);
+        setTimeStats(null);
         setError('');
-        getAnswersByDate(filter, controller.signal)
-            .then((result) => {
-                if (!controller.signal.aborted) setStats(result);
-            })
-            .catch((error: unknown) => {
-                if (controller.signal.aborted) return;
-                if (error instanceof SessionExpiredError) {
-                    onSessionExpired();
-                } else {
-                    setError('Impossible de charger les statistiques.');
-                }
-            });
+        const request =
+            filter.mode === 'date'
+                ? getAnswersByDate(filter.value, controller.signal).then(
+                      (result) => {
+                          if (!controller.signal.aborted) setStats(result);
+                      },
+                  )
+                : getAnswersByTime(filter.value, controller.signal).then(
+                      (result) => {
+                          if (!controller.signal.aborted) setTimeStats(result);
+                      },
+                  );
+        request.catch((error: unknown) => {
+            if (controller.signal.aborted) return;
+            if (error instanceof SessionExpiredError) {
+                onSessionExpired();
+            } else {
+                setError('Impossible de charger les statistiques.');
+            }
+        });
         return () => controller.abort();
     }, [onSessionExpired, filter]);
 
@@ -88,17 +119,25 @@ export default function AnswersByDate({
             return;
         }
         setRangeError('');
-        setFilter({start, end, group});
+        setFilter(
+            mode === 'date'
+                ? {mode, value: {start, end, group}}
+                : {mode, value: {start, end, group: timeGroup}},
+        );
     }
 
     return (
         <main className="mx-auto my-12 max-w-5xl px-6">
             <h1 className="my-5 text-3xl font-bold">
-                Nombre de réponses par date
+                {mode === 'date'
+                    ? 'Nombre de réponses par date'
+                    : 'Réponses au cours de la journée'}
             </h1>
             <p>
-                Les dates sont en UTC et les deux bornes sont incluses. Les
-                premières et dernières périodes peuvent être incomplètes.
+                Les dates et heures sont en UTC et les deux bornes sont
+                incluses.
+                {mode === 'date' &&
+                    ' Les premières et dernières périodes peuvent être incomplètes.'}
             </p>
             <form
                 className="my-5 rounded-lg border border-zinc-300 bg-zinc-50 p-5"
@@ -188,28 +227,54 @@ export default function AnswersByDate({
                             Regroupement
                         </legend>
                         <div className="flex flex-col gap-3">
-                            {(
-                                [
-                                    ['day', 'Par jour'],
-                                    ['week', 'Par semaine'],
-                                    ['month', 'Par mois'],
-                                    ['year', 'Par année'],
-                                ] as const
-                            ).map(([value, label]) => (
-                                <label
-                                    key={value}
-                                    className="flex items-center gap-2"
-                                >
-                                    <input
-                                        type="radio"
-                                        name="stats-group"
-                                        value={value}
-                                        checked={group === value}
-                                        onChange={() => setGroup(value)}
-                                    />
-                                    {label}
-                                </label>
-                            ))}
+                            {mode === 'date'
+                                ? (
+                                      [
+                                          ['day', 'Par jour'],
+                                          ['week', 'Par semaine'],
+                                          ['month', 'Par mois'],
+                                          ['year', 'Par année'],
+                                      ] as const
+                                  ).map(([value, label]) => (
+                                      <label
+                                          key={value}
+                                          className="flex items-center gap-2"
+                                      >
+                                          <input
+                                              type="radio"
+                                              name="stats-group"
+                                              value={value}
+                                              checked={group === value}
+                                              onChange={() => setGroup(value)}
+                                          />
+                                          {label}
+                                      </label>
+                                  ))
+                                : (
+                                      [
+                                          ['5', '5 min'],
+                                          ['10', '10 min'],
+                                          ['15', '15 min'],
+                                          ['30', '30 min'],
+                                          ['60', '1 h'],
+                                      ] as const
+                                  ).map(([value, label]) => (
+                                      <label
+                                          key={value}
+                                          className="flex items-center gap-2"
+                                      >
+                                          <input
+                                              type="radio"
+                                              name="stats-group"
+                                              value={value}
+                                              checked={timeGroup === value}
+                                              onChange={() =>
+                                                  setTimeGroup(value)
+                                              }
+                                          />
+                                          {label}
+                                      </label>
+                                  ))}
                         </div>
                     </fieldset>
                 </div>
@@ -257,22 +322,24 @@ export default function AnswersByDate({
                             />
                             Un autre jour
                         </li>
-                        <li className="flex items-center gap-2">
-                            <svg aria-hidden="true" width="24" height="8">
-                                <line
-                                    x1="0"
-                                    x2="24"
-                                    y1="4"
-                                    y2="4"
-                                    stroke={AVERAGE_COLOR}
-                                    strokeWidth="3"
-                                />
-                            </svg>
-                            Moyenne :{' '}
-                            {stats?.average == null
-                                ? '—'
-                                : numberFormatter.format(stats.average)}
-                        </li>
+                        {mode === 'date' && (
+                            <li className="flex items-center gap-2">
+                                <svg aria-hidden="true" width="24" height="8">
+                                    <line
+                                        x1="0"
+                                        x2="24"
+                                        y1="4"
+                                        y2="4"
+                                        stroke={AVERAGE_COLOR}
+                                        strokeWidth="3"
+                                    />
+                                </svg>
+                                Moyenne :{' '}
+                                {stats?.average == null
+                                    ? '—'
+                                    : numberFormatter.format(stats.average)}
+                            </li>
+                        )}
                     </ul>
                     <BarChart
                         hideLegend
@@ -281,11 +348,13 @@ export default function AnswersByDate({
                             {
                                 data: days.map((day) => day.date),
                                 scaleType: 'band',
-                                label: 'Date',
+                                label: mode === 'date' ? 'Date' : 'Heure (UTC)',
                                 valueFormatter: (date: string) =>
-                                    filter?.group === 'year'
+                                    filter?.mode === 'date' &&
+                                    filter.value.group === 'year'
                                         ? date.slice(0, 4)
-                                        : filter?.group === 'month'
+                                        : filter?.mode === 'date' &&
+                                            filter.value.group === 'month'
                                           ? date.slice(0, 7)
                                           : date,
                             },
@@ -318,7 +387,7 @@ export default function AnswersByDate({
                         ]}
                         height={350}
                     >
-                        {stats?.average != null && (
+                        {mode === 'date' && stats?.average != null && (
                             <ChartsReferenceLine
                                 y={stats.average}
                                 lineStyle={{

@@ -27,7 +27,9 @@ export default function App() {
     const [password, setPassword] = useState('');
     const [error, setError] = useState(initialSession.error);
     const [pending, setPending] = useState(false);
-    const [page, setPage] = useState<'home' | 'answers'>('answers');
+    const [page, setPage] = useState<'home' | 'answers' | 'answers-time'>(
+        'answers',
+    );
 
     const handleSessionExpired = useCallback(() => {
         try {
@@ -72,6 +74,7 @@ export default function App() {
                             [
                                 ['home', 'Accueil'],
                                 ['answers', 'Réponses par date'],
+                                ['answers-time', 'Réponses par heure'],
                             ] as const
                         ).map(([value, label]) => (
                             <button
@@ -93,8 +96,10 @@ export default function App() {
                     </div>
                 </nav>
                 <div className="min-w-0 flex-1">
-                    {page === 'answers' ? (
+                    {page === 'answers' || page === 'answers-time' ? (
                         <AnswersByDate
+                            key={page}
+                            mode={page === 'answers' ? 'date' : 'time'}
                             onSessionExpired={handleSessionExpired}
                         />
                     ) : (

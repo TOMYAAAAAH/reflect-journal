@@ -50,11 +50,12 @@ class TestPrismaError extends Error {
 
 export const testPrisma = {
     $queryRaw: async (
-        _query: TemplateStringsArray,
+        query: TemplateStringsArray,
         daySeconds: number,
         start: number,
         end: number,
     ) => {
+        const byTime = query.join('?').includes('AS timed_answers');
         const totals = new Map<number, {total: number; sameDay: number}>();
         for (const answer of answers) {
             const timestamp = answer.created_at.getTime() / 1000;
@@ -63,8 +64,10 @@ export const testPrisma = {
                     (question) => question.id === answer.question_id,
                 );
                 if (!question) throw new Error('Answer question not found');
-                const day = Math.floor(timestamp / daySeconds);
-                const counts = totals.get(day) ?? {total: 0, sameDay: 0};
+                const key = byTime
+                    ? ((Math.floor(timestamp / 60) % 1440) + 1440) % 1440
+                    : Math.floor(timestamp / daySeconds);
+                const counts = totals.get(key) ?? {total: 0, sameDay: 0};
                 counts.total++;
                 if (
                     answer.created_at.getUTCFullYear() === answer.year &&
@@ -72,11 +75,11 @@ export const testPrisma = {
                     answer.created_at.getUTCDate() === question.day
                 )
                     counts.sameDay++;
-                totals.set(day, counts);
+                totals.set(key, counts);
             }
         }
-        return [...totals].map(([day, counts]) => ({
-            day: BigInt(day),
+        return [...totals].map(([key, counts]) => ({
+            ...(byTime ? {minute: BigInt(key)} : {day: BigInt(key)}),
             total: BigInt(counts.total),
             same_day: BigInt(counts.sameDay),
         }));

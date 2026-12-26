@@ -67,6 +67,93 @@ afterAll(async () => {
     await app.close();
 });
 
+describe('GET /v1/admin/stats/nb_answers_by_time', () => {
+    const timeUrl = '/v1/admin/stats/nb_answers_by_time';
+    it.each([5, 10, 15, 30, 60])(
+        '✔️ 200 groups the inclusive UTC range into %s-minute buckets',
+        async (group) => {
+            resetTestDatabase({
+                users: [admin],
+                questions: [question(1, 2, 29), question(2, 3, 1)],
+                answers: [
+                    answer(1, '2024-02-28T23:59:59Z', 1, 2024),
+                    answer(2, '2024-02-29T00:00:00Z', 1, 2024),
+                    answer(3, '2024-03-01T00:04:59Z', 1, 2024),
+                    answer(4, '2024-03-01T23:59:59Z', 2, 2024),
+                    answer(5, '2024-03-02T00:00:00Z', 2, 2024),
+                    answer(
+                        6,
+                        `2024-03-01T00:${String(group).padStart(2, '0')}:00Z`.replace(
+                            '00:60',
+                            '01:00',
+                        ),
+                        2,
+                        2024,
+                    ),
+                ],
+            });
+            const token = app.jwt.sign({userId: '1', scope: 'admin'});
+            const res = await request(app.server)
+                .get(timeUrl)
+                .query({start: '2024-02-29', end: '2024-03-01', group})
+                .auth(token, {type: 'bearer'});
+            expect(res.statusCode).toBe(200);
+            expect(res.body.buckets).toHaveLength(1440 / group);
+            expect(res.body.buckets[0]).toEqual({
+                time: '00:00',
+                total: 2,
+                sameDay: 1,
+            });
+            expect(res.body.buckets[1].total).toBe(1);
+            expect(res.body.buckets[2].total).toBe(0);
+            expect(res.body.buckets.at(-1)).toEqual({
+                time: `23:${String(60 - group).padStart(2, '0')}`,
+                total: 1,
+                sameDay: 1,
+            });
+        },
+    );
+    it.each([
+        ['?group=20', 'Invalid grouping'],
+        ['?group=5&group=10', 'Invalid grouping'],
+        ['?start=2024-02-30&end=2024-03-01', 'Invalid date range'],
+        ['?start=2024-03-01', 'Invalid date range'],
+    ])('✖️ 400 rejects invalid parameters %s', async (query, error) => {
+        const token = app.jwt.sign({userId: '1', scope: 'admin'});
+        const res = await request(app.server)
+            .get(timeUrl + query)
+            .auth(token, {type: 'bearer'});
+        expect(res.statusCode).toBe(400);
+        expect(res.body.error).toBe(error);
+    });
+    it('✔️ 200 defaults to 30 days and hourly buckets', async () => {
+        const token = app.jwt.sign({userId: '1', scope: 'admin'});
+        const res = await request(app.server)
+            .get(timeUrl)
+            .auth(token, {type: 'bearer'});
+        expect(res.statusCode).toBe(200);
+        expect(res.body.buckets).toHaveLength(24);
+        expect(res.body.buckets[0]).toEqual({
+            time: '00:00',
+            total: 0,
+            sameDay: 0,
+        });
+    });
+    it('✖️ 401 rejects unauthenticated requests', async () => {
+        expect((await request(app.server).get(timeUrl)).statusCode).toBe(401);
+    });
+    it('✖️ 403 rejects non-admin users', async () => {
+        const token = app.jwt.sign({userId: '2', scope: 'admin'});
+        expect(
+            (
+                await request(app.server)
+                    .get(timeUrl)
+                    .auth(token, {type: 'bearer'})
+            ).statusCode,
+        ).toBe(403);
+    });
+});
+
 describe('GET /v1/admin/stats/nb_answers_by_date', () => {
     it('✔️ 200 counts answers in the last 30 UTC days including empty dates', async () => {
         resetTestDatabase({
@@ -86,6 +173,7 @@ describe('GET /v1/admin/stats/nb_answers_by_date', () => {
                 answer(7, '2026-03-01T12:00:00Z', 2),
             ],
         });
+
         const token = app.jwt.sign(
             {userId: '1', scope: 'admin'},
             {expiresIn: '7d'},
