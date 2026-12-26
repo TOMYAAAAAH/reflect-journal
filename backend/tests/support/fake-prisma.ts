@@ -51,11 +51,35 @@ class TestPrismaError extends Error {
 export const testPrisma = {
     $queryRaw: async (
         query: TemplateStringsArray,
-        daySeconds: number,
-        all: boolean,
-        start: number,
-        end: number,
+        first: number | boolean,
+        second: boolean | number,
+        third: number,
+        fourth?: number,
     ) => {
+        if (query.join('?').includes('GROUP BY text_length')) {
+            const totals = new Map<number, number>();
+            for (const answer of answers) {
+                const timestamp = answer.created_at.getTime() / 1000;
+                if (
+                    first === true ||
+                    (timestamp >= Number(second) && timestamp < third)
+                )
+                    totals.set(
+                        answer.text_length,
+                        (totals.get(answer.text_length) ?? 0) + 1,
+                    );
+            }
+            return [...totals]
+                .sort(([a], [b]) => a - b)
+                .map(([text_length, total]) => ({
+                    text_length,
+                    total: BigInt(total),
+                }));
+        }
+        const daySeconds = Number(first);
+        const all = second === true;
+        const start = third;
+        const end = fourth!;
         const byTime = query.join('?').includes('AS timed_answers');
         const totals = new Map<number, {total: number; sameDay: number}>();
         for (const answer of answers) {

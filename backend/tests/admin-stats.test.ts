@@ -67,6 +67,78 @@ afterAll(async () => {
     await app.close();
 });
 
+describe('GET /v1/admin/stats/answers_by_length', () => {
+    const endpoint = '/v1/admin/stats/answers_by_length';
+
+    it('✔️ 200 returns length counts for the inclusive UTC range', async () => {
+        resetTestDatabase({
+            users: [admin],
+            answers: [
+                {...answer(1, '2026-02-28T23:59:59Z', 1), text_length: 99},
+                {...answer(2, '2026-03-01T00:00:00Z', 1), text_length: 5},
+                {...answer(3, '2026-03-01T23:59:59Z', 1), text_length: 5},
+                {...answer(4, '2026-03-01T12:00:00Z', 1), text_length: 10},
+                {...answer(5, '2026-03-02T00:00:00Z', 1), text_length: 99},
+            ],
+        });
+        const token = app.jwt.sign({userId: '1', scope: 'admin'});
+        const res = await request(app.server)
+            .get(endpoint)
+            .query({start: '2026-03-01', end: '2026-03-01'})
+            .auth(token, {type: 'bearer'});
+        expect(res.statusCode).toBe(200);
+        expect(res.body.lengths).toEqual([
+            {length: 5, total: 2},
+            {length: 10, total: 1},
+        ]);
+    });
+
+    it('✔️ 200 handles empty and all-time periods', async () => {
+        const token = app.jwt.sign({userId: '1', scope: 'admin'});
+        const empty = await request(app.server)
+            .get(endpoint)
+            .query({all: 'true'})
+            .auth(token, {type: 'bearer'});
+        expect(empty.statusCode).toBe(200);
+        expect(empty.body.lengths).toEqual([]);
+        resetTestDatabase({
+            users: [admin],
+            answers: [answer(1, '2020-01-01T00:00:00Z', 1)],
+        });
+        const all = await request(app.server)
+            .get(endpoint)
+            .query({all: 'true'})
+            .auth(token, {type: 'bearer'});
+        expect(all.statusCode).toBe(200);
+        expect(all.body.lengths).toEqual([{length: 1, total: 1}]);
+    });
+
+    it('✖️ 400 rejects an invalid range', async () => {
+        const token = app.jwt.sign({userId: '1', scope: 'admin'});
+        const res = await request(app.server)
+            .get(endpoint)
+            .query({start: '2026-02-30', end: '2026-03-01'})
+            .auth(token, {type: 'bearer'});
+        expect(res.statusCode).toBe(400);
+        expect(res.body.error).toBe('Invalid date range');
+    });
+
+    it('✖️ 401 rejects unauthenticated requests', async () => {
+        expect((await request(app.server).get(endpoint)).statusCode).toBe(401);
+    });
+
+    it('✖️ 403 rejects non-admin users', async () => {
+        const token = app.jwt.sign({userId: '2', scope: 'admin'});
+        expect(
+            (
+                await request(app.server)
+                    .get(endpoint)
+                    .auth(token, {type: 'bearer'})
+            ).statusCode,
+        ).toBe(403);
+    });
+});
+
 describe.each([
     ['/v1/admin/stats/nb_answers_by_date', 'days'],
     ['/v1/admin/stats/nb_answers_by_time', 'buckets'],

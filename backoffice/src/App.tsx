@@ -12,6 +12,7 @@ import {clearSession, getSession} from './services/auth';
 import AnswersByDate from './AnswersByDate';
 import AnswersByTime from './AnswersByTime';
 import AnswersByWeekday from './AnswersByWeekday';
+import AnswersByLength from './AnswersByLength';
 import Home from './Home';
 import Login from './Login';
 import {StatsPeriodProvider} from './StatsPeriod';
@@ -132,6 +133,14 @@ function AppContent() {
                         />
                     }
                 />
+                <Route
+                    path="/answers-by-length"
+                    element={
+                        <AnswersByLength
+                            onSessionExpired={handleSessionExpired}
+                        />
+                    }
+                />
                 <Route path="/home" element={<Home />} />
                 <Route
                     path="*"
@@ -165,6 +174,7 @@ function AuthenticatedLayout() {
                                 '/answers-by-weekday',
                                 'Réponses par jour de la semaine',
                             ],
+                            ['/answers-by-length', 'Longueur des réponses'],
                         ] as const
                     ).map(([path, label]) => (
                         <NavLink

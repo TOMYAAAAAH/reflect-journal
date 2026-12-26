@@ -48,6 +48,39 @@ function dateRange(query: {start?: unknown; end?: unknown; all?: unknown}) {
 
 export default async function adminStatsRoutes(fastify: FastifyInstance) {
     fastify.get(
+        '/admin/stats/answers_by_length',
+        {preHandler: requireAdmin},
+        async (request, reply) => {
+            const query = request.query as {
+                start?: unknown;
+                end?: unknown;
+                all?: unknown;
+            };
+            const range = dateRange(query);
+            if (!range)
+                return reply.status(400).send({error: 'Invalid date range'});
+            const rows = await prisma.$queryRaw<
+                {text_length: Numeric; total: Numeric}[]
+            >`
+                SELECT text_length, COUNT(*) AS total
+                FROM answers
+                WHERE ${range.all} OR (
+                    UNIX_TIMESTAMP(created_at) >= ${range.start * DAY_SECONDS}
+                    AND UNIX_TIMESTAMP(created_at) < ${(range.end + 1) * DAY_SECONDS}
+                )
+                GROUP BY text_length
+                ORDER BY text_length
+            `;
+            return {
+                lengths: rows.map((row) => ({
+                    length: Number(row.text_length),
+                    total: Number(row.total),
+                })),
+            };
+        },
+    );
+
+    fastify.get(
         '/admin/stats/nb_answers_by_date',
         {preHandler: requireAdmin},
         async (request, reply) => {

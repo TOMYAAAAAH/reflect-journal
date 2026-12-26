@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useState} from 'react';
-import type {FormEvent} from 'react';
+import type {FormEvent, ReactNode} from 'react';
 import {BarChart} from '@mui/x-charts/BarChart';
 import {ChartsReferenceLine} from '@mui/x-charts/ChartsReferenceLine';
 import {SessionExpiredError} from './services/stats';
@@ -35,6 +35,7 @@ export default function AnswersStatsPage<Group extends string>({
     groupStats,
     axisLabel,
     formatLabel,
+    renderChart,
 }: {
     onSessionExpired: () => void;
     title: string;
@@ -48,6 +49,7 @@ export default function AnswersStatsPage<Group extends string>({
     groupStats?: (days: AnswerCount[], group: Group) => ChartStats;
     axisLabel: string;
     formatLabel?: (label: string, group: Group) => string;
+    renderChart?: (days: AnswerCount[], group: Group) => ReactNode;
 }) {
     const [rawStats, setStats] = useState<ChartStats | null>(null);
     const {draft, setDraft, period, setPeriod} = useStatsPeriod();
@@ -239,7 +241,7 @@ export default function AnswersStatsPage<Group extends string>({
                     </fieldset>
                 )}
             </div>
-            {days && days.length > 365 && (
+            {!renderChart && days && days.length > 365 && (
                 <p>
                     Les longues périodes peuvent ralentir l’affichage du
                     graphique.
@@ -256,98 +258,116 @@ export default function AnswersStatsPage<Group extends string>({
                     {days.every((day) => day.total === 0) && (
                         <p>Aucune réponse pendant cette période.</p>
                     )}
-                    <ul
-                        className="my-3 flex flex-wrap gap-x-4 gap-y-2 text-sm"
-                        aria-label="Légende du graphique"
-                    >
-                        <li className="flex items-center gap-2">
-                            <span
-                                aria-hidden="true"
-                                className="h-3 w-3"
-                                style={{backgroundColor: SAME_DAY_COLOR}}
-                            />
-                            Le jour de la question
-                        </li>
-                        <li className="flex items-center gap-2">
-                            <span
-                                aria-hidden="true"
-                                className="h-3 w-3"
-                                style={{backgroundColor: OTHER_DAY_COLOR}}
-                            />
-                            Un autre jour
-                        </li>
-                        {stats?.average !== undefined && (
-                            <li className="flex items-center gap-2">
-                                <svg aria-hidden="true" width="24" height="8">
-                                    <line
-                                        x1="0"
-                                        x2="24"
-                                        y1="4"
-                                        y2="4"
-                                        stroke={AVERAGE_COLOR}
-                                        strokeWidth="3"
+                    {renderChart ? (
+                        renderChart(days, group)
+                    ) : (
+                        <>
+                            <ul
+                                className="my-3 flex flex-wrap gap-x-4 gap-y-2 text-sm"
+                                aria-label="Légende du graphique"
+                            >
+                                <li className="flex items-center gap-2">
+                                    <span
+                                        aria-hidden="true"
+                                        className="h-3 w-3"
+                                        style={{
+                                            backgroundColor: SAME_DAY_COLOR,
+                                        }}
                                     />
-                                </svg>
-                                Moyenne :{' '}
-                                {stats?.average == null
-                                    ? '—'
-                                    : numberFormatter.format(stats.average)}
-                            </li>
-                        )}
-                    </ul>
-                    <BarChart
-                        hideLegend
-                        borderRadius={2}
-                        xAxis={[
-                            {
-                                data: days.map((day) => day.date),
-                                scaleType: 'band',
-                                label: axisLabel,
-                                valueFormatter: (date: string) =>
-                                    formatLabel
-                                        ? formatLabel(date, group)
-                                        : date,
-                            },
-                        ]}
-                        yAxis={[
-                            {
-                                label: 'Nombre de réponses',
-                                min: 0,
-                                max: days.every((day) => day.total === 0)
-                                    ? 1
-                                    : undefined,
-                                tickMinStep: 1,
-                            },
-                        ]}
-                        series={[
-                            {
-                                data: days.map((day) => day.sameDay),
-                                label: 'Le jour de la question',
-                                stack: 'answers',
-                                color: SAME_DAY_COLOR,
-                            },
-                            {
-                                data: days.map(
-                                    (day) => day.total - day.sameDay,
-                                ),
-                                label: 'Un autre jour',
-                                stack: 'answers',
-                                color: OTHER_DAY_COLOR,
-                            },
-                        ]}
-                        height={350}
-                    >
-                        {stats?.average != null && (
-                            <ChartsReferenceLine
-                                y={stats.average}
-                                lineStyle={{
-                                    stroke: AVERAGE_COLOR,
-                                    strokeWidth: 2,
-                                    pointerEvents: 'none',
-                                }}
-                            />
-                        )}
-                    </BarChart>
+                                    Le jour de la question
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <span
+                                        aria-hidden="true"
+                                        className="h-3 w-3"
+                                        style={{
+                                            backgroundColor: OTHER_DAY_COLOR,
+                                        }}
+                                    />
+                                    Un autre jour
+                                </li>
+                                {stats?.average !== undefined && (
+                                    <li className="flex items-center gap-2">
+                                        <svg
+                                            aria-hidden="true"
+                                            width="24"
+                                            height="8"
+                                        >
+                                            <line
+                                                x1="0"
+                                                x2="24"
+                                                y1="4"
+                                                y2="4"
+                                                stroke={AVERAGE_COLOR}
+                                                strokeWidth="3"
+                                            />
+                                        </svg>
+                                        Moyenne :{' '}
+                                        {stats?.average == null
+                                            ? '—'
+                                            : numberFormatter.format(
+                                                  stats.average,
+                                              )}
+                                    </li>
+                                )}
+                            </ul>
+                            <BarChart
+                                hideLegend
+                                borderRadius={2}
+                                xAxis={[
+                                    {
+                                        data: days.map((day) => day.date),
+                                        scaleType: 'band',
+                                        label: axisLabel,
+                                        valueFormatter: (date: string) =>
+                                            formatLabel
+                                                ? formatLabel(date, group)
+                                                : date,
+                                    },
+                                ]}
+                                yAxis={[
+                                    {
+                                        label: 'Nombre de réponses',
+                                        min: 0,
+                                        max: days.every(
+                                            (day) => day.total === 0,
+                                        )
+                                            ? 1
+                                            : undefined,
+                                        tickMinStep: 1,
+                                    },
+                                ]}
+                                series={[
+                                    {
+                                        data: days.map((day) => day.sameDay),
+                                        label: 'Le jour de la question',
+                                        stack: 'answers',
+                                        color: SAME_DAY_COLOR,
+                                    },
+                                    {
+                                        data: days.map(
+                                            (day) => day.total - day.sameDay,
+                                        ),
+                                        label: 'Un autre jour',
+                                        stack: 'answers',
+                                        color: OTHER_DAY_COLOR,
+                                    },
+                                ]}
+                                height={350}
+                            >
+                                {stats?.average != null && (
+                                    <ChartsReferenceLine
+                                        y={stats.average}
+                                        lineStyle={{
+                                            stroke: AVERAGE_COLOR,
+                                            strokeWidth: 2,
+                                            pointerEvents: 'none',
+                                        }}
+                                    />
+                                )}
+                            </BarChart>
+                        </>
+                    )}
                 </>
             )}
         </main>

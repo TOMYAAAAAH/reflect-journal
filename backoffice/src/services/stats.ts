@@ -10,6 +10,7 @@ export type StatsPeriod = DateRange | {all: 'true'};
 export type Grouping = 'day' | 'week' | 'month' | 'year';
 export type TimeGrouping = '5' | '10' | '15' | '30' | '60';
 export type TimeBucket = {time: string; total: number; sameDay: number};
+export type LengthCount = {length: number; total: number};
 
 export class SessionExpiredError extends Error {}
 
@@ -50,6 +51,40 @@ function validCounts(
         value.sameDay >= 0 &&
         value.sameDay <= value.total
     );
+}
+
+export async function getAnswersByLength(
+    filter: StatsPeriod,
+    signal: AbortSignal,
+): Promise<LengthCount[]> {
+    const data = await fetchStats('answers_by_length', filter, signal);
+    if (
+        typeof data !== 'object' ||
+        data === null ||
+        !('lengths' in data) ||
+        !Array.isArray(data.lengths) ||
+        !data.lengths.every(
+            (item: unknown, index: number, items: unknown[]) => {
+                if (
+                    typeof item !== 'object' ||
+                    item === null ||
+                    !('length' in item) ||
+                    !('total' in item) ||
+                    typeof item.length !== 'number' ||
+                    !Number.isSafeInteger(item.length) ||
+                    item.length < 0 ||
+                    typeof item.total !== 'number' ||
+                    !Number.isSafeInteger(item.total) ||
+                    item.total <= 0
+                )
+                    return false;
+                const previous = items[index - 1] as LengthCount | undefined;
+                return !previous || previous.length < item.length;
+            },
+        )
+    )
+        throw new Error('Invalid answer statistics response');
+    return data.lengths;
 }
 
 export async function getAnswersByDate(
