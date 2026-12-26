@@ -27,6 +27,10 @@ The frontend deployment workflow sets its DSN at build time. For the backend,
 set `SENTRY_DSN` and `NODE_ENV=production` in the hosting environment; the
 deployment workflow does not upload the local `.env` file.
 
+The frontend deployment builds hidden source maps and uploads them to Sentry
+using the `SENTRY_FRONTEND_AUTH_TOKEN` GitHub Actions secret. The maps are
+excluded from the FTP deployment.
+
 ## Frontend colors
 
 The light and dark palettes are defined in `frontend/src/index.css`. Use the

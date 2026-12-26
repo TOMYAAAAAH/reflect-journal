@@ -34,7 +34,12 @@ jobs:
 
       - name: Build frontend
         working-directory: ./frontend
-        run: npm run build
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "::error::SENTRY_FRONTEND_AUTH_TOKEN is required to upload frontend source maps"
+            exit 1
+          fi
+          npm run build
         env:
           VITE_API_URL: https://api.journal.tomalmarcha.fr
           VITE_API_VERSION: /v1
@@ -52,3 +57,8 @@ jobs:
           password: ${{ secrets.FTP_FRONT_PASSWORD }}
           local-dir: ./frontend/dist/
           server-dir: /
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/*.map

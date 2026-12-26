@@ -31,7 +31,6 @@ describe('Sentry privacy', () => {
             exception: {values: [{type: 'Error', value: 'Network error', stacktrace: {frames: [{filename: 'app.js'}]}}]},
         });
         expect(options.dataCollection?.httpBodies).toEqual([]);
-        expect(options.maxBreadcrumbs).toBe(0);
     });
 
     it('redacts sensitive fields in logs without removing the log message', () => {

@@ -17,7 +17,6 @@ function redactSensitiveFields(value: unknown): void {
 Sentry.init({
     dsn: import.meta.env.VITE_SENTRY_DSN,
     environment: import.meta.env.MODE,
-    maxBreadcrumbs: 0,
     integrations: [
         Sentry.browserTracingIntegration(),
         Sentry.replayIntegration(),

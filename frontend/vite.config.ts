@@ -19,6 +19,9 @@ const contentSecurityPolicy = [
 ].join('; ')
 
 export default defineConfig({
+  build: {
+    sourcemap: 'hidden',
+  },
   plugins: [react(), tailwindcss(), {
     name: 'production-content-security-policy',
     apply: 'build',
