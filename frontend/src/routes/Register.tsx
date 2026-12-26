@@ -23,7 +23,7 @@ export default function Register() {
     const emailValid = isValidEmail(email);
     const passwordRules = getPasswordRules(password1);
     const passwordsMatch = password2.length > 0 && password1 === password2;
-    const canRegister = passwordRules.every(rule => !rule.required || rule.verified) && passwordsMatch;
+    const canRegister = emailValid && passwordRules.every(rule => !rule.required || rule.verified) && passwordsMatch;
 
     const {login} = useAuth();
 
@@ -56,7 +56,14 @@ export default function Register() {
 // on form submit
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!canRegister) return;
+        if (!canRegister) {
+            showToast({
+                title: 'Conditions non remplies',
+                label: 'Toutes les conditions ne sont pas remplies.',
+                severity: ToastSeverity.Info,
+            });
+            return;
+        }
         registerMutation.mutate({email, password: password1});
     };
 
@@ -65,7 +72,7 @@ export default function Register() {
         <div>
             <BasicHeader/>
 
-            <form className={'flex flex-col gap-4 py-8'} onSubmit={handleSubmit}>
+            <form className={'flex flex-col gap-4 py-8'} onSubmit={handleSubmit} noValidate>
                 <div>
                     <input name={'email'} value={email} onChange={e => setEmail(e.target.value)} placeholder="Adresse e-mail" autoComplete={'email'} required={true}
                            aria-label="Adresse e-mail" aria-describedby="email-rule"
@@ -116,7 +123,7 @@ export default function Register() {
                     </p>
                 </div>
 
-                <Button type="submit" variant="primary" label="Créer un compte" disabled={!canRegister || registerMutation.isPending}
+                <Button type="submit" variant="primary" label="Créer un compte" disabled={registerMutation.isPending}
                         className="disabled:cursor-not-allowed disabled:opacity-50"/>
 
 
