@@ -1,6 +1,6 @@
 import type {Answer} from "../types/Answer.ts";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
-import {deleteAnswer as deleteAnswerRequest, saveAnswer as saveAnswerRequest} from "../services/answers.ts";
+import {saveAnswer as saveAnswerRequest} from "../services/answers.ts";
 import {useRef, useState} from "react";
 import {Check, Pencil} from "lucide-react";
 import getMonthFromNumber from "../utils/getMonthFromNumber.ts";
@@ -43,7 +43,7 @@ export default function AnswerInput({answers, questionId, month, day}: {
 
     const timers = useRef<Record<number, number>>({})
 
-    function debounceSave(answer: Answer, newText: string, delay: number = DEBOUNCE_MS) {
+    function debounceSave(answer: Answer, newText: string | undefined, delay: number = DEBOUNCE_MS) {
 
         clearTimeout(timers.current[answer.year])
 
@@ -56,18 +56,13 @@ export default function AnswerInput({answers, questionId, month, day}: {
     }
 
 
-    function saveNewAnswer(answer: Answer, newText: string) {
+    function saveNewAnswer(answer: Answer, newText: string | undefined) {
+
+        if (newText === undefined) { // value not init
+            return
+        }
 
         if (newText === answer.answer_text) { // same as before
-            return
-        }
-
-        if (newText === '') { // deletion
-            deleteAnswer.mutate({year: answer.year})
-            return
-        }
-
-        if (!newText) { // value not init
             return
         }
 
@@ -78,16 +73,6 @@ export default function AnswerInput({answers, questionId, month, day}: {
         meta: {handlesErrors: true},
         mutationFn: (data: { year: number, answer_text: string }) =>
             saveAnswerRequest(questionId, data.year, data.answer_text),
-        onSuccess: apiSuccess,
-        onError: (error, data) => {
-            apiError(data.year, error)
-        }
-    })
-
-    const deleteAnswer = useMutation({
-        meta: {handlesErrors: true},
-        mutationFn: (data: { year: number }) =>
-            deleteAnswerRequest(questionId, data.year),
         onSuccess: apiSuccess,
         onError: (error, data) => {
             apiError(data.year, error)

@@ -88,29 +88,12 @@ export default async function answersRoutes(fastify: FastifyInstance) {
         const {content} = request.body as { content: string }
         const {questionId, year} = request.params as { questionId: string; year: string }
 
-        if (typeof content !== 'string' || !content) throw new Error('content')
+        if (typeof content !== 'string') throw new Error('content')
         if (!Number.isInteger(Number(questionId))) throw new Error('questionId')
         if (!Number.isInteger(Number(year))) throw new Error('year')
 
         return {
-            content,
-            questionId: Number(questionId),
-            year: Number(year),
-        }
-    }
-    
-    type ParsedParams = {
-        questionId: number
-        year: number
-    }
-
-    const getParams = (request: FastifyRequest): ParsedParams => {
-        const {questionId, year} = request.params as { questionId: string; year: string }
-
-        if (!Number.isInteger(Number(questionId))) throw new Error('questionId')
-        if (!Number.isInteger(Number(year))) throw new Error('year')
-
-        return {
+            content: content.trim(),
             questionId: Number(questionId),
             year: Number(year),
         }
@@ -143,6 +126,11 @@ export default async function answersRoutes(fastify: FastifyInstance) {
                 return reply.status(404).send({error: 'Question not found'});
             }
 
+            if (content === '') {
+                await prisma.answers.deleteMany({where: {user_id: userId, question_id: questionId, year}});
+                return reply.status(200).send({message: 'Answer deleted'});
+            }
+
             const encryptedContent = answerEncryption.encrypt(content);
             const where = {user_id_question_id_year: {user_id: userId, question_id: questionId, year}};
             const data = {answer_text: encryptedContent, text_length: content.length};
@@ -159,51 +147,6 @@ export default async function answersRoutes(fastify: FastifyInstance) {
                 answer = await prisma.answers.update({where, data});
             }
             return reply.status(200).send({answer: {...answer, answer_text: content}});
-        } catch (err) {
-            console.error(err);
-            captureServerError(err, request);
-            return reply.status(500).send({error: 'Failed to post answer'});
-        }
-    })
-
-    fastify.delete('/answers/question/:questionId/year/:year', async (request, reply) => {
-
-        let userId: number;
-        try {
-            userId = await getUserIdFromToken(request)
-        } catch {
-            return reply.status(401).send({error: 'Not authenticated'})
-        }
-
-        let input: ParsedParams
-        try {
-            input = getParams(request)
-        } catch {
-            return reply.status(400).send({error: 'Invalid params'})
-        }
-        const {questionId, year} = input
-
-        try {
-
-            try {
-                await prisma.answers.delete({
-                    where: {
-                        user_id_question_id_year: { // composite key
-                            user_id: userId,
-                            question_id: questionId,
-                            year: year,
-                        }
-                    }
-                })
-
-                return reply.status(200).send({message: 'Answer deleted'})
-
-            } catch (err: any) {
-                if (err.code === 'P2025') {
-                    return reply.status(404).send({error: 'Answer not found'})
-                }
-            }
-
         } catch (err) {
             console.error(err);
             captureServerError(err, request);

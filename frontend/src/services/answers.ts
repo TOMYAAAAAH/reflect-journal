@@ -6,9 +6,3 @@ export function saveAnswer(questionId: number, year: number, content: string) {
         body: JSON.stringify({content}),
     });
 }
-
-export function deleteAnswer(questionId: number, year: number) {
-    return api(`/answers/question/${questionId}/year/${year}`, {
-        method: 'DELETE',
-    });
-}

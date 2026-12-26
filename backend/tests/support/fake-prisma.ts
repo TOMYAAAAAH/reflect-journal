@@ -160,5 +160,14 @@ export const testPrisma = {
             if (index === -1) throw new TestPrismaError('P2025');
             return answers.splice(index, 1)[0];
         },
+        deleteMany: async ({where}: {where: {user_id: number; question_id: number; year: number}}) => {
+            const previousCount = answers.length;
+            answers = answers.filter(answer =>
+                answer.user_id !== where.user_id ||
+                answer.question_id !== where.question_id ||
+                answer.year !== where.year
+            );
+            return {count: previousCount - answers.length};
+        },
     },
 };

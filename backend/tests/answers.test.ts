@@ -73,6 +73,20 @@ describe('POST /answers/question/:questionId/year/:year', () => {
         expect(res.body.answer.answer_text).toBe('Fabulous');
     });
 
+    it('✔️ 200 trims content before saving', async () => {
+        const res = await request(app.server)
+            .post('/v1/answers/question/31/year/2025')
+            .set('Authorization', `Bearer ${tokenFor(1)}`)
+            .send({ content: ' \n Fabulous \t' });
+        expect(res.statusCode).toBe(200);
+        expect(res.body.answer.answer_text).toBe('Fabulous');
+
+        const fetched = await request(app.server)
+            .get('/v1/answers/day/1/31')
+            .set('Authorization', `Bearer ${tokenFor(1)}`);
+        expect(fetched.body.answers.find((answer: {year: number}) => answer.year === 2025).answer_text).toBe('Fabulous');
+    });
+
     it('✔️ 200 update answer created by a concurrent request', async () => {
         const upsert = vi.spyOn(testPrisma.answers, 'upsert').mockRejectedValueOnce({code: 'P2002'});
         try {
@@ -136,40 +150,76 @@ describe('POST /answers/question/:questionId/year/:year', () => {
             .set('Authorization', `Bearer ${tokenFor(1)}`);
         expect(original.body.answers.find((answer: {year: number}) => answer.year === 2025).answer_text).toBe('Fine');
     });
-});
 
-describe('DELETE /answers/question/:questionId/year/:year', () => {
-    it('✖️ 404 answer not found', async () => {
-        const res = await request(app.server)
-            .delete('/v1/answers/question/32/year/1')
-            .set('Authorization', `Bearer ${tokenFor(1)}`);
-        expect(res.statusCode).toBe(404);
+    it.each(['', ' \t\n '])('✔️ 200 delete an answer with empty content %j', async (content) => {
+        const url = '/v1/answers/question/32/year/2025';
+        const authorization = `Bearer ${tokenFor(1)}`;
+        const res = await request(app.server).post(url).set('Authorization', authorization).send({content});
+        expect(res.statusCode).toBe(200);
+        expect(res.body).toEqual({message: 'Answer deleted'});
+
+        const fetched = await request(app.server)
+            .get('/v1/answers/day/1/32')
+            .set('Authorization', authorization);
+        expect(fetched.body.answers.find((answer: {year: number}) => answer.year === 2025))
+            .toMatchObject({answer_text: '', isExisting: false});
     });
 
-    it('✖️ 400 invalid params', async () => {
+    it('✔️ 200 empty content for a missing answer leaves another user’s answer intact', async () => {
         const res = await request(app.server)
-            .delete('/v1/answers/question/abc/year/2025')
+            .post('/v1/answers/question/32/year/2025')
+            .set('Authorization', `Bearer ${tokenFor(2)}`)
+            .send({content: ''});
+        expect(res.statusCode).toBe(200);
+        expect(res.body).toEqual({message: 'Answer deleted'});
+
+        const original = await request(app.server)
+            .get('/v1/answers/day/1/32')
             .set('Authorization', `Bearer ${tokenFor(1)}`);
+        expect(original.body.answers.find((answer: {year: number}) => answer.year === 2025).answer_text).toBe('Fine');
+    });
+
+    it('✖️ 400 invalid params with empty content', async () => {
+        const res = await request(app.server)
+            .post('/v1/answers/question/abc/year/2025')
+            .set('Authorization', `Bearer ${tokenFor(1)}`)
+            .send({content: ''});
         expect(res.statusCode).toBe(400);
     });
 
-    it('✖️ 401 not connected', async () => {
-        const res = await request(app.server).delete('/v1/answers/question/32/year/2025');
-        expect(res.statusCode).toBe(401);
-    });
-
-    it('✖️ 404 answer of an other person', async () => {
+    it('✖️ 404 question not found with empty content', async () => {
         const res = await request(app.server)
-            .delete('/v1/answers/question/32/year/2025')
-            .set('Authorization', `Bearer ${tokenFor(2)}`);
+            .post('/v1/answers/question/99999/year/2025')
+            .set('Authorization', `Bearer ${tokenFor(1)}`)
+            .send({content: ''});
         expect(res.statusCode).toBe(404);
     });
 
-    it('✔️ 200', async () => {
+    it('✖️ 401 empty content while not connected', async () => {
+        const res = await request(app.server).post('/v1/answers/question/32/year/2025').send({content: ''});
+        expect(res.statusCode).toBe(401);
+    });
+
+    it('✖️ 500 failed deletion', async () => {
+        const deletion = vi.spyOn(testPrisma.answers, 'deleteMany').mockRejectedValueOnce(new Error('Database error'));
+        const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+        try {
+            const res = await request(app.server)
+                .post('/v1/answers/question/32/year/2025')
+                .set('Authorization', `Bearer ${tokenFor(1)}`)
+                .send({content: ''});
+            expect(res.statusCode).toBe(500);
+        } finally {
+            deletion.mockRestore();
+            log.mockRestore();
+        }
+    });
+
+    it('✖️ 404 DELETE endpoint is no longer available', async () => {
         const res = await request(app.server)
             .delete('/v1/answers/question/32/year/2025')
             .set('Authorization', `Bearer ${tokenFor(1)}`);
-        expect(res.statusCode).toBe(200);
+        expect(res.statusCode).toBe(404);
     });
 });
 

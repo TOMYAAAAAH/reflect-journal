@@ -39,8 +39,12 @@ continue to return plaintext. Answer length and other metadata are not encrypted
 |    | Method | Endpoint                                    | Description                           | Auth? | Body                                                                |
 |----|--------|---------------------------------------------|---------------------------------------|-------|---------------------------------------------------------------------|
 | ✔️ | GET    | /v1/answers/day/:month/:day | Get answers by date               | 🔒     |      |
-| ✔️ | POST   | /v1/answers/question/:questionId/year/:year | Create or update answer for the authenticated user | 🔒 | `{ "content": "string" }` |
-| ✔️ | DELETE | /v1/answers/question/:questionId/year/:year | Delete answer by question ID and year | 🔒    |                                                                     |
+| ✔️ | POST   | /v1/answers/question/:questionId/year/:year | Create, update, or delete an answer for the authenticated user | 🔒 | `{ "content": "string" }` |
+
+POST trims leading and trailing whitespace from `content`. Nonempty content is
+saved and returned in `{ "answer": ... }`. Empty or whitespace-only content
+deletes the answer and returns `{ "message": "Answer deleted" }` with status
+200, including when no answer existed. A nonexistent question returns 404.
 
 
 ## 5. Calendar Routes `routes/calendar.ts`
