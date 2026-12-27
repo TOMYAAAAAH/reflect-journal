@@ -128,6 +128,8 @@ html {
 
 @theme {
     --animate-toast-in: toast-in 200ms ease-out;
+    --animate-day-enter-left: day-enter-left 200ms ease-out;
+    --animate-day-enter-right: day-enter-right 200ms ease-out;
     @keyframes toast-in {
         from {
             opacity: 0;
@@ -136,6 +138,26 @@ html {
         to {
             opacity: 1;
             transform: translateY(0);
+        }
+    }
+    @keyframes day-enter-left {
+        from {
+            opacity: 0.4;
+            transform: translateX(-0.8rem);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    @keyframes day-enter-right {
+        from {
+            opacity: 0.4;
+            transform: translateX(0.8rem);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
         }
     }
 }

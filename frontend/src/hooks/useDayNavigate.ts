@@ -1,19 +1,44 @@
-import { useNavigate } from "react-router-dom";
-import {useDayContext} from "./useDayContext.ts";
-import getShiftedDay from "../utils/getShiftedDay.ts";
+import {useNavigate} from 'react-router-dom';
+import {useDayContext} from './useDayContext.ts';
+import getShiftedDay from '../utils/getShiftedDay.ts';
 
 export function useDayNavigate() {
     const navigate = useNavigate();
-    const { currentDay } = useDayContext();
+    const {currentDay} = useDayContext();
+
+    const goToToday = () => {
+        const now = new Date();
+        const currentDate = new Date(
+            2000,
+            currentDay.month - 1,
+            currentDay.day,
+        );
+        const todayDate = new Date(2000, now.getMonth(), now.getDate());
+        const direction =
+            currentDate < todayDate
+                ? 'right'
+                : currentDate > todayDate
+                  ? 'left'
+                  : undefined;
+
+        navigate('/', {
+            replace: true,
+            ...(direction && {
+                state: {dayNavigationDirection: direction},
+            }),
+        });
+    };
 
     const navigateDay = (shift: number) => {
-
         const targetDay = getShiftedDay(currentDay, shift);
-        navigate(`/day/${targetDay.month}/${targetDay.day}`);
+        navigate(`/day/${targetDay.month}/${targetDay.day}`, {
+            state: {dayNavigationDirection: shift < 0 ? 'left' : 'right'},
+        });
     };
 
     return {
         prevDay: () => navigateDay(-1),
         nextDay: () => navigateDay(1),
+        goToToday,
     };
 }

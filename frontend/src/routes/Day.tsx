@@ -2,7 +2,7 @@ import Question from '../components/Question.tsx';
 import {useQuery} from '@tanstack/react-query';
 import {api} from '../api/client.ts';
 import AnswerInput from '../components/AnswerInput.tsx';
-import {useParams} from 'react-router-dom';
+import {useLocation, useNavigationType, useParams} from 'react-router-dom';
 import {useDayContext} from '../hooks/useDayContext.ts';
 import {useEffect} from 'react';
 import AnswerConnect from '../components/AnswerConnect.tsx';
@@ -16,6 +16,8 @@ export default function Day({today}: {today: boolean}) {
     const STALE_TIME = 1000 * 60 * 60;
 
     const {paramMonth, paramDay} = useParams();
+    const location = useLocation();
+    const navigationType = useNavigationType();
     const {setCurrentDay, currentDay} = useDayContext();
 
     useEffect(() => {
@@ -61,6 +63,14 @@ export default function Day({today}: {today: boolean}) {
 
     const dayUrl = `day/${day.month}/${day.day}`;
     const isUrlValid = validateDay(day);
+    const navigationDirection =
+        navigationType === 'POP'
+            ? undefined
+            : (
+                  location.state as {
+                      dayNavigationDirection?: 'left' | 'right';
+                  } | null
+              )?.dayNavigationDirection;
     const {isAuthenticated, isLoading} = useAuth();
 
     const {
@@ -107,7 +117,16 @@ export default function Day({today}: {today: boolean}) {
     return (
         <div className="pb-20">
             <CalendarHeader />
-            <div className={'flex flex-col gap-1'}>
+            <div
+                key={`${day.month}-${day.day}`}
+                className={`flex flex-col gap-1 ${
+                    navigationDirection === 'left'
+                        ? 'motion-safe:animate-day-enter-left'
+                        : navigationDirection === 'right'
+                          ? 'motion-safe:animate-day-enter-right'
+                          : ''
+                }`}
+            >
                 {isUrlValid ? (
                     <>
                         <Question

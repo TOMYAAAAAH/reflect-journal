@@ -4,7 +4,11 @@ import {describe, expect, it, vi} from 'vitest';
 import Layout from '../src/Layout';
 
 vi.mock('../src/hooks/useDayNavigate.ts', () => ({
-    useDayNavigate: () => ({prevDay: vi.fn(), nextDay: vi.fn()}),
+    useDayNavigate: () => ({
+        prevDay: vi.fn(),
+        nextDay: vi.fn(),
+        goToToday: vi.fn(),
+    }),
 }));
 
 function renderRoute(path: string) {
