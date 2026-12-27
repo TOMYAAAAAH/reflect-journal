@@ -1,0 +1,28 @@
+{
+    "id": "/",
+    "name": "Journal de Réflexion",
+    "short_name": "Journal",
+    "description": "Mon journal intime de poche qui ne me prend qu'une minute par jour.",
+    "lang": "fr-FR",
+    "dir": "ltr",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#fbfaf8",
+    "theme_color": "#fbfaf8",
+    "categories": ["lifestyle", "social"],
+    "icons": [
+        {
+            "src": "/journal-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/journal.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}
