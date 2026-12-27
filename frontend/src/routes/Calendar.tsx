@@ -61,7 +61,7 @@ export default function Calendar() {
             day < daysInMonth && day % 7 !== 0 && isDayFilled(month, day + 1);
         const hasAbove = day > 7 && isDayFilled(month, day - 7);
         const hasBelow = day + 7 <= daysInMonth && isDayFilled(month, day + 7);
-        const classes = ['bg-primary-1', 'text-primary-5'];
+        const classes = ['bg-primary-1', 'text-primary-7'];
 
         if (!hasAbove && !hasLeft)
             classes.push('rounded-tl-md month:rounded-tl-2xl');
