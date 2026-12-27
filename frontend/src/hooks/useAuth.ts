@@ -51,12 +51,15 @@ export function useAuth() {
         await removePushForLogout();
         localStorage.removeItem('token');
         qc.removeQueries({queryKey: ['me']});
+        qc.removeQueries({queryKey: ['question']});
         qc.removeQueries({queryKey: ['answers']});
         qc.removeQueries({queryKey: ['calendar']});
     };
 
     const login = (token: string) => {
         localStorage.setItem('token', token);
+        qc.removeQueries({queryKey: ['question']});
+        qc.removeQueries({queryKey: ['answers']});
         qc.invalidateQueries({queryKey: ['me']});
     };
 

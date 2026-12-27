@@ -1,5 +1,4 @@
 import {prisma} from '../prisma/prisma';
-import getValidatedPlaylistId from '../helper/validatePlaylistId';
 import type {
     ReminderRepository,
     ReminderSubscription,
@@ -24,7 +23,7 @@ export const reminderRepository: ReminderRepository = {
                 auth: true,
                 expires_at: true,
                 updated_at: true,
-                users: {select: {time_zone: true}},
+                users: {select: {time_zone: true, default_playlist_id: true}},
             },
         });
         return subscriptions.map((item) => ({
@@ -37,15 +36,16 @@ export const reminderRepository: ReminderRepository = {
             expiresAt: item.expires_at,
             updatedAt: item.updated_at,
             timeZone: item.users.time_zone,
+            playlistId: item.users.default_playlist_id,
         }));
     },
-    async findQuestion(month, day) {
+    async findQuestion(month, day, playlistId) {
         const question = await prisma.questions.findUnique({
             where: {
                 day_month_playlist_id: {
                     day,
                     month,
-                    playlist_id: getValidatedPlaylistId(undefined),
+                    playlist_id: playlistId,
                 },
             },
             select: {id: true, question_text: true},
@@ -96,7 +96,10 @@ export const reminderRepository: ReminderRepository = {
                 user_id: subscription.userId,
                 endpoint_hash: subscription.endpointHash,
                 updated_at: subscription.updatedAt,
-                users: {time_zone: subscription.timeZone},
+                users: {
+                    time_zone: subscription.timeZone,
+                    default_playlist_id: subscription.playlistId,
+                },
             },
             select: {id: true},
         });

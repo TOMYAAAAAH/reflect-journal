@@ -78,9 +78,9 @@ export default function Day({today}: {today: boolean}) {
         isLoading: questionIsLoading,
         isError: questionIsError,
     } = useQuery({
-        queryKey: ['question', day.month, day.day],
+        queryKey: ['question', day.month, day.day, isAuthenticated],
         queryFn: () => api(`/questions/${dayUrl}`),
-        enabled: isUrlValid,
+        enabled: isUrlValid && !isLoading,
         staleTime: STALE_TIME,
     });
 
@@ -100,9 +100,14 @@ export default function Day({today}: {today: boolean}) {
         const shiftedDayUrl = `day/${shiftedDay.month}/${shiftedDay.day}`;
 
         useQuery({
-            queryKey: ['question', shiftedDay.month, shiftedDay.day],
+            queryKey: [
+                'question',
+                shiftedDay.month,
+                shiftedDay.day,
+                isAuthenticated,
+            ],
             queryFn: () => api(`/questions/${shiftedDayUrl}`),
-            enabled: isUrlValid,
+            enabled: isUrlValid && !isLoading,
             staleTime: STALE_TIME,
         });
 

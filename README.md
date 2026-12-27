@@ -59,7 +59,7 @@ the separate MySQL connector.
 ## Web Push setup
 
 The profile subscribes each device separately. The backend sends the current
-playlist-1 question between 18:00 and 18:09 in the user's shared time zone,
+question from the user's default playlist between 18:00 and 18:09 in the user's shared time zone,
 only when that year's question is unanswered. The scheduler checks the answer
 again immediately before sending, but an answer can still arrive between that
 check and the push request.
@@ -113,13 +113,17 @@ Older subscriptions with other endpoints cannot receive reminders.
 
 ### Cron on o2switch
 
-Configure an o2switch cron job to run every five minutes. Use the actual backend
-directory and the Node 24 binary configured for the app:
+In cPanel, open **Advanced → Cron Jobs** and choose **Once Per 5 Minutes**
+(`*/5 * * * *`). In the **Command** field, enter the following, replacing the
+paths with the actual backend directory and Node 24 binary configured for the
+app. Do not include the schedule in the Command field:
 
-```cron
-*/5 * * * * cd /home/USER/BACKEND_DIRECTORY && /ABSOLUTE/PATH/TO/NODE src/jobs/run-reminders.js >> /home/USER/reminders.log 2>&1
+```sh
+cd /home/USER/BACKEND_DIRECTORY && /ABSOLUTE/PATH/TO/NODE src/jobs/run-reminders.js >> /home/USER/reminders.log 2>&1
 ```
 
+Click **Add New Cron Job**. The cron server's time zone does not determine
+delivery time; the scheduler uses each user's stored time zone.
 The deployed backend has compiled JavaScript under `src/`; a local TypeScript
 build uses `dist/jobs/run-reminders.js` instead. Cron does not necessarily
 inherit environment variables configured for the hosted Node app: make the

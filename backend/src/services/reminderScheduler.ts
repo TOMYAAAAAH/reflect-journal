@@ -11,6 +11,7 @@ export type ReminderSubscription = {
     expiresAt: Date | null;
     updatedAt: Date;
     timeZone: string | null;
+    playlistId: number;
 };
 
 type Question = {id: number; text: string};
@@ -25,7 +26,11 @@ type AttemptStatus = 'sent' | 'failed' | 'skipped';
 
 export interface ReminderRepository {
     listSubscriptions(afterId: number): Promise<ReminderSubscription[]>;
-    findQuestion(month: number, day: number): Promise<Question | null>;
+    findQuestion(
+        month: number,
+        day: number,
+        playlistId: number,
+    ): Promise<Question | null>;
     hasAnswer(
         userId: number,
         questionId: number,
@@ -107,7 +112,11 @@ export async function runReminderScheduler(dependencies: Dependencies) {
             totals.skipped++;
             return;
         }
-        const question = await repository.findQuestion(day.month, day.day);
+        const question = await repository.findQuestion(
+            day.month,
+            day.day,
+            subscription.playlistId,
+        );
         if (!question) {
             report('question_not_found', subscription.id);
             totals.failed++;

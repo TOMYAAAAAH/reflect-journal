@@ -1,40 +1,44 @@
 import {FastifyInstance, FastifyRequest} from 'fastify';
 import {prisma} from '../prisma/prisma';
-import {getUserIdFromToken} from "../helper/getUserIdFromToken";
-import getValidatedPlaylistId from '../helper/validatePlaylistId';
+import {getUserIdFromToken} from '../helper/getUserIdFromToken';
 import {createAnswerEncryptionService} from '../services/answer-encryption';
 import {captureServerError} from '../helper/captureServerError';
 
 export default async function answersRoutes(fastify: FastifyInstance) {
-    const answerEncryption = createAnswerEncryptionService(process.env.ANSWER_ENCRYPTION_KEY);
+    const answerEncryption = createAnswerEncryptionService(
+        process.env.ANSWER_ENCRYPTION_KEY,
+    );
 
     fastify.get('/answers/day/:month/:day', async (request, reply) => {
-        const {month, day} = request.params as { month: string, day: string }
+        const {month, day} = request.params as {month: string; day: string};
 
-        if (!Number.isInteger(Number(month)) || !Number.isInteger(Number(day))) {
+        if (
+            !Number.isInteger(Number(month)) ||
+            !Number.isInteger(Number(day))
+        ) {
             return reply.status(400).send({error: 'Invalid date'});
-        }
-
-        const {playlist_id} = request.query as { playlist_id?: string }
-        const validatedPlaylistId = getValidatedPlaylistId(playlist_id);
-        if (validatedPlaylistId === -1) {
-            return reply.status(400).send({error: 'Invalid playlist ID'});
         }
 
         let userId: number;
         try {
-            userId = await getUserIdFromToken(request)
+            userId = await getUserIdFromToken(request);
         } catch {
-            return reply.status(401).send({error: 'Not authenticated'})
+            return reply.status(401).send({error: 'Not authenticated'});
         }
 
         try {
+            const user = await prisma.users.findUnique({
+                where: {id: userId},
+            });
+            if (!user) {
+                return reply.status(404).send({error: 'User not found'});
+            }
             const question = await prisma.questions.findFirst({
                 where: {
                     month: Number(month),
                     day: Number(day),
-                    playlist_id: validatedPlaylistId
-                }
+                    playlist_id: user.default_playlist_id,
+                },
             });
 
             if (!question) {
@@ -44,114 +48,143 @@ export default async function answersRoutes(fastify: FastifyInstance) {
             const answers = await prisma.answers.findMany({
                 where: {
                     question_id: Number(question.id),
-                    user_id: userId
-                },
-            })
-            const user = await prisma.users.findUnique({
-                where: {
-                    id: userId
+                    user_id: userId,
                 },
             });
-            if (!user) {
-                return reply.status(404).send({error: 'User not found'});
-            }
-
             const startYear = user.created_at.getFullYear();
             const endYear = new Date().getFullYear();
 
-            const answersDto: { answer_text: string, year: number, isExisting: boolean }[] = [];
+            const answersDto: {
+                answer_text: string;
+                year: number;
+                isExisting: boolean;
+            }[] = [];
 
             for (let year = startYear; year <= endYear; year++) {
-                const existing = answers.find(a => a.year === year);
+                const existing = answers.find((a) => a.year === year);
                 answersDto.push({
                     year,
-                    answer_text: existing ? answerEncryption.decrypt(existing.answer_text) : "",
-                    isExisting: !!existing
+                    answer_text: existing
+                        ? answerEncryption.decrypt(existing.answer_text)
+                        : '',
+                    isExisting: !!existing,
                 });
             }
             return reply.status(200).send({answers: answersDto});
-
         } catch (err) {
             console.error(err);
             captureServerError(err, request);
             return reply.status(500).send({error: 'Failed to fetch question'});
         }
-    })
-    
+    });
+
     type ParsedBodyAndParams = {
-        content: string
-        questionId: number
-        year: number
-    }
+        content: string;
+        questionId: number;
+        year: number;
+    };
 
     const getBodyAndParams = (request: FastifyRequest): ParsedBodyAndParams => {
-        const {content} = request.body as { content: string }
-        const {questionId, year} = request.params as { questionId: string; year: string }
+        const {content} = request.body as {content: string};
+        const {questionId, year} = request.params as {
+            questionId: string;
+            year: string;
+        };
 
-        if (typeof content !== 'string') throw new Error('content')
-        if (!Number.isInteger(Number(questionId))) throw new Error('questionId')
-        if (!Number.isInteger(Number(year))) throw new Error('year')
+        if (typeof content !== 'string') throw new Error('content');
+        if (!Number.isInteger(Number(questionId)))
+            throw new Error('questionId');
+        if (!Number.isInteger(Number(year))) throw new Error('year');
 
         return {
             content: content.trim(),
             questionId: Number(questionId),
             year: Number(year),
-        }
-    }
+        };
+    };
 
-    fastify.post('/answers/question/:questionId/year/:year', async (request, reply) => {
-
-        let userId: number;
-        try {
-            userId = await getUserIdFromToken(request)
-        } catch {
-            return reply.status(401).send({error: 'Not authenticated'})
-        }
-
-        let input: ParsedBodyAndParams
-        try {
-            input = getBodyAndParams(request)
-        } catch {
-            return reply.status(400).send({error: 'Invalid body or params'})
-        }
-        const {content, questionId, year} = input
-
-        try {
-            const question = await prisma.questions.findUnique({
-                where: {
-                    id: questionId,
-                }
-            });
-            if (!question) {
-                return reply.status(404).send({error: 'Question not found'});
-            }
-
-            if (content === '') {
-                await prisma.answers.deleteMany({where: {user_id: userId, question_id: questionId, year}});
-                return reply.status(200).send({message: 'Answer deleted'});
-            }
-
-            const encryptedContent = answerEncryption.encrypt(content);
-            const where = {user_id_question_id_year: {user_id: userId, question_id: questionId, year}};
-            const data = {answer_text: encryptedContent, text_length: content.length};
-            let answer;
+    fastify.post(
+        '/answers/question/:questionId/year/:year',
+        async (request, reply) => {
+            let userId: number;
             try {
-                answer = await prisma.answers.upsert({
-                    where,
-                    create: {user_id: userId, question_id: questionId, year, ...data},
-                    update: data,
-                });
-            } catch (err) {
-                // Prisma may race on concurrent upserts when the row does not yet exist.
-                if (typeof err !== 'object' || err === null || !('code' in err) || err.code !== 'P2002') throw err;
-                answer = await prisma.answers.update({where, data});
+                userId = await getUserIdFromToken(request);
+            } catch {
+                return reply.status(401).send({error: 'Not authenticated'});
             }
-            return reply.status(200).send({answer: {...answer, answer_text: content}});
-        } catch (err) {
-            console.error(err);
-            captureServerError(err, request);
-            return reply.status(500).send({error: 'Failed to post answer'});
-        }
-    })
 
+            let input: ParsedBodyAndParams;
+            try {
+                input = getBodyAndParams(request);
+            } catch {
+                return reply
+                    .status(400)
+                    .send({error: 'Invalid body or params'});
+            }
+            const {content, questionId, year} = input;
+
+            try {
+                const question = await prisma.questions.findUnique({
+                    where: {
+                        id: questionId,
+                    },
+                });
+                if (!question) {
+                    return reply
+                        .status(404)
+                        .send({error: 'Question not found'});
+                }
+
+                if (content === '') {
+                    await prisma.answers.deleteMany({
+                        where: {user_id: userId, question_id: questionId, year},
+                    });
+                    return reply.status(200).send({message: 'Answer deleted'});
+                }
+
+                const encryptedContent = answerEncryption.encrypt(content);
+                const where = {
+                    user_id_question_id_year: {
+                        user_id: userId,
+                        question_id: questionId,
+                        year,
+                    },
+                };
+                const data = {
+                    answer_text: encryptedContent,
+                    text_length: content.length,
+                };
+                let answer;
+                try {
+                    answer = await prisma.answers.upsert({
+                        where,
+                        create: {
+                            user_id: userId,
+                            question_id: questionId,
+                            year,
+                            ...data,
+                        },
+                        update: data,
+                    });
+                } catch (err) {
+                    // Prisma may race on concurrent upserts when the row does not yet exist.
+                    if (
+                        typeof err !== 'object' ||
+                        err === null ||
+                        !('code' in err) ||
+                        err.code !== 'P2002'
+                    )
+                        throw err;
+                    answer = await prisma.answers.update({where, data});
+                }
+                return reply
+                    .status(200)
+                    .send({answer: {...answer, answer_text: content}});
+            } catch (err) {
+                console.error(err);
+                captureServerError(err, request);
+                return reply.status(500).send({error: 'Failed to post answer'});
+            }
+        },
+    );
 }

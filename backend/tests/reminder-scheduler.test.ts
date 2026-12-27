@@ -19,6 +19,7 @@ const device = (
     expiresAt: null,
     updatedAt: new Date('2026-01-01T00:00:00Z'),
     timeZone,
+    playlistId: 1,
 });
 
 function setup(subscriptions: ReminderSubscription[], date: string) {
@@ -120,10 +121,33 @@ describe('reminder scheduler', () => {
         const findQuestion = vi.spyOn(fixture.repository, 'findQuestion');
         const hasAnswer = vi.spyOn(fixture.repository, 'hasAnswer');
         await fixture.run();
-        expect(findQuestion).toHaveBeenCalledWith(12, 31);
+        expect(findQuestion).toHaveBeenCalledWith(12, 31, 1);
         expect(hasAnswer).toHaveBeenCalledWith(1, 42, 2026);
         expect(JSON.parse(fixture.send.mock.calls[0][1]).date).toBe(
             '2026-12-31',
+        );
+    });
+
+    it('uses each user playlist and checks the corresponding answer', async () => {
+        const fixture = setup(
+            [device(1), {...device(2), userId: 2, playlistId: 2}],
+            '2026-01-15T17:00:00Z',
+        );
+        fixture.repository.findQuestion = async (_month, _day, playlistId) => ({
+            id: playlistId * 100,
+            text: `Question ${playlistId}`,
+        });
+        const hasAnswer = vi.fn(
+            async (userId: number, questionId: number) =>
+                userId === 1 && questionId === 100,
+        );
+        fixture.repository.hasAnswer = hasAnswer;
+        expect((await fixture.run()).sent).toBe(1);
+        expect(hasAnswer).toHaveBeenCalledWith(1, 100, 2026);
+        expect(hasAnswer).toHaveBeenCalledWith(2, 200, 2026);
+        expect(fixture.send.mock.calls[0][0].userId).toBe(2);
+        expect(JSON.parse(fixture.send.mock.calls[0][1]).question).toBe(
+            'Question 2',
         );
     });
 

@@ -3,5 +3,4 @@ export type Question = {
     day: number;
     month: number;
     question_text: string;
-    playlist_id: number;
-}
+};
