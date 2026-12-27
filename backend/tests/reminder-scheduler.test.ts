@@ -168,6 +168,40 @@ describe('reminder scheduler', () => {
         expect(fixture.attempts.get('1:2026-01-15')).toBe('sent');
     });
 
+    it('reports an accepted push even if recording its status fails', async () => {
+        const fixture = setup([device(1)], '2026-01-15T17:00:00Z');
+        fixture.repository.finish = async () => {
+            throw new Error('Database unavailable');
+        };
+        expect((await fixture.run()).failed).toBe(1);
+        expect(fixture.report.mock.calls).toEqual([
+            ['push_sent', 1],
+            ['reminder_processing_failed', 1],
+        ]);
+    });
+
+    it('reports why reminders are skipped or fail', async () => {
+        const outside = setup([device(1)], '2026-01-15T16:00:00Z');
+        await outside.run();
+        expect(outside.report).toHaveBeenCalledWith(
+            'outside_reminder_window',
+            1,
+        );
+
+        const answered = setup([device(2)], '2026-01-15T17:00:00Z');
+        answered.answer();
+        await answered.run();
+        expect(answered.report).toHaveBeenCalledWith(
+            'question_already_answered',
+            2,
+        );
+
+        const failed = setup([device(3)], '2026-01-15T17:00:00Z');
+        failed.send.mockRejectedValueOnce({statusCode: 410});
+        await failed.run();
+        expect(failed.report).toHaveBeenCalledWith('push_send_failed', 3, 410);
+    });
+
     it('does not retry after an uncertain send failure', async () => {
         const fixture = setup([device(1)], '2026-01-15T17:00:00Z');
         fixture.send.mockRejectedValueOnce(new Error('Connection lost'));

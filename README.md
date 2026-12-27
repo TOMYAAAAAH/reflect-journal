@@ -34,8 +34,9 @@ environment files are loaded.
 Sentry reports unexpected frontend errors and backend server errors when
 `VITE_SENTRY_DSN` and `SENTRY_DSN` are configured. Request bodies and
 breadcrumbs are excluded; frontend error messages and messages from login,
-registration, and answer submission are redacted. Tracing, logs, and session
-replay are not enabled. The frontend DSN is public and is embedded at build time.
+registration, and answer submission are redacted. Tracing and session replay
+are not enabled. The reminder job sends structured logs to Sentry. The frontend
+DSN is public and is embedded at build time.
 The frontend deployment workflow sets its DSN at build time. For the backend,
 set `SENTRY_DSN` and `NODE_ENV=production` in the hosting environment; the
 deployment workflow does not upload the local `.env` file.
@@ -128,9 +129,15 @@ The deployed backend has compiled JavaScript under `src/`; a local TypeScript
 build uses `dist/jobs/run-reminders.js` instead. Cron does not necessarily
 inherit environment variables configured for the hosted Node app: make the
 database and VAPID variables available to cron, for example in a server-only
-`backend/.env` readable only by the app owner. Never commit that file. Check the
-cron log for `reminder_job_complete`; a nonzero exit means configuration,
-database, or delivery failures. Logs do not include subscription URLs or keys.
+`backend/.env` readable only by the app owner. Include `SENTRY_DSN` and
+`NODE_ENV=production` there for Sentry logs. Never commit that file. Check the
+cron log or Sentry Logs for `reminder_job_complete`; a nonzero exit means
+configuration, database, or delivery failures. Sentry logs include job events,
+each subscription's outcome and ID, and provider status codes on failure.
+`push_sent` means the push service accepted the notification, not that the
+device displayed it. Logs do not include notification contents, subscription
+URLs, or keys. Each run logs skipped subscriptions too, so log volume grows with
+the number of subscriptions and cron frequency.
 
 ### Test a device locally
 

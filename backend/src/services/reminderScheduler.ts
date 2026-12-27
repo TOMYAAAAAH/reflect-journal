@@ -95,6 +95,7 @@ export async function runReminderScheduler(dependencies: Dependencies) {
         const currentTime = now();
         if (subscription.expiresAt && subscription.expiresAt <= currentTime) {
             await repository.removeExpired(subscription);
+            report('subscription_expired', subscription.id);
             totals.skipped++;
             return;
         }
@@ -109,6 +110,7 @@ export async function runReminderScheduler(dependencies: Dependencies) {
         }
         const day = localDay(currentTime, subscription.timeZone);
         if (!day) {
+            report('outside_reminder_window', subscription.id);
             totals.skipped++;
             return;
         }
@@ -129,6 +131,7 @@ export async function runReminderScheduler(dependencies: Dependencies) {
                 day.year,
             )
         ) {
+            report('question_already_answered', subscription.id);
             totals.skipped++;
             return;
         }
@@ -143,6 +146,7 @@ export async function runReminderScheduler(dependencies: Dependencies) {
         }
         try {
             if (!(await repository.claim(subscription.id, day.date))) {
+                report('reminder_already_claimed', subscription.id);
                 totals.skipped++;
                 return;
             }
@@ -155,6 +159,7 @@ export async function runReminderScheduler(dependencies: Dependencies) {
                 ))
             ) {
                 await repository.finish(subscription.id, day.date, 'skipped');
+                report('subscription_changed_or_answered', subscription.id);
                 totals.skipped++;
                 return;
             }
@@ -162,6 +167,7 @@ export async function runReminderScheduler(dependencies: Dependencies) {
             const sendDay = localDay(sendTime, subscription.timeZone);
             if (!sendDay || sendDay.date !== day.date) {
                 await repository.finish(subscription.id, day.date, 'skipped');
+                report('reminder_window_closed', subscription.id);
                 totals.skipped++;
                 return;
             }
@@ -190,6 +196,7 @@ export async function runReminderScheduler(dependencies: Dependencies) {
                 totals.failed++;
                 return;
             }
+            report('push_sent', subscription.id);
             await repository.finish(subscription.id, day.date, 'sent');
             totals.sent++;
         } finally {
