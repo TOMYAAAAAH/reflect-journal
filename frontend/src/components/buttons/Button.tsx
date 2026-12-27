@@ -73,7 +73,7 @@ export default function Button({
     children,
     ...props
 }: ButtonProps) {
-    const classes = `inline-flex items-center gap-2 rounded-full justify-center cursor-pointer transition-all duration-100 focus:opacity-50 ${sizes[size].text} ${iconOnly ? sizes[size].iconPadding : sizes[size].padding} ${variants[variant]} ${className}`;
+    const classes = `inline-flex items-center gap-2 rounded-full justify-center cursor-pointer transition-all duration-100 ${sizes[size].text} ${iconOnly ? sizes[size].iconPadding : sizes[size].padding} ${variants[variant]} ${className}`;
     const content = (
         <>
             {Icon && (
