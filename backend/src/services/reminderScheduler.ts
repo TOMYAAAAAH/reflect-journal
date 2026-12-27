@@ -10,8 +10,11 @@ export type ReminderSubscription = {
     auth: string;
     expiresAt: Date | null;
     updatedAt: Date;
-    timeZone: string | null;
+    timeZone: string;
     playlistId: number;
+    reminderMinutes: number;
+    reminderDays: number;
+    reminderResumeDate: Date | null;
 };
 
 type Question = {id: number; text: string};
@@ -65,12 +68,32 @@ type Dependencies = {
     ) => void;
 };
 
-function localDay(now: Date, zone: string | null): LocalDay | null {
-    if (!zone) return null;
+function localDay(
+    now: Date,
+    subscription: ReminderSubscription,
+): LocalDay | null {
+    const {
+        timeZone: zone,
+        reminderMinutes,
+        reminderDays,
+        reminderResumeDate,
+    } = subscription;
     const local = DateTime.fromJSDate(now, {zone: 'utc'}).setZone(zone);
-    if (!local.isValid || local.hour !== 18 || local.minute >= 10) return null;
+    const minutes = local.hour * 60 + local.minute;
+    if (
+        !local.isValid ||
+        minutes < reminderMinutes ||
+        minutes >= reminderMinutes + 10 ||
+        (reminderDays & (1 << (local.weekday - 1))) === 0
+    )
+        return null;
     const date = local.toISODate();
     if (!date) return null;
+    if (
+        reminderResumeDate &&
+        date < reminderResumeDate.toISOString().slice(0, 10)
+    )
+        return null;
     return {
         year: local.year,
         month: local.month,
@@ -100,7 +123,6 @@ export async function runReminderScheduler(dependencies: Dependencies) {
             return;
         }
         if (
-            !subscription.timeZone ||
             !DateTime.fromJSDate(currentTime, {zone: subscription.timeZone})
                 .isValid
         ) {
@@ -108,7 +130,7 @@ export async function runReminderScheduler(dependencies: Dependencies) {
             totals.failed++;
             return;
         }
-        const day = localDay(currentTime, subscription.timeZone);
+        const day = localDay(currentTime, subscription);
         if (!day) {
             report('outside_reminder_window', subscription.id);
             totals.skipped++;
@@ -164,7 +186,7 @@ export async function runReminderScheduler(dependencies: Dependencies) {
                 return;
             }
             const sendTime = now();
-            const sendDay = localDay(sendTime, subscription.timeZone);
+            const sendDay = localDay(sendTime, subscription);
             if (!sendDay || sendDay.date !== day.date) {
                 await repository.finish(subscription.id, day.date, 'skipped');
                 report('reminder_window_closed', subscription.id);

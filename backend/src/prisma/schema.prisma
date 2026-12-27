@@ -37,16 +37,19 @@ model questions {
 }
 
 model users {
-  id                  Int       @id @default(autoincrement())
-  email               String    @unique(map: "email") @db.VarChar(255)
-  password            String    @db.VarChar(255)
-  name                String?   @db.VarChar(255)
-  is_admin            Boolean   @default(false)
-  default_playlist_id Int       @default(1)
-  time_zone           String?   @db.VarChar(64)
-  created_at          DateTime  @default(now()) @db.Timestamp(0)
-  answers             answers[]
-  push_subscriptions  push_subscriptions[]
+  id                   Int                  @id @default(autoincrement())
+  email                String               @unique(map: "email") @db.VarChar(255)
+  password             String               @db.VarChar(255)
+  name                 String?              @db.VarChar(255)
+  is_admin             Boolean              @default(false)
+  default_playlist_id  Int                  @default(1)
+  time_zone            String               @default("UTC") @db.VarChar(64)
+  reminder_minutes     Int                  @default(1080) @db.UnsignedSmallInt
+  reminder_days        Int                  @default(127) @db.UnsignedTinyInt
+  reminder_resume_date DateTime?            @db.Date
+  created_at           DateTime             @default(now()) @db.Timestamp(0)
+  answers              answers[]
+  push_subscriptions   push_subscriptions[]
 }
 
 model push_subscriptions {

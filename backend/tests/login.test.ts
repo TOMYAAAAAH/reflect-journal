@@ -55,6 +55,7 @@ describe('POST /register', () => {
             .send({email: 'new-user', password: 'StrongPassword123*'});
         expect(res.statusCode).toBe(200);
         expect(res.body.user.email).toBe('new-user');
+        expect(res.body.user.timeZone).toBe('UTC');
 
         const registeredUser = await testPrisma.users.findUnique({
             where: {email: 'new-user'},
@@ -65,16 +66,15 @@ describe('POST /register', () => {
             .post('/v1/login')
             .send({email: 'new-user', password: 'StrongPassword123*'});
         expect(login.statusCode).toBe(200);
+        expect(login.body.user.timeZone).toBe('UTC');
     });
 
     it('✔️ 200 captures the registration time zone', async () => {
-        const res = await request(app.server)
-            .post('/v1/register')
-            .send({
-                email: 'new-zone-user',
-                password: 'StrongPassword123*',
-                timeZone: 'Europe/Paris',
-            });
+        const res = await request(app.server).post('/v1/register').send({
+            email: 'new-zone-user',
+            password: 'StrongPassword123*',
+            timeZone: 'Europe/Paris',
+        });
         expect(res.statusCode).toBe(200);
         expect(res.body.user.timeZone).toBe('Europe/Paris');
     });
@@ -82,25 +82,21 @@ describe('POST /register', () => {
 
 describe('POST /login', () => {
     it('✔️ 200 refreshes the time zone on login', async () => {
-        const res = await request(app.server)
-            .post('/v1/login')
-            .send({
-                email: 'test2',
-                password: 'StrongPassword123!',
-                timeZone: 'America/New_York',
-            });
+        const res = await request(app.server).post('/v1/login').send({
+            email: 'test2',
+            password: 'StrongPassword123!',
+            timeZone: 'America/New_York',
+        });
         expect(res.statusCode).toBe(200);
         expect(res.body.user.timeZone).toBe('America/New_York');
     });
 
     it('✖️ 400 rejects an invalid time zone', async () => {
-        const res = await request(app.server)
-            .post('/v1/login')
-            .send({
-                email: 'test2',
-                password: 'StrongPassword123!',
-                timeZone: 'Not/AZone',
-            });
+        const res = await request(app.server).post('/v1/login').send({
+            email: 'test2',
+            password: 'StrongPassword123!',
+            timeZone: 'Not/AZone',
+        });
         expect(res.statusCode).toBe(400);
     });
     it('✖️ 401 wrong password', async () => {

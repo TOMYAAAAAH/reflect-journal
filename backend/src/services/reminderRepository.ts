@@ -23,7 +23,15 @@ export const reminderRepository: ReminderRepository = {
                 auth: true,
                 expires_at: true,
                 updated_at: true,
-                users: {select: {time_zone: true, default_playlist_id: true}},
+                users: {
+                    select: {
+                        time_zone: true,
+                        default_playlist_id: true,
+                        reminder_minutes: true,
+                        reminder_days: true,
+                        reminder_resume_date: true,
+                    },
+                },
             },
         });
         return subscriptions.map((item) => ({
@@ -37,6 +45,9 @@ export const reminderRepository: ReminderRepository = {
             updatedAt: item.updated_at,
             timeZone: item.users.time_zone,
             playlistId: item.users.default_playlist_id,
+            reminderMinutes: item.users.reminder_minutes,
+            reminderDays: item.users.reminder_days,
+            reminderResumeDate: item.users.reminder_resume_date,
         }));
     },
     async findQuestion(month, day, playlistId) {
@@ -99,6 +110,9 @@ export const reminderRepository: ReminderRepository = {
                 users: {
                     time_zone: subscription.timeZone,
                     default_playlist_id: subscription.playlistId,
+                    reminder_minutes: subscription.reminderMinutes,
+                    reminder_days: subscription.reminderDays,
+                    reminder_resume_date: subscription.reminderResumeDate,
                 },
             },
             select: {id: true},

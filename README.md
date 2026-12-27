@@ -59,16 +59,36 @@ the separate MySQL connector.
 
 ## Web Push setup
 
-The profile subscribes each device separately. The backend sends the current
-question from the user's default playlist between 18:00 and 18:09 in the user's shared time zone,
-only when that year's question is unanswered. The scheduler checks the answer
-again immediately before sending, but an answer can still arrive between that
-check and the push request.
+The profile subscribes each device separately. By default, the backend sends the
+current question from the user's default playlist between 18:00 and 18:09 in
+the user's shared time zone, only when that year's question is unanswered. Users
+can select a different 15-minute time and weekdays or temporarily snooze
+reminders. The scheduler checks the preferences and answer again immediately
+before sending, but changes can still occur between that check and the push
+request.
+
+Authenticated reminder preference endpoints (under `/v1`):
+
+- `GET /reminder-preferences` returns `reminderMinutes` (minutes after
+  midnight), `weekdays` (lowercase English weekday names), `resumeDate`
+  (`YYYY-MM-DD` or `null`), and `timeZone`.
+- `PUT /reminder-preferences` accepts `reminderMinutes` and `weekdays`. The time
+  must be 0–1425 in increments of 15; an empty weekday array disables reminders.
+- `POST /reminder-preferences/snooze` accepts `{"days": 3}` (1–30). Today
+  counts as the first local calendar day, and the response contains the date
+  reminders may resume.
+- `DELETE /reminder-preferences/snooze` cancels the snooze.
+
+The five-minute cron should run continuously. A reminder is eligible for ten
+minutes after the chosen local time; longer delays can miss it. A local time
+skipped by a daylight-saving transition is missed; a repeated time can send
+only once per device per local date.
 
 Each subscription has one claimed attempt per local day. Concurrent cron runs
 cannot send the same subscription twice. Uncertain failures are not retried:
 this avoids duplicates but can miss a reminder. A crash after claiming also
-misses that day's reminder. Logging out deletes the subscription and its
+misses that day's reminder. If preferences change after a claim, the reminder
+may also be skipped for that device for the rest of the day. Logging out deletes the subscription and its
 attempts, so re-enabling the same device during the send window can result in
 another reminder. Simultaneous enablement and logout in different browser tabs
 are not coordinated yet. A send already in progress can also race with logout.
@@ -79,10 +99,13 @@ but delivery depends on the push service and device. An unanswered question can
 still be delivered after the user answers it if the device was offline when
 the push was sent.
 
-For an existing database, back it up and apply `docs/add-web-push-tables.sql`
-once using your MySQL/MariaDB administration tool **before deploying the new
-backend**. The script adds the nullable user time zone and two empty push
-tables; it does not change existing answers.
+For an existing database, back it up and apply `docs/add-web-push-tables.sql`,
+`docs/add-reminder-preferences.sql`, and `docs/require-user-time-zone.sql` once
+each in that order using your MySQL/MariaDB administration tool **before
+deploying the new backend**. Skip any script already applied. The last script
+replaces missing time zones with UTC and makes UTC the default for new users.
+Reminders for users without a previously saved time zone will therefore use UTC
+until their time zone is updated.
 For a new database, use the Prisma schema instead; do not also apply the script
 to a database already created from that schema. The time zone will be shared by
 all devices, so a later login from another time zone will affect every device.

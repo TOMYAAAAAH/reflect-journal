@@ -106,6 +106,9 @@ export const UsersScalarFieldEnum = {
   is_admin: 'is_admin',
   default_playlist_id: 'default_playlist_id',
   time_zone: 'time_zone',
+  reminder_minutes: 'reminder_minutes',
+  reminder_days: 'reminder_days',
+  reminder_resume_date: 'reminder_resume_date',
   created_at: 'created_at'
 } as const
 

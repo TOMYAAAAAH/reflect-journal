@@ -45,17 +45,34 @@ describe('reminder repository', () => {
                 auth: 'secret',
                 expires_at: null,
                 updated_at: updatedAt,
-                users: {time_zone: 'Europe/Paris', default_playlist_id: 2},
+                users: {
+                    time_zone: 'Europe/Paris',
+                    default_playlist_id: 2,
+                    reminder_minutes: 495,
+                    reminder_days: 21,
+                    reminder_resume_date: new Date('2026-03-10T00:00:00Z'),
+                },
             },
         ]);
         const [subscription] = await reminderRepository.listSubscriptions(0);
         expect(subscription.playlistId).toBe(2);
+        expect(subscription.reminderMinutes).toBe(495);
+        expect(subscription.reminderDays).toBe(21);
+        expect(subscription.reminderResumeDate).toEqual(
+            new Date('2026-03-10T00:00:00Z'),
+        );
         db.push_subscriptions.findFirst.mockResolvedValue(null);
         expect(await reminderRepository.isCurrent(subscription)).toBe(false);
         expect(db.push_subscriptions.findFirst).toHaveBeenCalledWith(
             expect.objectContaining({
                 where: expect.objectContaining({
-                    users: {time_zone: 'Europe/Paris', default_playlist_id: 2},
+                    users: {
+                        time_zone: 'Europe/Paris',
+                        default_playlist_id: 2,
+                        reminder_minutes: 495,
+                        reminder_days: 21,
+                        reminder_resume_date: new Date('2026-03-10T00:00:00Z'),
+                    },
                 }),
             }),
         );

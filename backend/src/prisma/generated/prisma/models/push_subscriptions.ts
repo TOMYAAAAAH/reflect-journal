@@ -513,10 +513,6 @@ export type push_subscriptionsUncheckedUpdateManyWithoutUsersNestedInput = {
   deleteMany?: Prisma.push_subscriptionsScalarWhereInput | Prisma.push_subscriptionsScalarWhereInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type push_subscriptionsCreateNestedOneWithoutAttemptsInput = {
   create?: Prisma.XOR<Prisma.push_subscriptionsCreateWithoutAttemptsInput, Prisma.push_subscriptionsUncheckedCreateWithoutAttemptsInput>
   connectOrCreate?: Prisma.push_subscriptionsCreateOrConnectWithoutAttemptsInput

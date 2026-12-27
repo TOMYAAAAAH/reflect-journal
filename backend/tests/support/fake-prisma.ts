@@ -4,7 +4,10 @@ export type TestUser = {
     password: string;
     name: string | null;
     is_admin?: boolean;
-    time_zone?: string | null;
+    time_zone?: string;
+    reminder_minutes?: number;
+    reminder_days?: number;
+    reminder_resume_date?: Date | null;
     default_playlist_id: number;
     created_at: Date;
 };
@@ -49,7 +52,13 @@ let answers: TestAnswer[] = [];
 let subscriptions: TestSubscription[] = [];
 
 export function resetTestDatabase(database: TestDatabase = {}) {
-    users = database.users ?? [];
+    users = (database.users ?? []).map((user) => ({
+        reminder_minutes: 1080,
+        reminder_days: 127,
+        reminder_resume_date: null,
+        ...user,
+        time_zone: user.time_zone ?? 'UTC',
+    }));
     questions = database.questions ?? [];
     answers = database.answers ?? [];
     subscriptions = [];
@@ -146,7 +155,10 @@ export const testPrisma = {
                 is_admin: false,
                 default_playlist_id: 1,
                 created_at: new Date(),
-                time_zone: data.time_zone ?? null,
+                time_zone: data.time_zone ?? 'UTC',
+                reminder_minutes: 1080,
+                reminder_days: 127,
+                reminder_resume_date: null,
             };
             users.push(user);
             return user;
@@ -155,10 +167,20 @@ export const testPrisma = {
             where,
             data,
         }: {
-            where: {id: number};
-            data: {time_zone: string};
+            where: {id: number; time_zone?: string};
+            data: {
+                time_zone?: string;
+                reminder_minutes?: number;
+                reminder_days?: number;
+                reminder_resume_date?: Date | null;
+            };
         }) => {
-            const user = users.find((item) => item.id === where.id);
+            const user = users.find(
+                (item) =>
+                    item.id === where.id &&
+                    (where.time_zone === undefined ||
+                        item.time_zone === where.time_zone),
+            );
             if (!user) throw new TestPrismaError('P2025');
             Object.assign(user, data);
             return user;

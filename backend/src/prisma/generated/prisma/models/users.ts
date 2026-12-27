@@ -29,11 +29,15 @@ export type AggregateUsers = {
 export type UsersAvgAggregateOutputType = {
   id: number | null
   default_playlist_id: number | null
+  reminder_minutes: number | null
+  reminder_days: number | null
 }
 
 export type UsersSumAggregateOutputType = {
   id: number | null
   default_playlist_id: number | null
+  reminder_minutes: number | null
+  reminder_days: number | null
 }
 
 export type UsersMinAggregateOutputType = {
@@ -44,6 +48,9 @@ export type UsersMinAggregateOutputType = {
   is_admin: boolean | null
   default_playlist_id: number | null
   time_zone: string | null
+  reminder_minutes: number | null
+  reminder_days: number | null
+  reminder_resume_date: Date | null
   created_at: Date | null
 }
 
@@ -55,6 +62,9 @@ export type UsersMaxAggregateOutputType = {
   is_admin: boolean | null
   default_playlist_id: number | null
   time_zone: string | null
+  reminder_minutes: number | null
+  reminder_days: number | null
+  reminder_resume_date: Date | null
   created_at: Date | null
 }
 
@@ -66,6 +76,9 @@ export type UsersCountAggregateOutputType = {
   is_admin: number
   default_playlist_id: number
   time_zone: number
+  reminder_minutes: number
+  reminder_days: number
+  reminder_resume_date: number
   created_at: number
   _all: number
 }
@@ -74,11 +87,15 @@ export type UsersCountAggregateOutputType = {
 export type UsersAvgAggregateInputType = {
   id?: true
   default_playlist_id?: true
+  reminder_minutes?: true
+  reminder_days?: true
 }
 
 export type UsersSumAggregateInputType = {
   id?: true
   default_playlist_id?: true
+  reminder_minutes?: true
+  reminder_days?: true
 }
 
 export type UsersMinAggregateInputType = {
@@ -89,6 +106,9 @@ export type UsersMinAggregateInputType = {
   is_admin?: true
   default_playlist_id?: true
   time_zone?: true
+  reminder_minutes?: true
+  reminder_days?: true
+  reminder_resume_date?: true
   created_at?: true
 }
 
@@ -100,6 +120,9 @@ export type UsersMaxAggregateInputType = {
   is_admin?: true
   default_playlist_id?: true
   time_zone?: true
+  reminder_minutes?: true
+  reminder_days?: true
+  reminder_resume_date?: true
   created_at?: true
 }
 
@@ -111,6 +134,9 @@ export type UsersCountAggregateInputType = {
   is_admin?: true
   default_playlist_id?: true
   time_zone?: true
+  reminder_minutes?: true
+  reminder_days?: true
+  reminder_resume_date?: true
   created_at?: true
   _all?: true
 }
@@ -208,7 +234,10 @@ export type UsersGroupByOutputType = {
   name: string | null
   is_admin: boolean
   default_playlist_id: number
-  time_zone: string | null
+  time_zone: string
+  reminder_minutes: number
+  reminder_days: number
+  reminder_resume_date: Date | null
   created_at: Date
   _count: UsersCountAggregateOutputType | null
   _avg: UsersAvgAggregateOutputType | null
@@ -242,7 +271,10 @@ export type usersWhereInput = {
   name?: Prisma.StringNullableFilter<"users"> | string | null
   is_admin?: Prisma.BoolFilter<"users"> | boolean
   default_playlist_id?: Prisma.IntFilter<"users"> | number
-  time_zone?: Prisma.StringNullableFilter<"users"> | string | null
+  time_zone?: Prisma.StringFilter<"users"> | string
+  reminder_minutes?: Prisma.IntFilter<"users"> | number
+  reminder_days?: Prisma.IntFilter<"users"> | number
+  reminder_resume_date?: Prisma.DateTimeNullableFilter<"users"> | Date | string | null
   created_at?: Prisma.DateTimeFilter<"users"> | Date | string
   answers?: Prisma.AnswersListRelationFilter
   push_subscriptions?: Prisma.Push_subscriptionsListRelationFilter
@@ -255,7 +287,10 @@ export type usersOrderByWithRelationInput = {
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   is_admin?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
-  time_zone?: Prisma.SortOrderInput | Prisma.SortOrder
+  time_zone?: Prisma.SortOrder
+  reminder_minutes?: Prisma.SortOrder
+  reminder_days?: Prisma.SortOrder
+  reminder_resume_date?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   answers?: Prisma.answersOrderByRelationAggregateInput
   push_subscriptions?: Prisma.push_subscriptionsOrderByRelationAggregateInput
@@ -272,7 +307,10 @@ export type usersWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringNullableFilter<"users"> | string | null
   is_admin?: Prisma.BoolFilter<"users"> | boolean
   default_playlist_id?: Prisma.IntFilter<"users"> | number
-  time_zone?: Prisma.StringNullableFilter<"users"> | string | null
+  time_zone?: Prisma.StringFilter<"users"> | string
+  reminder_minutes?: Prisma.IntFilter<"users"> | number
+  reminder_days?: Prisma.IntFilter<"users"> | number
+  reminder_resume_date?: Prisma.DateTimeNullableFilter<"users"> | Date | string | null
   created_at?: Prisma.DateTimeFilter<"users"> | Date | string
   answers?: Prisma.AnswersListRelationFilter
   push_subscriptions?: Prisma.Push_subscriptionsListRelationFilter
@@ -285,7 +323,10 @@ export type usersOrderByWithAggregationInput = {
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   is_admin?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
-  time_zone?: Prisma.SortOrderInput | Prisma.SortOrder
+  time_zone?: Prisma.SortOrder
+  reminder_minutes?: Prisma.SortOrder
+  reminder_days?: Prisma.SortOrder
+  reminder_resume_date?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   _count?: Prisma.usersCountOrderByAggregateInput
   _avg?: Prisma.usersAvgOrderByAggregateInput
@@ -304,7 +345,10 @@ export type usersScalarWhereWithAggregatesInput = {
   name?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
   is_admin?: Prisma.BoolWithAggregatesFilter<"users"> | boolean
   default_playlist_id?: Prisma.IntWithAggregatesFilter<"users"> | number
-  time_zone?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
+  time_zone?: Prisma.StringWithAggregatesFilter<"users"> | string
+  reminder_minutes?: Prisma.IntWithAggregatesFilter<"users"> | number
+  reminder_days?: Prisma.IntWithAggregatesFilter<"users"> | number
+  reminder_resume_date?: Prisma.DateTimeNullableWithAggregatesFilter<"users"> | Date | string | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"users"> | Date | string
 }
 
@@ -314,7 +358,10 @@ export type usersCreateInput = {
   name?: string | null
   is_admin?: boolean
   default_playlist_id?: number
-  time_zone?: string | null
+  time_zone?: string
+  reminder_minutes?: number
+  reminder_days?: number
+  reminder_resume_date?: Date | string | null
   created_at?: Date | string
   answers?: Prisma.answersCreateNestedManyWithoutUsersInput
   push_subscriptions?: Prisma.push_subscriptionsCreateNestedManyWithoutUsersInput
@@ -327,7 +374,10 @@ export type usersUncheckedCreateInput = {
   name?: string | null
   is_admin?: boolean
   default_playlist_id?: number
-  time_zone?: string | null
+  time_zone?: string
+  reminder_minutes?: number
+  reminder_days?: number
+  reminder_resume_date?: Date | string | null
   created_at?: Date | string
   answers?: Prisma.answersUncheckedCreateNestedManyWithoutUsersInput
   push_subscriptions?: Prisma.push_subscriptionsUncheckedCreateNestedManyWithoutUsersInput
@@ -339,7 +389,10 @@ export type usersUpdateInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
-  time_zone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  time_zone?: Prisma.StringFieldUpdateOperationsInput | string
+  reminder_minutes?: Prisma.IntFieldUpdateOperationsInput | number
+  reminder_days?: Prisma.IntFieldUpdateOperationsInput | number
+  reminder_resume_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   answers?: Prisma.answersUpdateManyWithoutUsersNestedInput
   push_subscriptions?: Prisma.push_subscriptionsUpdateManyWithoutUsersNestedInput
@@ -352,7 +405,10 @@ export type usersUncheckedUpdateInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
-  time_zone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  time_zone?: Prisma.StringFieldUpdateOperationsInput | string
+  reminder_minutes?: Prisma.IntFieldUpdateOperationsInput | number
+  reminder_days?: Prisma.IntFieldUpdateOperationsInput | number
+  reminder_resume_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   answers?: Prisma.answersUncheckedUpdateManyWithoutUsersNestedInput
   push_subscriptions?: Prisma.push_subscriptionsUncheckedUpdateManyWithoutUsersNestedInput
@@ -365,7 +421,10 @@ export type usersCreateManyInput = {
   name?: string | null
   is_admin?: boolean
   default_playlist_id?: number
-  time_zone?: string | null
+  time_zone?: string
+  reminder_minutes?: number
+  reminder_days?: number
+  reminder_resume_date?: Date | string | null
   created_at?: Date | string
 }
 
@@ -375,7 +434,10 @@ export type usersUpdateManyMutationInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
-  time_zone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  time_zone?: Prisma.StringFieldUpdateOperationsInput | string
+  reminder_minutes?: Prisma.IntFieldUpdateOperationsInput | number
+  reminder_days?: Prisma.IntFieldUpdateOperationsInput | number
+  reminder_resume_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -386,7 +448,10 @@ export type usersUncheckedUpdateManyInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
-  time_zone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  time_zone?: Prisma.StringFieldUpdateOperationsInput | string
+  reminder_minutes?: Prisma.IntFieldUpdateOperationsInput | number
+  reminder_days?: Prisma.IntFieldUpdateOperationsInput | number
+  reminder_resume_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -409,12 +474,17 @@ export type usersCountOrderByAggregateInput = {
   is_admin?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
   time_zone?: Prisma.SortOrder
+  reminder_minutes?: Prisma.SortOrder
+  reminder_days?: Prisma.SortOrder
+  reminder_resume_date?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
 export type usersAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
+  reminder_minutes?: Prisma.SortOrder
+  reminder_days?: Prisma.SortOrder
 }
 
 export type usersMaxOrderByAggregateInput = {
@@ -425,6 +495,9 @@ export type usersMaxOrderByAggregateInput = {
   is_admin?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
   time_zone?: Prisma.SortOrder
+  reminder_minutes?: Prisma.SortOrder
+  reminder_days?: Prisma.SortOrder
+  reminder_resume_date?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -436,12 +509,17 @@ export type usersMinOrderByAggregateInput = {
   is_admin?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
   time_zone?: Prisma.SortOrder
+  reminder_minutes?: Prisma.SortOrder
+  reminder_days?: Prisma.SortOrder
+  reminder_resume_date?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
 export type usersSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
+  reminder_minutes?: Prisma.SortOrder
+  reminder_days?: Prisma.SortOrder
 }
 
 export type usersCreateNestedOneWithoutAnswersInput = {
@@ -466,6 +544,10 @@ export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
 
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 export type usersCreateNestedOneWithoutPush_subscriptionsInput = {
   create?: Prisma.XOR<Prisma.usersCreateWithoutPush_subscriptionsInput, Prisma.usersUncheckedCreateWithoutPush_subscriptionsInput>
   connectOrCreate?: Prisma.usersCreateOrConnectWithoutPush_subscriptionsInput
@@ -486,7 +568,10 @@ export type usersCreateWithoutAnswersInput = {
   name?: string | null
   is_admin?: boolean
   default_playlist_id?: number
-  time_zone?: string | null
+  time_zone?: string
+  reminder_minutes?: number
+  reminder_days?: number
+  reminder_resume_date?: Date | string | null
   created_at?: Date | string
   push_subscriptions?: Prisma.push_subscriptionsCreateNestedManyWithoutUsersInput
 }
@@ -498,7 +583,10 @@ export type usersUncheckedCreateWithoutAnswersInput = {
   name?: string | null
   is_admin?: boolean
   default_playlist_id?: number
-  time_zone?: string | null
+  time_zone?: string
+  reminder_minutes?: number
+  reminder_days?: number
+  reminder_resume_date?: Date | string | null
   created_at?: Date | string
   push_subscriptions?: Prisma.push_subscriptionsUncheckedCreateNestedManyWithoutUsersInput
 }
@@ -525,7 +613,10 @@ export type usersUpdateWithoutAnswersInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
-  time_zone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  time_zone?: Prisma.StringFieldUpdateOperationsInput | string
+  reminder_minutes?: Prisma.IntFieldUpdateOperationsInput | number
+  reminder_days?: Prisma.IntFieldUpdateOperationsInput | number
+  reminder_resume_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   push_subscriptions?: Prisma.push_subscriptionsUpdateManyWithoutUsersNestedInput
 }
@@ -537,7 +628,10 @@ export type usersUncheckedUpdateWithoutAnswersInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
-  time_zone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  time_zone?: Prisma.StringFieldUpdateOperationsInput | string
+  reminder_minutes?: Prisma.IntFieldUpdateOperationsInput | number
+  reminder_days?: Prisma.IntFieldUpdateOperationsInput | number
+  reminder_resume_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   push_subscriptions?: Prisma.push_subscriptionsUncheckedUpdateManyWithoutUsersNestedInput
 }
@@ -548,7 +642,10 @@ export type usersCreateWithoutPush_subscriptionsInput = {
   name?: string | null
   is_admin?: boolean
   default_playlist_id?: number
-  time_zone?: string | null
+  time_zone?: string
+  reminder_minutes?: number
+  reminder_days?: number
+  reminder_resume_date?: Date | string | null
   created_at?: Date | string
   answers?: Prisma.answersCreateNestedManyWithoutUsersInput
 }
@@ -560,7 +657,10 @@ export type usersUncheckedCreateWithoutPush_subscriptionsInput = {
   name?: string | null
   is_admin?: boolean
   default_playlist_id?: number
-  time_zone?: string | null
+  time_zone?: string
+  reminder_minutes?: number
+  reminder_days?: number
+  reminder_resume_date?: Date | string | null
   created_at?: Date | string
   answers?: Prisma.answersUncheckedCreateNestedManyWithoutUsersInput
 }
@@ -587,7 +687,10 @@ export type usersUpdateWithoutPush_subscriptionsInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
-  time_zone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  time_zone?: Prisma.StringFieldUpdateOperationsInput | string
+  reminder_minutes?: Prisma.IntFieldUpdateOperationsInput | number
+  reminder_days?: Prisma.IntFieldUpdateOperationsInput | number
+  reminder_resume_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   answers?: Prisma.answersUpdateManyWithoutUsersNestedInput
 }
@@ -599,7 +702,10 @@ export type usersUncheckedUpdateWithoutPush_subscriptionsInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
-  time_zone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  time_zone?: Prisma.StringFieldUpdateOperationsInput | string
+  reminder_minutes?: Prisma.IntFieldUpdateOperationsInput | number
+  reminder_days?: Prisma.IntFieldUpdateOperationsInput | number
+  reminder_resume_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   answers?: Prisma.answersUncheckedUpdateManyWithoutUsersNestedInput
 }
@@ -652,6 +758,9 @@ export type usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   is_admin?: boolean
   default_playlist_id?: boolean
   time_zone?: boolean
+  reminder_minutes?: boolean
+  reminder_days?: boolean
+  reminder_resume_date?: boolean
   created_at?: boolean
   answers?: boolean | Prisma.users$answersArgs<ExtArgs>
   push_subscriptions?: boolean | Prisma.users$push_subscriptionsArgs<ExtArgs>
@@ -668,10 +777,13 @@ export type usersSelectScalar = {
   is_admin?: boolean
   default_playlist_id?: boolean
   time_zone?: boolean
+  reminder_minutes?: boolean
+  reminder_days?: boolean
+  reminder_resume_date?: boolean
   created_at?: boolean
 }
 
-export type usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password" | "name" | "is_admin" | "default_playlist_id" | "time_zone" | "created_at", ExtArgs["result"]["users"]>
+export type usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password" | "name" | "is_admin" | "default_playlist_id" | "time_zone" | "reminder_minutes" | "reminder_days" | "reminder_resume_date" | "created_at", ExtArgs["result"]["users"]>
 export type usersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   answers?: boolean | Prisma.users$answersArgs<ExtArgs>
   push_subscriptions?: boolean | Prisma.users$push_subscriptionsArgs<ExtArgs>
@@ -691,7 +803,10 @@ export type $usersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     name: string | null
     is_admin: boolean
     default_playlist_id: number
-    time_zone: string | null
+    time_zone: string
+    reminder_minutes: number
+    reminder_days: number
+    reminder_resume_date: Date | null
     created_at: Date
   }, ExtArgs["result"]["users"]>
   composites: {}
@@ -1071,6 +1186,9 @@ export interface usersFieldRefs {
   readonly is_admin: Prisma.FieldRef<"users", 'Boolean'>
   readonly default_playlist_id: Prisma.FieldRef<"users", 'Int'>
   readonly time_zone: Prisma.FieldRef<"users", 'String'>
+  readonly reminder_minutes: Prisma.FieldRef<"users", 'Int'>
+  readonly reminder_days: Prisma.FieldRef<"users", 'Int'>
+  readonly reminder_resume_date: Prisma.FieldRef<"users", 'DateTime'>
   readonly created_at: Prisma.FieldRef<"users", 'DateTime'>
 }
     

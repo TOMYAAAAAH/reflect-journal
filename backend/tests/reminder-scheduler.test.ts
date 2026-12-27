@@ -20,6 +20,9 @@ const device = (
     updatedAt: new Date('2026-01-01T00:00:00Z'),
     timeZone,
     playlistId: 1,
+    reminderMinutes: 1080,
+    reminderDays: 127,
+    reminderResumeDate: null,
 });
 
 function setup(subscriptions: ReminderSubscription[], date: string) {
@@ -80,6 +83,7 @@ function setup(subscriptions: ReminderSubscription[], date: string) {
 
 describe('reminder scheduler', () => {
     it.each([
+        ['UTC', '2026-01-15T18:00:00Z'],
         ['Europe/Paris', '2026-01-15T17:00:00Z'],
         ['Europe/Paris', '2026-07-15T16:00:00Z'],
         ['America/New_York', '2026-07-15T22:00:00Z'],
@@ -111,6 +115,67 @@ describe('reminder scheduler', () => {
         const fixture = setup([device(1)], '2026-01-15T17:09:59Z');
         expect((await fixture.run()).sent).toBe(1);
         expect(fixture.send.mock.calls[0][2]).toBe(21001);
+    });
+
+    it('uses the selected local time and weekday', async () => {
+        const subscription = {
+            ...device(1),
+            reminderMinutes: 8 * 60 + 15,
+            reminderDays: 1 | 4 | 16,
+        };
+        const monday = setup([subscription], '2026-01-19T07:15:00Z');
+        expect((await monday.run()).sent).toBe(1);
+        const tuesday = setup([subscription], '2026-01-20T07:15:00Z');
+        expect((await tuesday.run()).sent).toBe(0);
+        const wrongTime = setup([subscription], '2026-01-19T17:00:00Z');
+        expect((await wrongTime.run()).sent).toBe(0);
+        const disabled = setup(
+            [{...subscription, reminderDays: 0}],
+            '2026-01-19T07:15:00Z',
+        );
+        expect((await disabled.run()).sent).toBe(0);
+    });
+
+    it('handles the final reminder time of the local day', async () => {
+        const subscription = {...device(1), reminderMinutes: 23 * 60 + 45};
+        const within = setup([subscription], '2026-01-19T22:54:59Z');
+        expect((await within.run()).sent).toBe(1);
+        expect(within.send.mock.calls[0][2]).toBe(301);
+        const outside = setup([subscription], '2026-01-19T22:55:00Z');
+        expect((await outside.run()).sent).toBe(0);
+    });
+
+    it('resumes on the stored local date and only on a selected weekday', async () => {
+        const subscription = {
+            ...device(1, 'America/Los_Angeles'),
+            reminderMinutes: 0,
+            reminderDays: 1 | 4,
+            reminderResumeDate: new Date('2026-01-20T00:00:00Z'),
+        };
+        const snoozed = setup([subscription], '2026-01-19T08:00:00Z');
+        expect((await snoozed.run()).sent).toBe(0);
+        const unselected = setup([subscription], '2026-01-20T08:00:00Z');
+        expect((await unselected.run()).sent).toBe(0);
+        const resumed = setup([subscription], '2026-01-21T08:00:00Z');
+        expect((await resumed.run()).sent).toBe(1);
+        const onResumeDate = setup(
+            [{...subscription, reminderDays: 127}],
+            '2026-01-20T08:00:00Z',
+        );
+        expect((await onResumeDate.run()).sent).toBe(1);
+    });
+
+    it('sends only once during a repeated daylight-saving hour', async () => {
+        const fixture = setup(
+            [{...device(1), reminderMinutes: 2 * 60 + 15}],
+            '2026-10-25T00:15:00Z',
+        );
+        await fixture.run();
+        await runReminderScheduler({
+            ...fixture,
+            now: () => new Date('2026-10-25T01:15:00Z'),
+        });
+        expect(fixture.send).toHaveBeenCalledOnce();
     });
 
     it('uses the local date and year rather than UTC', async () => {
