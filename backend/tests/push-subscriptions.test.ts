@@ -129,6 +129,21 @@ describe('Push subscriptions', () => {
         expect((await status(second)).body.enabled).toBe(true);
     });
 
+    it('✔️ 200 keeps the selected time zone when subscribing without one', async () => {
+        resetTestDatabase({users: [{...user, time_zone: 'America/New_York'}]});
+        const token = app.jwt.sign({userId: '1'});
+        const {timeZone: _timeZone, ...withoutTimeZone} = subscription;
+        const response = await request(app.server)
+            .post('/v1/push/subscribe')
+            .auth(token, {type: 'bearer'})
+            .send(withoutTimeZone);
+        expect(response.statusCode).toBe(200);
+        const preferences = await request(app.server)
+            .get('/v1/reminder-preferences')
+            .auth(token, {type: 'bearer'});
+        expect(preferences.body.timeZone).toBe('America/New_York');
+    });
+
     it('✖️ 400 rejects invalid subscription details', async () => {
         const token = app.jwt.sign({userId: '1'});
         for (const body of [

@@ -101,6 +101,7 @@ describe('reminder preferences', () => {
             {reminderMinutes: 0, weekdays: ['notaday']},
             {reminderMinutes: 0, weekdays: ['monday', 'monday']},
             {reminderMinutes: 0, weekdays: 'monday'},
+            {reminderMinutes: 0, weekdays: [], timeZone: 'Invalid/Zone'},
         ]) {
             const response = await request(app.server)
                 .put('/v1/reminder-preferences')
@@ -108,6 +109,53 @@ describe('reminder preferences', () => {
                 .send(body);
             expect(response.statusCode).toBe(400);
         }
+    });
+
+    it('✔️ 200 updates only supplied preference fields', async () => {
+        const response = await request(app.server)
+            .patch('/v1/reminder-preferences')
+            .auth(token(), {type: 'bearer'})
+            .send({timeZone: 'Europe/Paris'});
+        expect(response.statusCode).toBe(200);
+        expect(response.body.timeZone).toBe('Europe/Paris');
+        const updated = await request(app.server)
+            .patch('/v1/reminder-preferences')
+            .auth(token(), {type: 'bearer'})
+            .send({reminderMinutes: 540});
+        expect(updated.statusCode).toBe(200);
+        expect(updated.body.reminderMinutes).toBe(540);
+        expect(updated.body.timeZone).toBe('Europe/Paris');
+        expect(updated.body.weekdays).toEqual(response.body.weekdays);
+    });
+
+    it('✖️ 400 rejects empty and invalid partial updates', async () => {
+        for (const body of [
+            {},
+            {reminderMinutes: null},
+            {weekdays: ['monday', 'monday']},
+            {timeZone: 'Invalid/Zone'},
+        ]) {
+            const response = await request(app.server)
+                .patch('/v1/reminder-preferences')
+                .auth(token(), {type: 'bearer'})
+                .send(body);
+            expect(response.statusCode).toBe(400);
+        }
+    });
+
+    it('✔️ 204 permits cross-origin partial preference updates', async () => {
+        const response = await request(app.server)
+            .options('/v1/reminder-preferences')
+            .set('Origin', 'https://journal.tomalmarcha.fr')
+            .set('Access-Control-Request-Method', 'PATCH')
+            .set(
+                'Access-Control-Request-Headers',
+                'authorization,content-type',
+            );
+        expect(response.statusCode).toBe(204);
+        expect(response.headers['access-control-allow-methods']).toContain(
+            'PATCH',
+        );
     });
 
     it('✔️ 200 snoozes from the current local date and can resume early', async () => {

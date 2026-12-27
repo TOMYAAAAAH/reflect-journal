@@ -102,7 +102,7 @@ export default async function pushSubscriptionRoutes(fastify: FastifyInstance) {
             typeof body?.endpoint !== 'string' ||
             !validKey(p256dh, 65) ||
             !validKey(auth, 16) ||
-            !isValidTimeZone(body.timeZone) ||
+            (body.timeZone !== undefined && !isValidTimeZone(body.timeZone)) ||
             (expirationTime !== null &&
                 (typeof expirationTime !== 'number' ||
                     !Number.isSafeInteger(expirationTime) ||
@@ -145,10 +145,12 @@ export default async function pushSubscriptionRoutes(fastify: FastifyInstance) {
                     where: {subscription_id: subscription.id},
                 });
             }
-            await tx.users.update({
-                where: {id: userId},
-                data: {time_zone: timeZone},
-            });
+            if (typeof timeZone === 'string') {
+                await tx.users.update({
+                    where: {id: userId},
+                    data: {time_zone: timeZone},
+                });
+            }
         });
         return {enabled: true};
     });

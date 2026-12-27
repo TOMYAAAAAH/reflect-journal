@@ -1,11 +1,11 @@
 import {useUser} from '../hooks/useUser.ts';
 import ThemeSelector from '../components/buttons/ThemeSelector.tsx';
 import {useAuth} from '../hooks/useAuth.ts';
-import {useNavigate} from 'react-router-dom';
+import {Link, useNavigate} from 'react-router-dom';
 import {Check, LogOut} from 'lucide-react';
 import Button from '../components/buttons/Button.tsx';
 import BasicHeader from '../components/BasicHeader.tsx';
-import NotificationPermission from '../components/NotificationPermission.tsx';
+import {usePushNotifications} from '../hooks/usePushNotifications.ts';
 import {useState} from 'react';
 import {showToast, ToastSeverity} from '../services/toast.ts';
 
@@ -18,8 +18,11 @@ export default function Profile() {
     const {logout, isAuthenticated, isLoading: isAuthLoading} = useAuth();
     const navigate = useNavigate();
     const [isLoggingOut, setIsLoggingOut] = useState(false);
-    const [isSubscribing, setIsSubscribing] = useState(false);
     const [notificationVersion, setNotificationVersion] = useState(0);
+    const {status: notificationStatus} = usePushNotifications(
+        isAuthenticated,
+        notificationVersion,
+    );
 
     const disconnect = async () => {
         setIsLoggingOut(true);
@@ -60,14 +63,15 @@ export default function Profile() {
                 <ThemeSelector />
             </div>
 
-            <div className={'flex items-center justify-between w-full'}>
-                <p>Notifications</p>
-            </div>
             {isAuthenticated && (
-                <NotificationPermission
-                    key={notificationVersion}
-                    onBusyChange={setIsSubscribing}
-                />
+                <Button
+                    asChild
+                    variant="quiet"
+                    className="w-full mt-3"
+                    label={`Notifications : ${notificationStatus === 'loading' ? '…' : notificationStatus === 'error' ? 'indisponible' : notificationStatus === 'enabled' ? 'on' : 'off'}`}
+                >
+                    <Link to="/notifications" />
+                </Button>
             )}
 
             <h2 className={'text-3xl mb-3 mt-6'}>App</h2>
@@ -105,7 +109,7 @@ export default function Profile() {
                         label="Me déconnecter"
                         variant="dangerQuiet"
                         onClick={disconnect}
-                        disabled={isLoggingOut || isSubscribing}
+                        disabled={isLoggingOut}
                         icon={LogOut}
                     />
                 </>

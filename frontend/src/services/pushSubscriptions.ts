@@ -87,12 +87,11 @@ export async function enablePush(
             endpoint: serialized.endpoint,
             expirationTime: serialized.expirationTime ?? null,
             keys: serialized.keys,
-            timeZone: getTimeZone(),
         }),
     });
 }
 
-export async function removePushForLogout(): Promise<void> {
+export async function disablePush(): Promise<void> {
     const savedEndpoint = localStorage.getItem(endpointKey);
     const registration =
         'serviceWorker' in navigator
@@ -110,6 +109,9 @@ export async function removePushForLogout(): Promise<void> {
             body: JSON.stringify({endpoint}),
         });
     }
+
     if (subscription) await subscription.unsubscribe();
     localStorage.removeItem(endpointKey);
 }
+
+export const removePushForLogout = disablePush;

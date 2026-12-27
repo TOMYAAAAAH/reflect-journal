@@ -59,7 +59,7 @@ the separate MySQL connector.
 
 ## Web Push setup
 
-The profile subscribes each device separately. By default, the backend sends the
+The notification settings page subscribes each device separately. By default, the backend sends the
 current question from the user's default playlist between 18:00 and 18:09 in
 the user's shared time zone, only when that year's question is unanswered. Users
 can select a different 15-minute time and weekdays or temporarily snooze
@@ -72,8 +72,11 @@ Authenticated reminder preference endpoints (under `/v1`):
 - `GET /reminder-preferences` returns `reminderMinutes` (minutes after
   midnight), `weekdays` (lowercase English weekday names), `resumeDate`
   (`YYYY-MM-DD` or `null`), and `timeZone`.
-- `PUT /reminder-preferences` accepts `reminderMinutes` and `weekdays`. The time
-  must be 0–1425 in increments of 15; an empty weekday array disables reminders.
+- `PUT /reminder-preferences` accepts `reminderMinutes`, `weekdays`, and an
+  optional `timeZone`. The time must be 0–1425 in increments of 15; an empty
+  weekday array disables reminders.
+- `PATCH /reminder-preferences` accepts any non-empty subset of
+  `reminderMinutes`, `weekdays`, and `timeZone`, updating only those fields.
 - `POST /reminder-preferences/snooze` accepts `{"days": 3}` (1–30). Today
   counts as the first local calendar day, and the response contains the date
   reminders may resume.
@@ -107,8 +110,9 @@ replaces missing time zones with UTC and makes UTC the default for new users.
 Reminders for users without a previously saved time zone will therefore use UTC
 until their time zone is updated.
 For a new database, use the Prisma schema instead; do not also apply the script
-to a database already created from that schema. The time zone will be shared by
-all devices, so a later login from another time zone will affect every device.
+to a database already created from that schema. The time zone is shared by
+all devices. Older clients that send their time zone on login or subscription
+can overwrite the selected time zone.
 The subscription endpoint hash is the lowercase SHA-256 hex digest of the
 UTF-8 endpoint, for unique lookup without indexing the full URL. The delivery
 attempt table reserves one record per subscription and local date.
@@ -126,10 +130,9 @@ backend, install its dependencies, and deploy the frontend before enabling the
 cron job. Ensure the updated service worker is active before testing.
 
 Test subscriptions on HTTPS or localhost. Log in and enable notifications from
-the profile. Logging out removes the device subscription; if removal fails,
-the user remains signed in and can retry. Login, registration, and enabling
-update the shared user time zone, so logging in from another zone changes the
-schedule for all devices.
+the notification settings page. Logging out removes the device subscription; if
+removal fails, the user remains signed in and can retry. Registration initializes
+the shared time zone; subsequent changes can be made in notification settings.
 
 Only Apple, Google, Mozilla, and Microsoft push-service endpoints are accepted.
 The sender resolves and pins a public IP address and does not follow redirects.

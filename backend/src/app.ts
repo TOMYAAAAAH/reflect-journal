@@ -3,7 +3,7 @@ import cors from '@fastify/cors';
 import swagger from '@fastify/swagger';
 import swaggerUI from '@fastify/swagger-ui';
 import routes from './routes';
-import fastifyJwt from "@fastify/jwt";
+import fastifyJwt from '@fastify/jwt';
 import {captureServerError} from './helper/captureServerError';
 import * as Sentry from '@sentry/node';
 export function buildApp(): FastifyInstance {
@@ -35,9 +35,10 @@ export function buildApp(): FastifyInstance {
 
         const route = request.routeOptions.url ?? request.url.split('?')[0];
         const locationHeader = reply.getHeader('location');
-        const location = typeof locationHeader === 'string'
-            ? locationHeader.split(/[?#]/, 1)[0]
-            : 'none';
+        const location =
+            typeof locationHeader === 'string'
+                ? locationHeader.split(/[?#]/, 1)[0]
+                : 'none';
         const tags = {
             status_code: String(statusCode),
             method: request.method,
@@ -47,22 +48,32 @@ export function buildApp(): FastifyInstance {
             request_id: request.id,
         };
 
-        request.log.error({event: 'unexpected_api_redirect', ...tags}, 'Unexpected API redirect');
-        Sentry.captureMessage('Unexpected API redirect', {level: 'warning', tags});
+        request.log.error(
+            {event: 'unexpected_api_redirect', ...tags},
+            'Unexpected API redirect',
+        );
+        Sentry.captureMessage('Unexpected API redirect', {
+            level: 'warning',
+            tags,
+        });
         done();
     });
 
     app.register(cors, {
-        origin: process.env.NODE_ENV === 'development'
-            ? true
-            : ['https://journal.tomalmarcha.fr', 'https://backoffice.journal.tomalmarcha.fr'],
-        methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+        origin:
+            process.env.NODE_ENV === 'development'
+                ? true
+                : [
+                      'https://journal.tomalmarcha.fr',
+                      'https://backoffice.journal.tomalmarcha.fr',
+                  ],
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     });
 
     // JWT authentication
     app.register(fastifyJwt, {
         secret: process.env.JWT_SECRET || 'supersecret',
-        sign: {expiresIn: '365d'}
+        sign: {expiresIn: '365d'},
     });
 
     app.register(swagger, {
@@ -90,16 +101,25 @@ export function buildApp(): FastifyInstance {
 
     app.setErrorHandler(async (error: Error, request, reply) => {
         const statusCode = 'statusCode' in error ? error.statusCode : undefined;
-        const responseStatusCode = typeof statusCode === 'number' && statusCode >= 400 && statusCode < 600
-            ? statusCode
-            : 500;
+        const responseStatusCode =
+            typeof statusCode === 'number' &&
+            statusCode >= 400 &&
+            statusCode < 600
+                ? statusCode
+                : 500;
         if (responseStatusCode >= 500) {
             app.log.error(error);
             captureServerError(error, request);
         }
         await reply.status(responseStatusCode).send({
-            error: responseStatusCode >= 500 ? 'Internal Server Error' : error.message,
-            message: process.env.NODE_ENV === 'development' ? error.message : undefined
+            error:
+                responseStatusCode >= 500
+                    ? 'Internal Server Error'
+                    : error.message,
+            message:
+                process.env.NODE_ENV === 'development'
+                    ? error.message
+                    : undefined,
         });
     });
 

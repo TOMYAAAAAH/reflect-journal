@@ -8,7 +8,6 @@ import Button from '../components/buttons/Button.tsx';
 import BasicHeader from '../components/BasicHeader.tsx';
 import {showToast, ToastSeverity} from '../services/toast.ts';
 import {showRequestError} from '../services/requestErrors.ts';
-import {getTimeZone} from '../services/pushSubscriptions.ts';
 
 export default function Login() {
     const [email, setEmail] = useState('');
@@ -23,7 +22,7 @@ export default function Login() {
         mutationFn: (user: {email: string; password: string}) =>
             api('/login', {
                 method: 'POST',
-                body: JSON.stringify({...user, timeZone: getTimeZone()}),
+                body: JSON.stringify(user),
             }),
         onSuccess: (data: {token: string}) => {
             login(data.token);

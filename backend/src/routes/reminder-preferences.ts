@@ -3,6 +3,7 @@ import {DateTime} from 'luxon';
 import {captureServerError} from '../helper/captureServerError';
 import {getUserIdFromToken} from '../helper/getUserIdFromToken';
 import {prisma} from '../prisma/prisma';
+import {isValidTimeZone} from '../helper/validateTimeZone';
 
 const weekdays = [
     'monday',
@@ -47,6 +48,7 @@ async function updatePreferences(
         reminder_minutes?: number;
         reminder_days?: number;
         reminder_resume_date?: Date | null;
+        time_zone?: string;
     },
     timeZone?: string,
 ): Promise<Preferences | null> {
@@ -121,44 +123,65 @@ export default async function reminderPreferenceRoutes(
         return toResponse(preferences);
     });
 
-    fastify.put('/reminder-preferences', async (request, reply) => {
-        const body = request.body as {
-            reminderMinutes?: unknown;
-            weekdays?: unknown;
-        } | null;
-        const minutes = body?.reminderMinutes;
-        const days = body?.weekdays;
-        if (
-            typeof minutes !== 'number' ||
-            !Number.isInteger(minutes) ||
-            minutes < 0 ||
-            minutes > 1425 ||
-            minutes % 15 !== 0 ||
-            !Array.isArray(days) ||
-            days.some(
-                (day) =>
-                    typeof day !== 'string' ||
-                    !weekdays.some((weekday) => weekday === day),
-            ) ||
-            new Set(days).size !== days.length
-        ) {
-            return reply
-                .status(400)
-                .send({error: 'Invalid reminder preferences'});
-        }
-        const reminderDays = weekdays.reduce(
-            (mask, day, index) =>
-                days.includes(day) ? mask | (1 << index) : mask,
-            0,
-        );
-        const id = await getUserIdFromToken(request);
-        const preferences = await updatePreferences(id, {
-            reminder_minutes: minutes,
-            reminder_days: reminderDays,
-        });
-        if (!preferences)
-            return reply.status(404).send({error: 'User not found'});
-        return toResponse(preferences);
+    fastify.route({
+        method: ['PUT', 'PATCH'],
+        url: '/reminder-preferences',
+        handler: async (request, reply) => {
+            const body = request.body as {
+                reminderMinutes?: unknown;
+                weekdays?: unknown;
+                timeZone?: unknown;
+            } | null;
+            const minutes = body?.reminderMinutes;
+            const days = body?.weekdays;
+            const timeZone = body?.timeZone;
+            const isPut = request.method === 'PUT';
+            if (
+                (minutes === undefined &&
+                    days === undefined &&
+                    timeZone === undefined) ||
+                ((isPut || minutes !== undefined) &&
+                    (typeof minutes !== 'number' ||
+                        !Number.isInteger(minutes) ||
+                        minutes < 0 ||
+                        minutes > 1425 ||
+                        minutes % 15 !== 0)) ||
+                ((isPut || days !== undefined) &&
+                    (!Array.isArray(days) ||
+                        days.some(
+                            (day) =>
+                                typeof day !== 'string' ||
+                                !weekdays.some((weekday) => weekday === day),
+                        ) ||
+                        new Set(days).size !== days.length)) ||
+                (timeZone !== undefined && !isValidTimeZone(timeZone))
+            ) {
+                return reply
+                    .status(400)
+                    .send({error: 'Invalid reminder preferences'});
+            }
+            const id = await getUserIdFromToken(request);
+            const preferences = await updatePreferences(id, {
+                ...(typeof minutes === 'number'
+                    ? {reminder_minutes: minutes}
+                    : {}),
+                ...(Array.isArray(days)
+                    ? {
+                          reminder_days: weekdays.reduce(
+                              (mask, day, index) =>
+                                  days.includes(day)
+                                      ? mask | (1 << index)
+                                      : mask,
+                              0,
+                          ),
+                      }
+                    : {}),
+                ...(typeof timeZone === 'string' ? {time_zone: timeZone} : {}),
+            });
+            if (!preferences)
+                return reply.status(404).send({error: 'User not found'});
+            return toResponse(preferences);
+        },
     });
 
     fastify.post('/reminder-preferences/snooze', async (request, reply) => {
