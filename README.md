@@ -55,3 +55,104 @@ The current backend tests modify database records and require existing test data
 and JWTs for users 1 and 3. Use a separate test database, never production data.
 The Prisma runtime currently uses the default database port; `DB_PORT` is used by
 the separate MySQL connector.
+
+## Web Push setup
+
+The profile subscribes each device separately. The backend sends the current
+question from the user's default playlist between 18:00 and 18:09 in the user's shared time zone,
+only when that year's question is unanswered. The scheduler checks the answer
+again immediately before sending, but an answer can still arrive between that
+check and the push request.
+
+Each subscription has one claimed attempt per local day. Concurrent cron runs
+cannot send the same subscription twice. Uncertain failures are not retried:
+this avoids duplicates but can miss a reminder. A crash after claiming also
+misses that day's reminder. Logging out deletes the subscription and its
+attempts, so re-enabling the same device during the send window can result in
+another reminder. Simultaneous enablement and logout in different browser tabs
+are not coordinated yet. A send already in progress can also race with logout.
+These are known limitations.
+
+Push services retain an accepted message until approximately local midnight,
+but delivery depends on the push service and device. An unanswered question can
+still be delivered after the user answers it if the device was offline when
+the push was sent.
+
+For an existing database, back it up and apply `docs/add-web-push-tables.sql`
+once using your MySQL/MariaDB administration tool **before deploying the new
+backend**. The script adds the nullable user time zone and two empty push
+tables; it does not change existing answers.
+For a new database, use the Prisma schema instead; do not also apply the script
+to a database already created from that schema. The time zone will be shared by
+all devices, so a later login from another time zone will affect every device.
+The subscription endpoint hash is the lowercase SHA-256 hex digest of the
+UTF-8 endpoint, for unique lookup without indexing the full URL. The delivery
+attempt table reserves one record per subscription and local date.
+
+Generate one VAPID key pair with `npx web-push generate-vapid-keys`. Set
+`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` in `backend/.env`
+locally and in the backend hosting environment in production, then restart the
+backend. The subject must be a real contact URI such as
+`mailto:push@your-domain.example` or an HTTPS URL; Apple may reject localhost
+subjects. Never commit or share the private key. Keep the same pair across
+restarts and deployments. The authenticated public-key API exposes only the
+public key to the browser.
+In production, apply the database change first, configure and deploy the
+backend, install its dependencies, and deploy the frontend before enabling the
+cron job. Ensure the updated service worker is active before testing.
+
+Test subscriptions on HTTPS or localhost. Log in and enable notifications from
+the profile. Logging out removes the device subscription; if removal fails,
+the user remains signed in and can retry. Login, registration, and enabling
+update the shared user time zone, so logging in from another zone changes the
+schedule for all devices.
+
+Only Apple, Google, Mozilla, and Microsoft push-service endpoints are accepted.
+The sender resolves and pins a public IP address and does not follow redirects.
+Older subscriptions with other endpoints cannot receive reminders.
+
+### Cron on o2switch
+
+In cPanel, open **Advanced → Cron Jobs** and choose **Once Per 5 Minutes**
+(`*/5 * * * *`). In the **Command** field, enter the following, replacing the
+paths with the actual backend directory and Node 24 binary configured for the
+app. Do not include the schedule in the Command field:
+
+```sh
+cd /home/USER/BACKEND_DIRECTORY && /ABSOLUTE/PATH/TO/NODE src/jobs/run-reminders.js >> /home/USER/reminders.log 2>&1
+```
+
+Click **Add New Cron Job**. The cron server's time zone does not determine
+delivery time; the scheduler uses each user's stored time zone.
+The deployed backend has compiled JavaScript under `src/`; a local TypeScript
+build uses `dist/jobs/run-reminders.js` instead. Cron does not necessarily
+inherit environment variables configured for the hosted Node app: make the
+database and VAPID variables available to cron, for example in a server-only
+`backend/.env` readable only by the app owner. Never commit that file. Check the
+cron log for `reminder_job_complete`; a nonzero exit means configuration,
+database, or delivery failures. Logs do not include subscription URLs or keys.
+
+### Test a device locally
+
+Set `NODE_ENV=development` and the VAPID variables, including `VAPID_SUBJECT`,
+in `backend/.env`. Find the local subscription ID without displaying secrets:
+
+```sql
+SELECT id, user_id, created_at FROM push_subscriptions;
+```
+
+From `backend`, run `npm run test:push -- ID`, replacing `ID` with that device's
+numeric ID. This sends a separately labelled test notification to that one
+subscription, without changing daily reminder attempts. It is rejected unless
+`NODE_ENV=development`. Provider acceptance does not guarantee device delivery.
+
+### Physical device checks
+
+Verify on physical devices:
+
+- On a supported iOS device, use the app installed to the Home Screen, grant
+  permission, leave it offline through the scheduled time, and confirm delivery
+  before the local day ends; tap to open the app.
+- On Android, grant permission and repeat the offline-delivery and tap checks.
+- On both devices, confirm answered questions do not notify and logout stops
+  future reminders. Repeat around daylight-saving changes when practical.

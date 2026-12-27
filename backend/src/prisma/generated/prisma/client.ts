@@ -54,3 +54,13 @@ export type questions = Prisma.questionsModel
  * 
  */
 export type users = Prisma.usersModel
+/**
+ * Model push_subscriptions
+ *
+ */
+export type push_subscriptions = Prisma.push_subscriptionsModel
+/**
+ * Model push_delivery_attempts
+ *
+ */
+export type push_delivery_attempts = Prisma.push_delivery_attemptsModel

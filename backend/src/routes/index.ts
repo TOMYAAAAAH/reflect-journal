@@ -6,6 +6,7 @@ import calendarRoutes from './calendar';
 import authenticationRoutes from './authentication';
 import adminAuthenticationRoutes from './admin-authentication';
 import adminStatsRoutes from './admin-stats';
+import pushSubscriptionRoutes from './push-subscriptions';
 
 export default async function routes(fastify: FastifyInstance) {
     await fastify.register(healthRoutes);
@@ -15,4 +16,5 @@ export default async function routes(fastify: FastifyInstance) {
     await fastify.register(adminAuthenticationRoutes);
     await fastify.register(adminStatsRoutes);
     await fastify.register(calendarRoutes);
+    await fastify.register(pushSubscriptionRoutes);
 }

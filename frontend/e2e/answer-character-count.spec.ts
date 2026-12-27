@@ -25,12 +25,10 @@ test('shows a character guideline only for the focused answer without limiting i
                         {
                             year: 2025,
                             answer_text: 'a'.repeat(601),
-                            isExisting: true,
                         },
                         {
                             year: 2024,
                             answer_text: 'b'.repeat(601),
-                            isExisting: true,
                         },
                     ],
                 },

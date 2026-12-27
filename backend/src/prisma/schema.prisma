@@ -43,6 +43,36 @@ model users {
   name                String?   @db.VarChar(255)
   is_admin            Boolean   @default(false)
   default_playlist_id Int       @default(1)
+  time_zone           String?   @db.VarChar(64)
   created_at          DateTime  @default(now()) @db.Timestamp(0)
   answers             answers[]
+  push_subscriptions  push_subscriptions[]
+}
+
+model push_subscriptions {
+  id            Int                      @id @default(autoincrement())
+  user_id       Int
+  endpoint      String                   @db.Text
+  endpoint_hash String                   @unique(map: "push_subscriptions_endpoint_hash_key") @db.Char(64)
+  p256dh        String                   @db.VarChar(255)
+  auth          String                   @db.VarChar(255)
+  expires_at    DateTime?                @db.DateTime(3)
+  created_at    DateTime                 @default(now()) @db.DateTime(3)
+  updated_at    DateTime                 @default(now()) @updatedAt @db.DateTime(3)
+  users         users                    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  attempts      push_delivery_attempts[]
+
+  @@index([user_id], map: "push_subscriptions_user_id_idx")
+}
+
+model push_delivery_attempts {
+  id              Int                @id @default(autoincrement())
+  subscription_id Int
+  local_date      DateTime           @db.Date
+  status          String             @db.VarChar(20)
+  claimed_at      DateTime           @default(now()) @db.DateTime(3)
+  sent_at         DateTime?          @db.DateTime(3)
+  subscription    push_subscriptions @relation(fields: [subscription_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([subscription_id, local_date], map: "push_delivery_attempts_subscription_date_key")
 }

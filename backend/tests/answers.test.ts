@@ -1,9 +1,23 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 import request from 'supertest';
-import { FastifyInstance } from 'fastify';
-import { buildApp } from '../src/app';
-import { resetTestDatabase, testPrisma, TestAnswer, TestQuestion, TestUser } from './support/fake-prisma';
-import { createAnswerEncryptionService } from '../src/services/answer-encryption';
+import {FastifyInstance} from 'fastify';
+import {buildApp} from '../src/app';
+import {
+    resetTestDatabase,
+    testPrisma,
+    TestAnswer,
+    TestQuestion,
+    TestUser,
+} from './support/fake-prisma';
+import {createAnswerEncryptionService} from '../src/services/answer-encryption';
 
 const encryption = createAnswerEncryptionService('01'.repeat(32));
 
@@ -53,14 +67,14 @@ afterAll(async () => {
     await app.close();
 });
 
-const tokenFor = (userId: number) => app.jwt.sign({ userId: String(userId) });
+const tokenFor = (userId: number) => app.jwt.sign({userId: String(userId)});
 
 describe('POST /answers/question/:questionId/year/:year', () => {
     it('✖️ 400 invalid content', async () => {
         const res = await request(app.server)
             .post('/v1/answers/question/30/year/2025')
             .set('Authorization', `Bearer ${tokenFor(1)}`)
-            .send({ nothing: 'Great' });
+            .send({nothing: 'Great'});
         expect(res.statusCode).toBe(400);
     });
 
@@ -68,7 +82,7 @@ describe('POST /answers/question/:questionId/year/:year', () => {
         const res = await request(app.server)
             .post('/v1/answers/question/31/year/2025')
             .set('Authorization', `Bearer ${tokenFor(1)}`)
-            .send({ content: 'Fabulous' });
+            .send({content: 'Fabulous'});
         expect(res.statusCode).toBe(200);
         expect(res.body.answer.answer_text).toBe('Fabulous');
     });
@@ -77,23 +91,29 @@ describe('POST /answers/question/:questionId/year/:year', () => {
         const res = await request(app.server)
             .post('/v1/answers/question/31/year/2025')
             .set('Authorization', `Bearer ${tokenFor(1)}`)
-            .send({ content: ' \n Fabulous \t' });
+            .send({content: ' \n Fabulous \t'});
         expect(res.statusCode).toBe(200);
         expect(res.body.answer.answer_text).toBe('Fabulous');
 
         const fetched = await request(app.server)
             .get('/v1/answers/day/1/31')
             .set('Authorization', `Bearer ${tokenFor(1)}`);
-        expect(fetched.body.answers.find((answer: {year: number}) => answer.year === 2025).answer_text).toBe('Fabulous');
+        expect(
+            fetched.body.answers.find(
+                (answer: {year: number}) => answer.year === 2025,
+            ).answer_text,
+        ).toBe('Fabulous');
     });
 
     it('✔️ 200 update answer created by a concurrent request', async () => {
-        const upsert = vi.spyOn(testPrisma.answers, 'upsert').mockRejectedValueOnce({code: 'P2002'});
+        const upsert = vi
+            .spyOn(testPrisma.answers, 'upsert')
+            .mockRejectedValueOnce({code: 'P2002'});
         try {
             const res = await request(app.server)
                 .post('/v1/answers/question/31/year/2025')
                 .set('Authorization', `Bearer ${tokenFor(1)}`)
-                .send({ content: 'Concurrent' });
+                .send({content: 'Concurrent'});
             expect(res.statusCode).toBe(200);
             expect(res.body.answer.answer_text).toBe('Concurrent');
         } finally {
@@ -105,14 +125,14 @@ describe('POST /answers/question/:questionId/year/:year', () => {
         const res = await request(app.server)
             .post('/v1/answers/question/99999/year/2025')
             .set('Authorization', `Bearer ${tokenFor(1)}`)
-            .send({ content: 'Great' });
+            .send({content: 'Great'});
         expect(res.statusCode).toBe(404);
     });
 
     it('✖️ 401 not connected', async () => {
         const res = await request(app.server)
             .post('/v1/answers/question/30/year/2025')
-            .send({ content: 'Great' });
+            .send({content: 'Great'});
         expect(res.statusCode).toBe(401);
     });
 
@@ -120,7 +140,7 @@ describe('POST /answers/question/:questionId/year/:year', () => {
         const res = await request(app.server)
             .post('/v1/answers/question/30/year/2025')
             .set('Authorization', `Bearer ${tokenFor(1)}`)
-            .send({ content: 'Great' });
+            .send({content: 'Great'});
         expect(res.statusCode).toBe(200);
         expect(res.body.answer.answer_text).toBe('Great');
     });
@@ -129,41 +149,58 @@ describe('POST /answers/question/:questionId/year/:year', () => {
         const res = await request(app.server)
             .post('/v1/answers/question/31/year/2025')
             .set('Authorization', `Bearer ${tokenFor(2)}`)
-            .send({ content: 'Great' });
+            .send({content: 'Great'});
         expect(res.statusCode).toBe(200);
         expect(res.body.answer.answer_text).toBe('Great');
         const original = await request(app.server)
             .get('/v1/answers/day/1/31')
             .set('Authorization', `Bearer ${tokenFor(1)}`);
-        expect(original.body.answers.find((answer: {year: number}) => answer.year === 2025).answer_text).toBe('Fine');
+        expect(
+            original.body.answers.find(
+                (answer: {year: number}) => answer.year === 2025,
+            ).answer_text,
+        ).toBe('Fine');
     });
 
     it('✔️ 200 create separate answer for another year', async () => {
         const res = await request(app.server)
             .post('/v1/answers/question/31/year/2024')
             .set('Authorization', `Bearer ${tokenFor(1)}`)
-            .send({ content: 'Great' });
+            .send({content: 'Great'});
         expect(res.statusCode).toBe(200);
         expect(res.body.answer.answer_text).toBe('Great');
         const original = await request(app.server)
             .get('/v1/answers/day/1/31')
             .set('Authorization', `Bearer ${tokenFor(1)}`);
-        expect(original.body.answers.find((answer: {year: number}) => answer.year === 2025).answer_text).toBe('Fine');
+        expect(
+            original.body.answers.find(
+                (answer: {year: number}) => answer.year === 2025,
+            ).answer_text,
+        ).toBe('Fine');
     });
 
-    it.each(['', ' \t\n '])('✔️ 200 delete an answer with empty content %j', async (content) => {
-        const url = '/v1/answers/question/32/year/2025';
-        const authorization = `Bearer ${tokenFor(1)}`;
-        const res = await request(app.server).post(url).set('Authorization', authorization).send({content});
-        expect(res.statusCode).toBe(200);
-        expect(res.body).toEqual({message: 'Answer deleted'});
+    it.each(['', ' \t\n '])(
+        '✔️ 200 delete an answer with empty content %j',
+        async (content) => {
+            const url = '/v1/answers/question/32/year/2025';
+            const authorization = `Bearer ${tokenFor(1)}`;
+            const res = await request(app.server)
+                .post(url)
+                .set('Authorization', authorization)
+                .send({content});
+            expect(res.statusCode).toBe(200);
+            expect(res.body).toEqual({message: 'Answer deleted'});
 
-        const fetched = await request(app.server)
-            .get('/v1/answers/day/1/32')
-            .set('Authorization', authorization);
-        expect(fetched.body.answers.find((answer: {year: number}) => answer.year === 2025))
-            .toMatchObject({answer_text: '', isExisting: false});
-    });
+            const fetched = await request(app.server)
+                .get('/v1/answers/day/1/32')
+                .set('Authorization', authorization);
+            expect(
+                fetched.body.answers.find(
+                    (answer: {year: number}) => answer.year === 2025,
+                ),
+            ).toEqual({year: 2025, answer_text: ''});
+        },
+    );
 
     it('✔️ 200 empty content for a missing answer leaves another user’s answer intact', async () => {
         const res = await request(app.server)
@@ -176,7 +213,11 @@ describe('POST /answers/question/:questionId/year/:year', () => {
         const original = await request(app.server)
             .get('/v1/answers/day/1/32')
             .set('Authorization', `Bearer ${tokenFor(1)}`);
-        expect(original.body.answers.find((answer: {year: number}) => answer.year === 2025).answer_text).toBe('Fine');
+        expect(
+            original.body.answers.find(
+                (answer: {year: number}) => answer.year === 2025,
+            ).answer_text,
+        ).toBe('Fine');
     });
 
     it('✖️ 400 invalid params with empty content', async () => {
@@ -196,12 +237,16 @@ describe('POST /answers/question/:questionId/year/:year', () => {
     });
 
     it('✖️ 401 empty content while not connected', async () => {
-        const res = await request(app.server).post('/v1/answers/question/32/year/2025').send({content: ''});
+        const res = await request(app.server)
+            .post('/v1/answers/question/32/year/2025')
+            .send({content: ''});
         expect(res.statusCode).toBe(401);
     });
 
     it('✖️ 500 failed deletion', async () => {
-        const deletion = vi.spyOn(testPrisma.answers, 'deleteMany').mockRejectedValueOnce(new Error('Database error'));
+        const deletion = vi
+            .spyOn(testPrisma.answers, 'deleteMany')
+            .mockRejectedValueOnce(new Error('Database error'));
         const log = vi.spyOn(console, 'error').mockImplementation(() => {});
         try {
             const res = await request(app.server)
@@ -257,45 +302,88 @@ describe('GET /answers/day/:month/:day', () => {
     };
 
     beforeEach(() => {
-        resetTestDatabase({ users: [dayUser], questions: [dayQuestion], answers: [existingDayAnswer] });
+        resetTestDatabase({
+            users: [dayUser],
+            questions: [dayQuestion],
+            answers: [existingDayAnswer],
+        });
     });
 
     it('✔️ 200 read updated answer', async () => {
         const url = `/v1/answers/question/${dayQuestion.id}/year/2025`;
         const authorization = `Bearer ${tokenFor(1)}`;
 
-        const created = await request(app.server).post(url).set('Authorization', authorization).send({content: 'First'});
+        const created = await request(app.server)
+            .post(url)
+            .set('Authorization', authorization)
+            .send({content: 'First'});
         expect(created.statusCode).toBe(200);
-        const updated = await request(app.server).post(url).set('Authorization', authorization).send({content: 'Second'});
+        const updated = await request(app.server)
+            .post(url)
+            .set('Authorization', authorization)
+            .send({content: 'Second'});
         expect(updated.statusCode).toBe(200);
 
-        const fetched = await request(app.server).get(`/v1/answers/day/${month}/${day}`).set('Authorization', authorization);
+        const fetched = await request(app.server)
+            .get(`/v1/answers/day/${month}/${day}`)
+            .set('Authorization', authorization);
         expect(fetched.statusCode).toBe(200);
-        expect(fetched.body.answers.find((answer: {year: number}) => answer.year === 2025).answer_text).toBe('Second');
+        expect(
+            fetched.body.answers.find(
+                (answer: {year: number}) => answer.year === 2025,
+            ).answer_text,
+        ).toBe('Second');
     });
 
     it('✖️ 400 invalid date', async () => {
         const res = await request(app.server)
             .get('/v1/answers/day/ab/bc')
-            .set('Authorization', `Bearer ${app.jwt.sign({ userId: '1' })}`);
+            .set('Authorization', `Bearer ${app.jwt.sign({userId: '1'})}`);
         expect(res.statusCode).toBe(400);
     });
 
     it('✖️ 401 not connected', async () => {
-        const res = await request(app.server).get(`/v1/answers/day/${month}/${day}`);
+        const res = await request(app.server).get(
+            `/v1/answers/day/${month}/${day}`,
+        );
         expect(res.statusCode).toBe(401);
     });
 
     it('✔️ 200 connected', async () => {
-        const token = app.jwt.sign({ userId: '1' });
+        const token = app.jwt.sign({userId: '1'});
         const res = await request(app.server)
             .get(`/v1/answers/day/${month}/${day}`)
             .set('Authorization', `Bearer ${token}`);
         expect(res.statusCode).toBe(200);
         expect(res.body.answers).toHaveLength(currentYear - createdYear + 1);
-        expect(res.body.answers[0].isExisting).toBe(true);
+        expect(res.body.answers[0]).toEqual({
+            year: createdYear,
+            answer_text: 'Wonderful',
+        });
+        expect(res.body.answers[1]).toEqual({
+            year: createdYear + 1,
+            answer_text: '',
+        });
+    });
+
+    it('✔️ 200 reads answers from the signed-in user playlist by default', async () => {
+        resetTestDatabase({
+            users: [{...dayUser, default_playlist_id: 2}],
+            questions: [dayQuestion, {...dayQuestion, id: 2, playlist_id: 2}],
+            answers: [{...existingDayAnswer, question_id: 2}],
+        });
+        const authorization = `Bearer ${tokenFor(1)}`;
+        const res = await request(app.server)
+            .get(`/v1/answers/day/${month}/${day}`)
+            .set('Authorization', authorization);
+        expect(res.statusCode).toBe(200);
         expect(res.body.answers[0].answer_text).toBe('Wonderful');
-        expect(res.body.answers[1].isExisting).toBe(false);
+
+        const explicit = await request(app.server)
+            .get(`/v1/answers/day/${month}/${day}?playlist_id=1`)
+            .set('Authorization', authorization);
+        expect(explicit.statusCode).toBe(200);
+        expect(explicit.body.answers[0].answer_text).toBe('Wonderful');
     });
 
     it('fails rather than returning an unencrypted legacy answer', async () => {

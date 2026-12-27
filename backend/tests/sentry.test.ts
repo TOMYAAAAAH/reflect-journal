@@ -13,11 +13,27 @@ describe('Sentry privacy', () => {
         const event = {
             tags: {sensitive: 'true'},
             extra: {body: 'password'},
-            exception: {values: [{type: 'Error', value: 'private answer', stacktrace: {frames: [{filename: 'app.js'}]}}]},
+            exception: {
+                values: [
+                    {
+                        type: 'Error',
+                        value: 'private answer',
+                        stacktrace: {frames: [{filename: 'app.js'}]},
+                    },
+                ],
+            },
         };
         const result = options.beforeSend!(event, {});
         expect(result).toMatchObject({
-            exception: {values: [{type: 'Error', value: '[redacted]', stacktrace: {frames: [{filename: 'app.js'}]}}]},
+            exception: {
+                values: [
+                    {
+                        type: 'Error',
+                        value: '[redacted]',
+                        stacktrace: {frames: [{filename: 'app.js'}]},
+                    },
+                ],
+            },
         });
         expect(result).not.toHaveProperty('extra');
         expect(options.dataCollection?.httpBodies).toEqual([]);
@@ -26,20 +42,42 @@ describe('Sentry privacy', () => {
 
     it('marks login, registration and answer submissions as sensitive', async () => {
         const app = Fastify();
-        await app.register(async (routes) => {
-            const paths = ['/login', '/admin/login', '/register', '/answers/question/:questionId/year/:year', '/other'];
-            for (const path of paths) {
-                routes.post(path, async (request) => {
-                    captureServerError(new Error('failure'), request);
-                    return {};
-                });
-            }
-        }, {prefix: '/v1'});
+        await app.register(
+            async (routes) => {
+                const paths = [
+                    '/login',
+                    '/admin/login',
+                    '/register',
+                    '/answers/question/:questionId/year/:year',
+                    '/push/subscribe',
+                    '/other',
+                ];
+                for (const path of paths) {
+                    routes.post(path, async (request) => {
+                        captureServerError(new Error('failure'), request);
+                        return {};
+                    });
+                }
+            },
+            {prefix: '/v1'},
+        );
         try {
-            for (const path of ['/v1/login', '/v1/admin/login', '/v1/register', '/v1/answers/question/1/year/2026', '/v1/other']) {
+            for (const path of [
+                '/v1/login',
+                '/v1/admin/login',
+                '/v1/register',
+                '/v1/answers/question/1/year/2026',
+                '/v1/push/subscribe',
+                '/v1/other',
+            ]) {
                 await app.inject({method: 'POST', url: path});
             }
-            expect(vi.mocked(Sentry.captureException).mock.calls.map((call) => call[1])).toEqual([
+            expect(
+                vi
+                    .mocked(Sentry.captureException)
+                    .mock.calls.map((call) => call[1]),
+            ).toEqual([
+                {level: 'error', tags: {sensitive: 'true'}},
                 {level: 'error', tags: {sensitive: 'true'}},
                 {level: 'error', tags: {sensitive: 'true'}},
                 {level: 'error', tags: {sensitive: 'true'}},

@@ -4,6 +4,7 @@ export type TestUser = {
     password: string;
     name: string | null;
     is_admin?: boolean;
+    time_zone?: string | null;
     default_playlist_id: number;
     created_at: Date;
 };
@@ -32,14 +33,26 @@ type TestDatabase = {
     answers?: TestAnswer[];
 };
 
+type TestSubscription = {
+    id: number;
+    user_id: number;
+    endpoint: string;
+    endpoint_hash: string;
+    p256dh: string;
+    auth: string;
+    expires_at: Date | null;
+};
+
 let users: TestUser[] = [];
 let questions: TestQuestion[] = [];
 let answers: TestAnswer[] = [];
+let subscriptions: TestSubscription[] = [];
 
 export function resetTestDatabase(database: TestDatabase = {}) {
     users = database.users ?? [];
     questions = database.questions ?? [];
     answers = database.answers ?? [];
+    subscriptions = [];
 }
 
 class TestPrismaError extends Error {
@@ -116,7 +129,11 @@ export const testPrisma = {
                     ? user.id === where.id
                     : user.email === where.email,
             ) ?? null,
-        create: async ({data}: {data: {email: string; password: string}}) => {
+        create: async ({
+            data,
+        }: {
+            data: {email: string; password: string; time_zone?: string};
+        }) => {
             if (users.some((user) => user.email === data.email)) {
                 throw new TestPrismaError('P2002');
             }
@@ -129,11 +146,98 @@ export const testPrisma = {
                 is_admin: false,
                 default_playlist_id: 1,
                 created_at: new Date(),
+                time_zone: data.time_zone ?? null,
             };
             users.push(user);
             return user;
         },
+        update: async ({
+            where,
+            data,
+        }: {
+            where: {id: number};
+            data: {time_zone: string};
+        }) => {
+            const user = users.find((item) => item.id === where.id);
+            if (!user) throw new TestPrismaError('P2025');
+            Object.assign(user, data);
+            return user;
+        },
     },
+    push_subscriptions: {
+        findUnique: async ({where}: {where: {endpoint_hash: string}}) => {
+            const subscription = subscriptions.find(
+                (item) => item.endpoint_hash === where.endpoint_hash,
+            );
+            return subscription ? {...subscription} : null;
+        },
+        upsert: async ({
+            where,
+            create,
+            update,
+        }: {
+            where: {endpoint_hash: string};
+            create: Omit<TestSubscription, 'id'>;
+            update: Omit<TestSubscription, 'id' | 'endpoint_hash'>;
+        }) => {
+            const existing = subscriptions.find(
+                (item) => item.endpoint_hash === where.endpoint_hash,
+            );
+            if (existing) {
+                Object.assign(existing, update);
+                return existing;
+            }
+            const subscription = {
+                id: Math.max(0, ...subscriptions.map((item) => item.id)) + 1,
+                ...create,
+            };
+            subscriptions.push(subscription);
+            return subscription;
+        },
+        deleteMany: async ({
+            where,
+        }: {
+            where: {endpoint_hash: string; user_id: number};
+        }) => {
+            const count = subscriptions.length;
+            subscriptions = subscriptions.filter(
+                (item) =>
+                    item.endpoint_hash !== where.endpoint_hash ||
+                    item.user_id !== where.user_id,
+            );
+            return {count: count - subscriptions.length};
+        },
+    },
+    push_delivery_attempts: {
+        deleteMany: async (_args: {where: {subscription_id: number}}) => ({
+            count: 0,
+        }),
+    },
+    $transaction: async <T>(
+        operation: (tx: {
+            users: {
+                update: (args: {
+                    where: {id: number};
+                    data: {time_zone: string};
+                }) => Promise<TestUser>;
+            };
+            push_subscriptions: {
+                findUnique: (args: {
+                    where: {endpoint_hash: string};
+                }) => Promise<TestSubscription | null>;
+                upsert: (args: {
+                    where: {endpoint_hash: string};
+                    create: Omit<TestSubscription, 'id'>;
+                    update: Omit<TestSubscription, 'id' | 'endpoint_hash'>;
+                }) => Promise<TestSubscription>;
+            };
+            push_delivery_attempts: {
+                deleteMany: (args: {
+                    where: {subscription_id: number};
+                }) => Promise<{count: number}>;
+            };
+        }) => Promise<T>,
+    ): Promise<T> => operation(testPrisma),
     questions: {
         findUnique: async ({where}: {where: {id: number}}) =>
             questions.find((question) => question.id === where.id) ?? null,

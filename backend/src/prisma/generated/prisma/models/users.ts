@@ -43,6 +43,7 @@ export type UsersMinAggregateOutputType = {
   name: string | null
   is_admin: boolean | null
   default_playlist_id: number | null
+  time_zone: string | null
   created_at: Date | null
 }
 
@@ -53,6 +54,7 @@ export type UsersMaxAggregateOutputType = {
   name: string | null
   is_admin: boolean | null
   default_playlist_id: number | null
+  time_zone: string | null
   created_at: Date | null
 }
 
@@ -63,6 +65,7 @@ export type UsersCountAggregateOutputType = {
   name: number
   is_admin: number
   default_playlist_id: number
+  time_zone: number
   created_at: number
   _all: number
 }
@@ -85,6 +88,7 @@ export type UsersMinAggregateInputType = {
   name?: true
   is_admin?: true
   default_playlist_id?: true
+  time_zone?: true
   created_at?: true
 }
 
@@ -95,6 +99,7 @@ export type UsersMaxAggregateInputType = {
   name?: true
   is_admin?: true
   default_playlist_id?: true
+  time_zone?: true
   created_at?: true
 }
 
@@ -105,6 +110,7 @@ export type UsersCountAggregateInputType = {
   name?: true
   is_admin?: true
   default_playlist_id?: true
+  time_zone?: true
   created_at?: true
   _all?: true
 }
@@ -202,6 +208,7 @@ export type UsersGroupByOutputType = {
   name: string | null
   is_admin: boolean
   default_playlist_id: number
+  time_zone: string | null
   created_at: Date
   _count: UsersCountAggregateOutputType | null
   _avg: UsersAvgAggregateOutputType | null
@@ -235,8 +242,10 @@ export type usersWhereInput = {
   name?: Prisma.StringNullableFilter<"users"> | string | null
   is_admin?: Prisma.BoolFilter<"users"> | boolean
   default_playlist_id?: Prisma.IntFilter<"users"> | number
+  time_zone?: Prisma.StringNullableFilter<"users"> | string | null
   created_at?: Prisma.DateTimeFilter<"users"> | Date | string
   answers?: Prisma.AnswersListRelationFilter
+  push_subscriptions?: Prisma.Push_subscriptionsListRelationFilter
 }
 
 export type usersOrderByWithRelationInput = {
@@ -246,8 +255,10 @@ export type usersOrderByWithRelationInput = {
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   is_admin?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
+  time_zone?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   answers?: Prisma.answersOrderByRelationAggregateInput
+  push_subscriptions?: Prisma.push_subscriptionsOrderByRelationAggregateInput
   _relevance?: Prisma.usersOrderByRelevanceInput
 }
 
@@ -261,8 +272,10 @@ export type usersWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringNullableFilter<"users"> | string | null
   is_admin?: Prisma.BoolFilter<"users"> | boolean
   default_playlist_id?: Prisma.IntFilter<"users"> | number
+  time_zone?: Prisma.StringNullableFilter<"users"> | string | null
   created_at?: Prisma.DateTimeFilter<"users"> | Date | string
   answers?: Prisma.AnswersListRelationFilter
+  push_subscriptions?: Prisma.Push_subscriptionsListRelationFilter
 }, "id" | "email">
 
 export type usersOrderByWithAggregationInput = {
@@ -272,6 +285,7 @@ export type usersOrderByWithAggregationInput = {
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   is_admin?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
+  time_zone?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   _count?: Prisma.usersCountOrderByAggregateInput
   _avg?: Prisma.usersAvgOrderByAggregateInput
@@ -290,6 +304,7 @@ export type usersScalarWhereWithAggregatesInput = {
   name?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
   is_admin?: Prisma.BoolWithAggregatesFilter<"users"> | boolean
   default_playlist_id?: Prisma.IntWithAggregatesFilter<"users"> | number
+  time_zone?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"users"> | Date | string
 }
 
@@ -299,8 +314,10 @@ export type usersCreateInput = {
   name?: string | null
   is_admin?: boolean
   default_playlist_id?: number
+  time_zone?: string | null
   created_at?: Date | string
   answers?: Prisma.answersCreateNestedManyWithoutUsersInput
+  push_subscriptions?: Prisma.push_subscriptionsCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateInput = {
@@ -310,8 +327,10 @@ export type usersUncheckedCreateInput = {
   name?: string | null
   is_admin?: boolean
   default_playlist_id?: number
+  time_zone?: string | null
   created_at?: Date | string
   answers?: Prisma.answersUncheckedCreateNestedManyWithoutUsersInput
+  push_subscriptions?: Prisma.push_subscriptionsUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersUpdateInput = {
@@ -320,8 +339,10 @@ export type usersUpdateInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
+  time_zone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   answers?: Prisma.answersUpdateManyWithoutUsersNestedInput
+  push_subscriptions?: Prisma.push_subscriptionsUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateInput = {
@@ -331,8 +352,10 @@ export type usersUncheckedUpdateInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
+  time_zone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   answers?: Prisma.answersUncheckedUpdateManyWithoutUsersNestedInput
+  push_subscriptions?: Prisma.push_subscriptionsUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type usersCreateManyInput = {
@@ -342,6 +365,7 @@ export type usersCreateManyInput = {
   name?: string | null
   is_admin?: boolean
   default_playlist_id?: number
+  time_zone?: string | null
   created_at?: Date | string
 }
 
@@ -351,6 +375,7 @@ export type usersUpdateManyMutationInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
+  time_zone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -361,6 +386,7 @@ export type usersUncheckedUpdateManyInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
+  time_zone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -382,6 +408,7 @@ export type usersCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   is_admin?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
+  time_zone?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -397,6 +424,7 @@ export type usersMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   is_admin?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
+  time_zone?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -407,6 +435,7 @@ export type usersMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   is_admin?: Prisma.SortOrder
   default_playlist_id?: Prisma.SortOrder
+  time_zone?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -437,13 +466,29 @@ export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
 
+export type usersCreateNestedOneWithoutPush_subscriptionsInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutPush_subscriptionsInput, Prisma.usersUncheckedCreateWithoutPush_subscriptionsInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutPush_subscriptionsInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersUpdateOneRequiredWithoutPush_subscriptionsNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutPush_subscriptionsInput, Prisma.usersUncheckedCreateWithoutPush_subscriptionsInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutPush_subscriptionsInput
+  upsert?: Prisma.usersUpsertWithoutPush_subscriptionsInput
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutPush_subscriptionsInput, Prisma.usersUpdateWithoutPush_subscriptionsInput>, Prisma.usersUncheckedUpdateWithoutPush_subscriptionsInput>
+}
+
 export type usersCreateWithoutAnswersInput = {
   email: string
   password: string
   name?: string | null
   is_admin?: boolean
   default_playlist_id?: number
+  time_zone?: string | null
   created_at?: Date | string
+  push_subscriptions?: Prisma.push_subscriptionsCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateWithoutAnswersInput = {
@@ -453,7 +498,9 @@ export type usersUncheckedCreateWithoutAnswersInput = {
   name?: string | null
   is_admin?: boolean
   default_playlist_id?: number
+  time_zone?: string | null
   created_at?: Date | string
+  push_subscriptions?: Prisma.push_subscriptionsUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersCreateOrConnectWithoutAnswersInput = {
@@ -478,7 +525,9 @@ export type usersUpdateWithoutAnswersInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
+  time_zone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  push_subscriptions?: Prisma.push_subscriptionsUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateWithoutAnswersInput = {
@@ -488,7 +537,71 @@ export type usersUncheckedUpdateWithoutAnswersInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
+  time_zone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  push_subscriptions?: Prisma.push_subscriptionsUncheckedUpdateManyWithoutUsersNestedInput
+}
+
+export type usersCreateWithoutPush_subscriptionsInput = {
+  email: string
+  password: string
+  name?: string | null
+  is_admin?: boolean
+  default_playlist_id?: number
+  time_zone?: string | null
+  created_at?: Date | string
+  answers?: Prisma.answersCreateNestedManyWithoutUsersInput
+}
+
+export type usersUncheckedCreateWithoutPush_subscriptionsInput = {
+  id?: number
+  email: string
+  password: string
+  name?: string | null
+  is_admin?: boolean
+  default_playlist_id?: number
+  time_zone?: string | null
+  created_at?: Date | string
+  answers?: Prisma.answersUncheckedCreateNestedManyWithoutUsersInput
+}
+
+export type usersCreateOrConnectWithoutPush_subscriptionsInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutPush_subscriptionsInput, Prisma.usersUncheckedCreateWithoutPush_subscriptionsInput>
+}
+
+export type usersUpsertWithoutPush_subscriptionsInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutPush_subscriptionsInput, Prisma.usersUncheckedUpdateWithoutPush_subscriptionsInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutPush_subscriptionsInput, Prisma.usersUncheckedCreateWithoutPush_subscriptionsInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutPush_subscriptionsInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutPush_subscriptionsInput, Prisma.usersUncheckedUpdateWithoutPush_subscriptionsInput>
+}
+
+export type usersUpdateWithoutPush_subscriptionsInput = {
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
+  time_zone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  answers?: Prisma.answersUpdateManyWithoutUsersNestedInput
+}
+
+export type usersUncheckedUpdateWithoutPush_subscriptionsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  is_admin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  default_playlist_id?: Prisma.IntFieldUpdateOperationsInput | number
+  time_zone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  answers?: Prisma.answersUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 
@@ -498,10 +611,12 @@ export type usersUncheckedUpdateWithoutAnswersInput = {
 
 export type UsersCountOutputType = {
   answers: number
+  push_subscriptions: number
 }
 
 export type UsersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   answers?: boolean | UsersCountOutputTypeCountAnswersArgs
+  push_subscriptions?: boolean | UsersCountOutputTypeCountPush_subscriptionsArgs
 }
 
 /**
@@ -521,6 +636,13 @@ export type UsersCountOutputTypeCountAnswersArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.answersWhereInput
 }
 
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountPush_subscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.push_subscriptionsWhereInput
+}
+
 
 export type usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -529,8 +651,10 @@ export type usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   name?: boolean
   is_admin?: boolean
   default_playlist_id?: boolean
+  time_zone?: boolean
   created_at?: boolean
   answers?: boolean | Prisma.users$answersArgs<ExtArgs>
+  push_subscriptions?: boolean | Prisma.users$push_subscriptionsArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["users"]>
 
@@ -543,12 +667,14 @@ export type usersSelectScalar = {
   name?: boolean
   is_admin?: boolean
   default_playlist_id?: boolean
+  time_zone?: boolean
   created_at?: boolean
 }
 
-export type usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password" | "name" | "is_admin" | "default_playlist_id" | "created_at", ExtArgs["result"]["users"]>
+export type usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password" | "name" | "is_admin" | "default_playlist_id" | "time_zone" | "created_at", ExtArgs["result"]["users"]>
 export type usersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   answers?: boolean | Prisma.users$answersArgs<ExtArgs>
+  push_subscriptions?: boolean | Prisma.users$push_subscriptionsArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -556,6 +682,7 @@ export type $usersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name: "users"
   objects: {
     answers: Prisma.$answersPayload<ExtArgs>[]
+    push_subscriptions: Prisma.$push_subscriptionsPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -564,6 +691,7 @@ export type $usersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     name: string | null
     is_admin: boolean
     default_playlist_id: number
+    time_zone: string | null
     created_at: Date
   }, ExtArgs["result"]["users"]>
   composites: {}
@@ -906,6 +1034,7 @@ readonly fields: usersFieldRefs;
 export interface Prisma__usersClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   answers<T extends Prisma.users$answersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$answersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$answersPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  push_subscriptions<T extends Prisma.users$push_subscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$push_subscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$push_subscriptionsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -941,6 +1070,7 @@ export interface usersFieldRefs {
   readonly name: Prisma.FieldRef<"users", 'String'>
   readonly is_admin: Prisma.FieldRef<"users", 'Boolean'>
   readonly default_playlist_id: Prisma.FieldRef<"users", 'Int'>
+  readonly time_zone: Prisma.FieldRef<"users", 'String'>
   readonly created_at: Prisma.FieldRef<"users", 'DateTime'>
 }
     
@@ -1311,6 +1441,30 @@ export type users$answersArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.AnswersScalarFieldEnum | Prisma.AnswersScalarFieldEnum[]
+}
+
+/**
+ * users.push_subscriptions
+ */
+export type users$push_subscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the push_subscriptions
+   */
+  select?: Prisma.push_subscriptionsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the push_subscriptions
+   */
+  omit?: Prisma.push_subscriptionsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.push_subscriptionsInclude<ExtArgs> | null
+  where?: Prisma.push_subscriptionsWhereInput
+  orderBy?: Prisma.push_subscriptionsOrderByWithRelationInput | Prisma.push_subscriptionsOrderByWithRelationInput[]
+  cursor?: Prisma.push_subscriptionsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Push_subscriptionsScalarFieldEnum | Prisma.Push_subscriptionsScalarFieldEnum[]
 }
 
 /**

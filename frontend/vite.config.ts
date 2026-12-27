@@ -15,6 +15,7 @@ const contentSecurityPolicy = [
     "script-src 'self'",
     "style-src 'self'",
     "style-src-attr 'unsafe-inline'",
+    "worker-src 'self'",
     'upgrade-insecure-requests',
 ].join('; ');
 
