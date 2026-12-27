@@ -61,7 +61,12 @@ export default function Calendar() {
             day < daysInMonth && day % 7 !== 0 && isDayFilled(month, day + 1);
         const hasAbove = day > 7 && isDayFilled(month, day - 7);
         const hasBelow = day + 7 <= daysInMonth && isDayFilled(month, day + 7);
-        const classes = ['bg-primary-1', 'text-primary-7'];
+        const classes = [
+            'bg-primary-1',
+            'text-primary-7',
+            'transition-background-color',
+            'duration-200',
+        ];
 
         if (!hasAbove && !hasLeft)
             classes.push('rounded-tl-md month:rounded-tl-2xl');
@@ -76,7 +81,11 @@ export default function Calendar() {
     }
 
     function navigateToMonth(month: number) {
-        navigate(`/month#${month}`, {viewTransition: true});
+        navigate(`/month#${month}`, {
+            viewTransition: !window.matchMedia(
+                '(prefers-reduced-motion: reduce)',
+            ).matches,
+        });
     }
 
     useEffect(() => {

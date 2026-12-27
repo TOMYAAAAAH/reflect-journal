@@ -27,7 +27,14 @@ export default function CalendarHeader() {
     }
 
     function navigateBack() {
-        navigate(backUrl, {replace: true, viewTransition: true});
+        const isYearMonthNavigation = pathname.startsWith('/month');
+        const prefersReducedMotion = window.matchMedia(
+            '(prefers-reduced-motion: reduce)',
+        ).matches;
+        navigate(backUrl, {
+            replace: true,
+            viewTransition: !isYearMonthNavigation || !prefersReducedMotion,
+        });
     }
 
     return (
