@@ -13,6 +13,8 @@ vi.mock('@tanstack/react-query', () => ({
         queryKey[0] === 'question' ? state.question : state.answers,
 }));
 vi.mock('react-router-dom', () => ({
+    useLocation: () => ({state: null}),
+    useNavigationType: () => 'POP',
     useParams: () => ({paramMonth: '3', paramDay: '12'}),
 }));
 vi.mock('../src/hooks/useDayContext.ts', () => ({
