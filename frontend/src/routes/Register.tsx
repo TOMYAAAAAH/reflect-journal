@@ -10,6 +10,7 @@ import {isValidEmail} from '../services/email.ts';
 import {getPasswordRules} from '../services/password.ts';
 import {showToast, ToastSeverity} from '../services/toast.ts';
 import {showRequestError} from '../services/requestErrors.ts';
+import {getTimeZone} from '../services/pushSubscriptions.ts';
 
 export default function Register() {
     const [email, setEmail] = useState('');
@@ -33,7 +34,7 @@ export default function Register() {
         mutationFn: (user: {email: string; password: string}) =>
             api('/register', {
                 method: 'POST',
-                body: JSON.stringify(user),
+                body: JSON.stringify({...user, timeZone: getTimeZone()}),
             }),
         onSuccess: (data: {token: string}) => {
             login(data.token);

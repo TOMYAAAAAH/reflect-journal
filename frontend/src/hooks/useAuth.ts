@@ -1,18 +1,25 @@
-import {useQuery, useQueryClient} from "@tanstack/react-query";
-import {api} from "../api/client.ts";
-import type {User} from "../types/User.ts";
-import {showToast, ToastSeverity} from "../services/toast.ts";
+import {useQuery, useQueryClient} from '@tanstack/react-query';
+import {api} from '../api/client.ts';
+import type {User} from '../types/User.ts';
+import {showToast, ToastSeverity} from '../services/toast.ts';
+import {removePushForLogout} from '../services/pushSubscriptions.ts';
 
 type UserDto = {
-    user: User
-}
+    user: User;
+};
 
 async function fetchMe(): Promise<UserDto> {
-    return api("/me");
+    return api('/me');
 }
 
 export function handleAuthError(error: unknown): boolean {
-    if (typeof error !== 'object' || error === null || !('status' in error) || error.status !== 401) return false;
+    if (
+        typeof error !== 'object' ||
+        error === null ||
+        !('status' in error) ||
+        error.status !== 401
+    )
+        return false;
     showToast({
         title: 'Session expirée',
         label: 'Connectez-vous à nouveau pour accéder à votre compte.',
@@ -22,16 +29,16 @@ export function handleAuthError(error: unknown): boolean {
 }
 
 export function useAuth() {
-
     const qc = useQueryClient();
 
-    const token = typeof window !== "undefined"
-        ? window.localStorage.getItem("token")
-        : null;
+    const token =
+        typeof window !== 'undefined'
+            ? window.localStorage.getItem('token')
+            : null;
     const hasToken = !!token;
 
     const query = useQuery({
-        queryKey: ["me"],
+        queryKey: ['me'],
         queryFn: fetchMe,
         meta: {handleError: handleAuthError},
         staleTime: 5 * 60 * 1000, // cache for 5 min
@@ -40,18 +47,23 @@ export function useAuth() {
         enabled: hasToken, // hook always runs, query only runs if token exists
     });
 
-    const logout = () => {
+    const logout = async () => {
+        await removePushForLogout();
         localStorage.removeItem('token');
-        qc.removeQueries({queryKey: ["me"]});
-        qc.removeQueries({queryKey: ["answers"]});
-        qc.removeQueries({queryKey: ["calendar"]});
-    }
+        qc.removeQueries({queryKey: ['me']});
+        qc.removeQueries({queryKey: ['answers']});
+        qc.removeQueries({queryKey: ['calendar']});
+    };
 
     const login = (token: string) => {
         localStorage.setItem('token', token);
-        qc.invalidateQueries({queryKey: ["me"]});
-    }
+        qc.invalidateQueries({queryKey: ['me']});
+    };
 
-    return {isAuthenticated: hasToken && !!query.data, isLoading: query.isLoading, logout, login}
-
+    return {
+        isAuthenticated: hasToken && !!query.data,
+        isLoading: query.isLoading,
+        logout,
+        login,
+    };
 }

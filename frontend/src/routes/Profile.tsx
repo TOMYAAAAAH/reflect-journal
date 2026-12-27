@@ -6,6 +6,8 @@ import {Check, LogOut} from 'lucide-react';
 import Button from '../components/buttons/Button.tsx';
 import BasicHeader from '../components/BasicHeader.tsx';
 import NotificationPermission from '../components/NotificationPermission.tsx';
+import {useState} from 'react';
+import {showToast, ToastSeverity} from '../services/toast.ts';
 
 const accountDateFormatter = new Intl.DateTimeFormat('fr-FR', {
     dateStyle: 'long',
@@ -15,10 +17,25 @@ export default function Profile() {
     const {data, isLoading} = useUser();
     const {logout, isAuthenticated, isLoading: isAuthLoading} = useAuth();
     const navigate = useNavigate();
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const [isSubscribing, setIsSubscribing] = useState(false);
+    const [notificationVersion, setNotificationVersion] = useState(0);
 
-    const disconnect = () => {
-        logout();
-        navigate('/');
+    const disconnect = async () => {
+        setIsLoggingOut(true);
+        try {
+            await logout();
+            navigate('/');
+        } catch {
+            setNotificationVersion((version) => version + 1);
+            showToast({
+                title: 'Déconnexion impossible',
+                label: 'Impossible de supprimer les notifications de cet appareil. Vérifiez votre connexion et réessayez.',
+                severity: ToastSeverity.Warning,
+            });
+        } finally {
+            setIsLoggingOut(false);
+        }
     };
 
     function formatCreatedAt(input: string | undefined) {
@@ -46,7 +63,12 @@ export default function Profile() {
             <div className={'flex items-center justify-between w-full'}>
                 <p>Notifications</p>
             </div>
-            {isAuthenticated && <NotificationPermission />}
+            {isAuthenticated && (
+                <NotificationPermission
+                    key={notificationVersion}
+                    onBusyChange={setIsSubscribing}
+                />
+            )}
 
             <h2 className={'text-3xl mb-3 mt-6'}>App</h2>
             {/*<Button asChild label="Revoir la bienvenue" variant="quiet"><Link to="/welcome"/></Button>*/}
@@ -83,6 +105,7 @@ export default function Profile() {
                         label="Me déconnecter"
                         variant="dangerQuiet"
                         onClick={disconnect}
+                        disabled={isLoggingOut || isSubscribing}
                         icon={LogOut}
                     />
                 </>

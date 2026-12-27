@@ -56,14 +56,14 @@ and JWTs for users 1 and 3. Use a separate test database, never production data.
 The Prisma runtime currently uses the default database port; `DB_PORT` is used by
 the separate MySQL connector.
 
-## Web Push preparation
+## Web Push setup
 
-The profile can request browser notification permission, but reminders are not
-active yet. Permission does not create a subscription. Time-zone capture,
-subscription management, delivery, and logout cleanup are not implemented yet.
+The profile can subscribe a device, but reminders are not active yet: the
+delivery scheduler and notification display are not implemented.
 
 For an existing database, back it up and apply `docs/add-web-push-tables.sql`
-once using your MySQL/MariaDB administration tool. The script adds the nullable
+once using your MySQL/MariaDB administration tool **before deploying the new
+backend**. The script adds the nullable
 user time zone and two empty push tables; it does not change existing answers.
 For a new database, use the Prisma schema instead; do not also apply the script
 to a database already created from that schema. The time zone will be shared by
@@ -71,3 +71,31 @@ all devices, so a later login from another time zone will affect every device.
 The subscription endpoint hash is the lowercase SHA-256 hex digest of the
 UTF-8 endpoint, for unique lookup without indexing the full URL. The delivery
 attempt table reserves one record per subscription and local date.
+
+Generate one VAPID key pair with `npx web-push generate-vapid-keys`. Set
+`VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` in `backend/.env` locally and in
+the backend hosting environment in production, then restart the backend. The
+private key is not used until delivery is implemented; never commit or share it.
+Keep the same pair across restarts and deployments. The authenticated public-key
+API exposes only the public key to the browser.
+In production, apply the database change first, configure and deploy the
+backend, then deploy the frontend.
+
+Test subscriptions on HTTPS or localhost. Log in and enable notifications from
+the profile. Logging out removes the device subscription; if removal fails,
+the user remains signed in and can retry. Login, registration, and enabling
+update the shared user time zone, so logging in from another zone changes the
+schedule for all devices.
+
+Before deploying the future sender, validate push destinations against server-side
+request forgery (including redirects and DNS resolution). HTTPS alone is not a
+sufficient destination check.
+
+After delivery is implemented, verify on physical devices:
+
+- On a supported iOS device, use the app installed to the Home Screen, grant
+  permission, leave it offline through the scheduled time, and confirm delivery
+  before the local day ends; tap to open the app.
+- On Android, grant permission and repeat the offline-delivery and tap checks.
+- On both devices, confirm answered questions do not notify and logout stops
+  future reminders. Repeat around daylight-saving changes when practical.
