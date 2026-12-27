@@ -125,7 +125,7 @@ test('registers the device and captures its time zone', async ({page}) => {
     const state = await openProfile(page);
     await page.getByRole('button', {name: 'Activer les notifications'}).click();
     await expect(page.getByRole('status')).toHaveText(
-        'Cet appareil est inscrit. Les rappels ne sont pas encore actifs.',
+        'Les notifications sont activées sur cet appareil.',
     );
     expect(state.getSavedBody()).toMatchObject({
         endpoint: 'https://push.example.com/device',
@@ -135,7 +135,7 @@ test('registers the device and captures its time zone', async ({page}) => {
     });
     await page.reload();
     await expect(page.getByRole('status')).toContainText(
-        'Cet appareil est inscrit',
+        'Les notifications sont activées',
     );
 });
 
@@ -181,7 +181,7 @@ test('keeps the user signed in if removal fails, then logs out on retry', async 
         removalFailure: true,
     });
     await expect(page.getByRole('status')).toContainText(
-        'Cet appareil est inscrit',
+        'Les notifications sont activées',
     );
     await page.getByRole('button', {name: 'Me déconnecter'}).click();
     await expect(page.getByRole('alert')).toContainText(
@@ -221,7 +221,7 @@ test('requires enabling again after logout and a new login', async ({page}) => {
     await openProfile(page);
     await page.getByRole('button', {name: 'Activer les notifications'}).click();
     await expect(page.getByRole('status')).toContainText(
-        'Cet appareil est inscrit',
+        'Les notifications sont activées',
     );
     await page.getByRole('button', {name: 'Me déconnecter'}).click();
     await expect

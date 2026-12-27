@@ -23,7 +23,7 @@ const user: TestUser = {
     created_at: new Date('2024-01-01T00:00:00Z'),
 };
 const subscription = {
-    endpoint: 'https://push.example.com/subscription/one',
+    endpoint: 'https://fcm.googleapis.com/fcm/send/subscription-one',
     expirationTime: null,
     keys: {
         p256dh: Buffer.concat([Buffer.from([4]), Buffer.alloc(64)]).toString(
@@ -133,6 +133,7 @@ describe('Push subscriptions', () => {
         const token = app.jwt.sign({userId: '1'});
         for (const body of [
             {...subscription, endpoint: 'http://example.com'},
+            {...subscription, endpoint: 'https://untrusted.example.com/push'},
             {...subscription, keys: {...subscription.keys, auth: 'invalid'}},
             {...subscription, timeZone: '+02:00'},
             {...subscription, expirationTime: -1},

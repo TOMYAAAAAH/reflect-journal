@@ -17,9 +17,9 @@ function statusMessage(status: Status): string {
         case 'error':
             return "Impossible de préparer ou d'activer les notifications. Vérifiez votre connexion et réessayez.";
         case 'enabled':
-            return 'Cet appareil est inscrit. Les rappels ne sont pas encore actifs.';
+            return 'Les notifications sont activées sur cet appareil.';
         case 'ready':
-            return 'Les rappels ne sont pas encore disponibles, même après inscription.';
+            return 'Recevez la question du jour vers 18 h si vous n’y avez pas répondu.';
     }
 }
 

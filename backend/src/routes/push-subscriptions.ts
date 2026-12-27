@@ -4,6 +4,7 @@ import {getUserIdFromToken} from '../helper/getUserIdFromToken';
 import {isValidTimeZone} from '../helper/validateTimeZone';
 import {prisma} from '../prisma/prisma';
 import {captureServerError} from '../helper/captureServerError';
+import {isAllowedPushEndpoint} from '../services/pushDestination';
 
 function endpointHash(endpoint: unknown): string | null {
     if (typeof endpoint !== 'string' || endpoint.length > 4096) return null;
@@ -109,6 +110,9 @@ export default async function pushSubscriptionRoutes(fastify: FastifyInstance) {
                     expirationTime > 253402300799999))
         ) {
             return reply.status(400).send({error: 'Invalid subscription'});
+        }
+        if (!isAllowedPushEndpoint(body.endpoint)) {
+            return reply.status(400).send({error: 'Unsupported push service'});
         }
         const userId = await getUserIdFromToken(request);
         const {endpoint, timeZone} = body;
