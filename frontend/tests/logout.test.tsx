@@ -11,7 +11,11 @@ function renderAuth() {
         auth = useAuth();
         return null;
     }
-    renderToStaticMarkup(<QueryClientProvider client={queryClient}><Auth/></QueryClientProvider>);
+    renderToStaticMarkup(
+        <QueryClientProvider client={queryClient}>
+            <Auth />
+        </QueryClientProvider>,
+    );
     if (!auth) throw new Error('Auth hook was not rendered');
     return auth;
 }
@@ -23,7 +27,7 @@ describe('logout', () => {
         vi.unstubAllGlobals();
     });
 
-    it('clears active private queries without refetching or showing a toast', async () => {
+    it('clears private and question queries without refetching or showing a toast', async () => {
         const storage = new Map([['token', 'token']]);
         const localStorage = {
             getItem: (key: string) => storage.get(key) ?? null,
@@ -32,9 +36,18 @@ describe('logout', () => {
         vi.stubGlobal('localStorage', localStorage);
         vi.stubGlobal('window', {localStorage});
 
-        const fetchPrivate = vi.fn(() => Promise.reject(Object.assign(new Error('Unauthorized'), {status: 401})));
-        const keys = [['me'], ['answers', 3, 12], ['calendar', 2026]];
-        const unsubscribe = keys.map(queryKey => {
+        const fetchPrivate = vi.fn(() =>
+            Promise.reject(
+                Object.assign(new Error('Unauthorized'), {status: 401}),
+            ),
+        );
+        const keys = [
+            ['me'],
+            ['answers', 3, 12],
+            ['calendar', 2026],
+            ['question', 3, 12, true],
+        ];
+        const unsubscribe = keys.map((queryKey) => {
             queryClient.setQueryData(queryKey, {private: true});
             const observer = new QueryObserver(queryClient, {
                 queryKey,
@@ -45,20 +58,23 @@ describe('logout', () => {
             });
             return observer.subscribe(() => {});
         });
-        queryClient.setQueryData(['question', 3, 12], {public: true});
+        queryClient.setQueryData(['question', 3, 12, false], {public: true});
 
         const auth = renderAuth();
         expect(auth.isAuthenticated).toBe(true);
-        auth.logout();
-        await new Promise(resolve => setTimeout(resolve, 0));
+        await auth.logout();
+        await new Promise((resolve) => setTimeout(resolve, 0));
 
         expect(storage.has('token')).toBe(false);
         expect(fetchPrivate).not.toHaveBeenCalled();
         expect(getToast()).toBeNull();
-        for (const key of keys) expect(queryClient.getQueryData(key)).toBeUndefined();
-        expect(queryClient.getQueryData(['question', 3, 12])).toEqual({public: true});
+        for (const key of keys)
+            expect(queryClient.getQueryData(key)).toBeUndefined();
+        expect(
+            queryClient.getQueryData(['question', 3, 12, false]),
+        ).toBeUndefined();
         expect(renderAuth().isAuthenticated).toBe(false);
-        unsubscribe.forEach(unsubscribe => unsubscribe());
+        unsubscribe.forEach((unsubscribe) => unsubscribe());
     });
 
     it('ignores a private request that fails after logout', async () => {
@@ -70,18 +86,25 @@ describe('logout', () => {
         vi.stubGlobal('localStorage', localStorage);
         vi.stubGlobal('window', {localStorage});
 
-        let rejectRequest: (error: Error) => void = () => { throw new Error('Request was not started'); };
-        const pending = queryClient.fetchQuery({
-            queryKey: ['me'],
-            queryFn: () => new Promise((_resolve, reject) => { rejectRequest = reject; }),
-            meta: {handleError: handleAuthError},
-            retry: false,
-        }).catch(() => {});
+        let rejectRequest: (error: Error) => void = () => {
+            throw new Error('Request was not started');
+        };
+        const pending = queryClient
+            .fetchQuery({
+                queryKey: ['me'],
+                queryFn: () =>
+                    new Promise((_resolve, reject) => {
+                        rejectRequest = reject;
+                    }),
+                meta: {handleError: handleAuthError},
+                retry: false,
+            })
+            .catch(() => {});
 
         renderAuth().logout();
         rejectRequest(Object.assign(new Error('Unauthorized'), {status: 401}));
         await pending;
-        await new Promise(resolve => setTimeout(resolve, 0));
+        await new Promise((resolve) => setTimeout(resolve, 0));
 
         expect(getToast()).toBeNull();
         expect(queryClient.getQueryData(['me'])).toBeUndefined();
