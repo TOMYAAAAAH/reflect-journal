@@ -5,6 +5,7 @@ import {useNavigate} from 'react-router-dom';
 import {Check, LogOut} from 'lucide-react';
 import Button from '../components/buttons/Button.tsx';
 import BasicHeader from '../components/BasicHeader.tsx';
+import NotificationPermission from '../components/NotificationPermission.tsx';
 
 const accountDateFormatter = new Intl.DateTimeFormat('fr-FR', {
     dateStyle: 'long',
@@ -45,6 +46,7 @@ export default function Profile() {
             <div className={'flex items-center justify-between w-full'}>
                 <p>Notifications</p>
             </div>
+            {isAuthenticated && <NotificationPermission />}
 
             <h2 className={'text-3xl mb-3 mt-6'}>App</h2>
             {/*<Button asChild label="Revoir la bienvenue" variant="quiet"><Link to="/welcome"/></Button>*/}

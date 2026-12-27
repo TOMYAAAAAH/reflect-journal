@@ -53,7 +53,9 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   answers: 'answers',
   questions: 'questions',
-  users: 'users'
+  users: 'users',
+  push_subscriptions: 'push_subscriptions',
+  push_delivery_attempts: 'push_delivery_attempts'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -103,10 +105,38 @@ export const UsersScalarFieldEnum = {
   name: 'name',
   is_admin: 'is_admin',
   default_playlist_id: 'default_playlist_id',
+  time_zone: 'time_zone',
   created_at: 'created_at'
 } as const
 
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
+
+
+export const Push_subscriptionsScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  endpoint: 'endpoint',
+  endpoint_hash: 'endpoint_hash',
+  p256dh: 'p256dh',
+  auth: 'auth',
+  expires_at: 'expires_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type Push_subscriptionsScalarFieldEnum = (typeof Push_subscriptionsScalarFieldEnum)[keyof typeof Push_subscriptionsScalarFieldEnum]
+
+
+export const Push_delivery_attemptsScalarFieldEnum = {
+  id: 'id',
+  subscription_id: 'subscription_id',
+  local_date: 'local_date',
+  status: 'status',
+  claimed_at: 'claimed_at',
+  sent_at: 'sent_at'
+} as const
+
+export type Push_delivery_attemptsScalarFieldEnum = (typeof Push_delivery_attemptsScalarFieldEnum)[keyof typeof Push_delivery_attemptsScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -142,8 +172,26 @@ export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 export const usersOrderByRelevanceFieldEnum = {
   email: 'email',
   password: 'password',
-  name: 'name'
+  name: 'name',
+  time_zone: 'time_zone'
 } as const
 
 export type usersOrderByRelevanceFieldEnum = (typeof usersOrderByRelevanceFieldEnum)[keyof typeof usersOrderByRelevanceFieldEnum]
+
+
+export const push_subscriptionsOrderByRelevanceFieldEnum = {
+  endpoint: 'endpoint',
+  endpoint_hash: 'endpoint_hash',
+  p256dh: 'p256dh',
+  auth: 'auth'
+} as const
+
+export type push_subscriptionsOrderByRelevanceFieldEnum = (typeof push_subscriptionsOrderByRelevanceFieldEnum)[keyof typeof push_subscriptionsOrderByRelevanceFieldEnum]
+
+
+export const push_delivery_attemptsOrderByRelevanceFieldEnum = {
+  status: 'status'
+} as const
+
+export type push_delivery_attemptsOrderByRelevanceFieldEnum = (typeof push_delivery_attemptsOrderByRelevanceFieldEnum)[keyof typeof push_delivery_attemptsOrderByRelevanceFieldEnum]
 

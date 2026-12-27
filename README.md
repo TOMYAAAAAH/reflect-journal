@@ -55,3 +55,19 @@ The current backend tests modify database records and require existing test data
 and JWTs for users 1 and 3. Use a separate test database, never production data.
 The Prisma runtime currently uses the default database port; `DB_PORT` is used by
 the separate MySQL connector.
+
+## Web Push preparation
+
+The profile can request browser notification permission, but reminders are not
+active yet. Permission does not create a subscription. Time-zone capture,
+subscription management, delivery, and logout cleanup are not implemented yet.
+
+For an existing database, back it up and apply `docs/add-web-push-tables.sql`
+once using your MySQL/MariaDB administration tool. The script adds the nullable
+user time zone and two empty push tables; it does not change existing answers.
+For a new database, use the Prisma schema instead; do not also apply the script
+to a database already created from that schema. The time zone will be shared by
+all devices, so a later login from another time zone will affect every device.
+The subscription endpoint hash is the lowercase SHA-256 hex digest of the
+UTF-8 endpoint, for unique lookup without indexing the full URL. The delivery
+attempt table reserves one record per subscription and local date.

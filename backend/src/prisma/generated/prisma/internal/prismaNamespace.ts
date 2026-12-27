@@ -399,7 +399,9 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   answers: 'answers',
   questions: 'questions',
-  users: 'users'
+  users: 'users',
+  push_subscriptions: 'push_subscriptions',
+  push_delivery_attempts: 'push_delivery_attempts'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -415,7 +417,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "answers" | "questions" | "users"
+    modelProps: "answers" | "questions" | "users" | "push_subscriptions" | "push_delivery_attempts"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -617,6 +619,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    push_subscriptions: {
+      payload: Prisma.$push_subscriptionsPayload<ExtArgs>
+      fields: Prisma.push_subscriptionsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.push_subscriptionsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_subscriptionsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.push_subscriptionsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_subscriptionsPayload>
+        }
+        findFirst: {
+          args: Prisma.push_subscriptionsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_subscriptionsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.push_subscriptionsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_subscriptionsPayload>
+        }
+        findMany: {
+          args: Prisma.push_subscriptionsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_subscriptionsPayload>[]
+        }
+        create: {
+          args: Prisma.push_subscriptionsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_subscriptionsPayload>
+        }
+        createMany: {
+          args: Prisma.push_subscriptionsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.push_subscriptionsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_subscriptionsPayload>
+        }
+        update: {
+          args: Prisma.push_subscriptionsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_subscriptionsPayload>
+        }
+        deleteMany: {
+          args: Prisma.push_subscriptionsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.push_subscriptionsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.push_subscriptionsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_subscriptionsPayload>
+        }
+        aggregate: {
+          args: Prisma.Push_subscriptionsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePush_subscriptions>
+        }
+        groupBy: {
+          args: Prisma.push_subscriptionsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Push_subscriptionsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.push_subscriptionsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Push_subscriptionsCountAggregateOutputType> | number
+        }
+      }
+    }
+    push_delivery_attempts: {
+      payload: Prisma.$push_delivery_attemptsPayload<ExtArgs>
+      fields: Prisma.push_delivery_attemptsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.push_delivery_attemptsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_delivery_attemptsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.push_delivery_attemptsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_delivery_attemptsPayload>
+        }
+        findFirst: {
+          args: Prisma.push_delivery_attemptsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_delivery_attemptsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.push_delivery_attemptsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_delivery_attemptsPayload>
+        }
+        findMany: {
+          args: Prisma.push_delivery_attemptsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_delivery_attemptsPayload>[]
+        }
+        create: {
+          args: Prisma.push_delivery_attemptsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_delivery_attemptsPayload>
+        }
+        createMany: {
+          args: Prisma.push_delivery_attemptsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.push_delivery_attemptsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_delivery_attemptsPayload>
+        }
+        update: {
+          args: Prisma.push_delivery_attemptsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_delivery_attemptsPayload>
+        }
+        deleteMany: {
+          args: Prisma.push_delivery_attemptsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.push_delivery_attemptsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.push_delivery_attemptsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$push_delivery_attemptsPayload>
+        }
+        aggregate: {
+          args: Prisma.Push_delivery_attemptsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePush_delivery_attempts>
+        }
+        groupBy: {
+          args: Prisma.push_delivery_attemptsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Push_delivery_attemptsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.push_delivery_attemptsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Push_delivery_attemptsCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -687,10 +821,38 @@ export const UsersScalarFieldEnum = {
   name: 'name',
   is_admin: 'is_admin',
   default_playlist_id: 'default_playlist_id',
+  time_zone: 'time_zone',
   created_at: 'created_at'
 } as const
 
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
+
+
+export const Push_subscriptionsScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  endpoint: 'endpoint',
+  endpoint_hash: 'endpoint_hash',
+  p256dh: 'p256dh',
+  auth: 'auth',
+  expires_at: 'expires_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type Push_subscriptionsScalarFieldEnum = (typeof Push_subscriptionsScalarFieldEnum)[keyof typeof Push_subscriptionsScalarFieldEnum]
+
+
+export const Push_delivery_attemptsScalarFieldEnum = {
+  id: 'id',
+  subscription_id: 'subscription_id',
+  local_date: 'local_date',
+  status: 'status',
+  claimed_at: 'claimed_at',
+  sent_at: 'sent_at'
+} as const
+
+export type Push_delivery_attemptsScalarFieldEnum = (typeof Push_delivery_attemptsScalarFieldEnum)[keyof typeof Push_delivery_attemptsScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -726,10 +888,28 @@ export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 export const usersOrderByRelevanceFieldEnum = {
   email: 'email',
   password: 'password',
-  name: 'name'
+  name: 'name',
+  time_zone: 'time_zone'
 } as const
 
 export type usersOrderByRelevanceFieldEnum = (typeof usersOrderByRelevanceFieldEnum)[keyof typeof usersOrderByRelevanceFieldEnum]
+
+
+export const push_subscriptionsOrderByRelevanceFieldEnum = {
+  endpoint: 'endpoint',
+  endpoint_hash: 'endpoint_hash',
+  p256dh: 'p256dh',
+  auth: 'auth'
+} as const
+
+export type push_subscriptionsOrderByRelevanceFieldEnum = (typeof push_subscriptionsOrderByRelevanceFieldEnum)[keyof typeof push_subscriptionsOrderByRelevanceFieldEnum]
+
+
+export const push_delivery_attemptsOrderByRelevanceFieldEnum = {
+  status: 'status'
+} as const
+
+export type push_delivery_attemptsOrderByRelevanceFieldEnum = (typeof push_delivery_attemptsOrderByRelevanceFieldEnum)[keyof typeof push_delivery_attemptsOrderByRelevanceFieldEnum]
 
 
 
@@ -926,6 +1106,8 @@ export type GlobalOmitConfig = {
   answers?: Prisma.answersOmit
   questions?: Prisma.questionsOmit
   users?: Prisma.usersOmit
+  push_subscriptions?: Prisma.push_subscriptionsOmit
+  push_delivery_attempts?: Prisma.push_delivery_attemptsOmit
 }
 
 /* Types for Logging */
