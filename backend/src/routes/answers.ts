@@ -57,7 +57,6 @@ export default async function answersRoutes(fastify: FastifyInstance) {
             const answersDto: {
                 answer_text: string;
                 year: number;
-                isExisting: boolean;
             }[] = [];
 
             for (let year = startYear; year <= endYear; year++) {
@@ -67,7 +66,6 @@ export default async function answersRoutes(fastify: FastifyInstance) {
                     answer_text: existing
                         ? answerEncryption.decrypt(existing.answer_text)
                         : '',
-                    isExisting: !!existing,
                 });
             }
             return reply.status(200).send({answers: answersDto});

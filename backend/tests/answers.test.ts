@@ -198,7 +198,7 @@ describe('POST /answers/question/:questionId/year/:year', () => {
                 fetched.body.answers.find(
                     (answer: {year: number}) => answer.year === 2025,
                 ),
-            ).toMatchObject({answer_text: '', isExisting: false});
+            ).toEqual({year: 2025, answer_text: ''});
         },
     );
 
@@ -356,9 +356,14 @@ describe('GET /answers/day/:month/:day', () => {
             .set('Authorization', `Bearer ${token}`);
         expect(res.statusCode).toBe(200);
         expect(res.body.answers).toHaveLength(currentYear - createdYear + 1);
-        expect(res.body.answers[0].isExisting).toBe(true);
-        expect(res.body.answers[0].answer_text).toBe('Wonderful');
-        expect(res.body.answers[1].isExisting).toBe(false);
+        expect(res.body.answers[0]).toEqual({
+            year: createdYear,
+            answer_text: 'Wonderful',
+        });
+        expect(res.body.answers[1]).toEqual({
+            year: createdYear + 1,
+            answer_text: '',
+        });
     });
 
     it('✔️ 200 reads answers from the signed-in user playlist by default', async () => {
