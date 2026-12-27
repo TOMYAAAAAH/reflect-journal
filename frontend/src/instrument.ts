@@ -14,37 +14,47 @@ function redactSensitiveFields(value: unknown): void {
     }
 }
 
-Sentry.init({
-    dsn: import.meta.env.VITE_SENTRY_DSN,
-    environment: import.meta.env.MODE,
-    integrations: [
-        Sentry.browserTracingIntegration(),
-        Sentry.replayIntegration(),
-        Sentry.consoleLoggingIntegration({ levels: ["log", "warn", "error"] }),
-    ],
-    tracesSampleRate: 0.1,
-    tracePropagationTargets: [new URL(import.meta.env.VITE_API_URL).origin],
-    replaysSessionSampleRate: 0.1,
-    replaysOnErrorSampleRate: 1.0,
-    dataCollection: {
-        userInfo: false,
-        cookies: false,
-        httpHeaders: false,
-        httpBodies: [],
-        urlQueryParams: false,
-        stackFrameVariables: false,
-    },
-    beforeSend(event, hint) {
-        const error = hint.originalException;
-        if (typeof error === 'object' && error !== null && 'status' in error &&
-            typeof error.status === 'number' && error.status >= 400 && error.status < 500) {
-            return null;
-        }
-        redactSensitiveFields(event);
-        return event;
-    },
-    beforeSendLog(log) {
-        redactSensitiveFields(log);
-        return log;
-    },
-});
+if (import.meta.env.PROD) {
+    Sentry.init({
+        dsn: import.meta.env.VITE_SENTRY_DSN,
+        environment: import.meta.env.MODE,
+        integrations: [
+            Sentry.browserTracingIntegration(),
+            Sentry.replayIntegration(),
+            Sentry.consoleLoggingIntegration({
+                levels: ['log', 'warn', 'error'],
+            }),
+        ],
+        tracesSampleRate: 0.1,
+        tracePropagationTargets: [new URL(import.meta.env.VITE_API_URL).origin],
+        replaysSessionSampleRate: 0.1,
+        replaysOnErrorSampleRate: 1.0,
+        dataCollection: {
+            userInfo: false,
+            cookies: false,
+            httpHeaders: false,
+            httpBodies: [],
+            urlQueryParams: false,
+            stackFrameVariables: false,
+        },
+        beforeSend(event, hint) {
+            const error = hint.originalException;
+            if (
+                typeof error === 'object' &&
+                error !== null &&
+                'status' in error &&
+                typeof error.status === 'number' &&
+                error.status >= 400 &&
+                error.status < 500
+            ) {
+                return null;
+            }
+            redactSensitiveFields(event);
+            return event;
+        },
+        beforeSendLog(log) {
+            redactSensitiveFields(log);
+            return log;
+        },
+    });
+}
