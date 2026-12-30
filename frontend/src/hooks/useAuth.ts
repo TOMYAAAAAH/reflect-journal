@@ -1,4 +1,6 @@
+import {useEffect} from 'react';
 import {useQuery, useQueryClient} from '@tanstack/react-query';
+import * as Sentry from '@sentry/react';
 import {api} from '../api/client.ts';
 import type {User} from '../types/User.ts';
 import {showToast, ToastSeverity} from '../services/toast.ts';
@@ -47,8 +49,16 @@ export function useAuth() {
         enabled: hasToken, // hook always runs, query only runs if token exists
     });
 
+    useEffect(() => {
+        const userId = query.data?.user?.id;
+        if (userId !== undefined) {
+            Sentry.setUser({id: String(userId)});
+        }
+    }, [query.data?.user?.id]);
+
     const logout = async () => {
         await removePushForLogout();
+        Sentry.setUser(null);
         localStorage.removeItem('token');
         qc.removeQueries({queryKey: ['me']});
         qc.removeQueries({queryKey: ['reminder-preferences']});
@@ -57,8 +67,9 @@ export function useAuth() {
         qc.removeQueries({queryKey: ['calendar']});
     };
 
-    const login = (token: string) => {
+    const login = (token: string, userId: number) => {
         localStorage.setItem('token', token);
+        Sentry.setUser({id: String(userId)});
         qc.removeQueries({queryKey: ['reminder-preferences']});
         qc.removeQueries({queryKey: ['question']});
         qc.removeQueries({queryKey: ['answers']});

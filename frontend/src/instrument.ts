@@ -25,7 +25,7 @@ if (import.meta.env.PROD) {
                 levels: ['log', 'warn', 'error'],
             }),
         ],
-        tracesSampleRate: 0.1,
+        tracesSampleRate: 0.2,
         tracePropagationTargets: [new URL(import.meta.env.VITE_API_URL).origin],
         replaysSessionSampleRate: 0.1,
         replaysOnErrorSampleRate: 1.0,

@@ -36,8 +36,8 @@ export default function Register() {
                 method: 'POST',
                 body: JSON.stringify({...user, timeZone: getTimeZone()}),
             }),
-        onSuccess: (data: {token: string}) => {
-            login(data.token);
+        onSuccess: (data: {token: string; user: {id: number}}) => {
+            login(data.token, data.user.id);
             navigate('/welcome');
         },
         onError: (err) => {

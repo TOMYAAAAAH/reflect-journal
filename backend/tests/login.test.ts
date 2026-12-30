@@ -134,6 +134,7 @@ describe('GET /me', () => {
             .get('/v1/me')
             .set('Authorization', `Bearer ${token}`);
         expect(res.statusCode).toBe(200);
+        expect(res.body.user.id).toBe(1);
         expect(res.body.user.name).toBe('test');
     });
 });

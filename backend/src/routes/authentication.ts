@@ -33,16 +33,14 @@ export default async function authenticationRoutes(fastify: FastifyInstance) {
 
         const token = fastify.jwt.sign({userId: user.id.toString()});
 
-        return reply
-            .status(200)
-            .send({
-                token,
-                user: {
-                    id: user.id,
-                    email: user.email,
-                    timeZone: timeZone ?? user.time_zone,
-                },
-            });
+        return reply.status(200).send({
+            token,
+            user: {
+                id: user.id,
+                email: user.email,
+                timeZone: timeZone ?? user.time_zone,
+            },
+        });
     });
 
     fastify.post('/register', async (request, reply) => {
@@ -73,16 +71,14 @@ export default async function authenticationRoutes(fastify: FastifyInstance) {
 
         const token = fastify.jwt.sign({userId: user.id.toString()});
 
-        return reply
-            .status(200)
-            .send({
-                token,
-                user: {
-                    id: user.id,
-                    email: user.email,
-                    timeZone: user.time_zone,
-                },
-            });
+        return reply.status(200).send({
+            token,
+            user: {
+                id: user.id,
+                email: user.email,
+                timeZone: user.time_zone,
+            },
+        });
     });
 
     fastify.get('/me', async (request, reply) => {
@@ -100,6 +96,7 @@ export default async function authenticationRoutes(fastify: FastifyInstance) {
         if (!user) return reply.status(404).send({error: 'User not found'});
 
         const userDto = {
+            id: user.id,
             email: user.email,
             name: user.name,
             playlistId: user.default_playlist_id,

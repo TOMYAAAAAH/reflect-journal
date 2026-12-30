@@ -1,9 +1,14 @@
 import {QueryClientProvider, QueryObserver} from '@tanstack/react-query';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterEach, describe, expect, it, vi} from 'vitest';
+import * as Sentry from '@sentry/react';
 import {queryClient} from '../src/api/queryClient';
 import {handleAuthError, useAuth} from '../src/hooks/useAuth';
 import {dismissToast, getToast} from '../src/services/toast';
+
+vi.mock('@sentry/react', () => ({
+    setUser: vi.fn(),
+}));
 
 function renderAuth() {
     let auth: ReturnType<typeof useAuth> | undefined;
@@ -25,6 +30,24 @@ describe('logout', () => {
         queryClient.clear();
         dismissToast();
         vi.unstubAllGlobals();
+        vi.clearAllMocks();
+    });
+
+    it('sets Sentry user to the database id after login', () => {
+        const storage = new Map<string, string>();
+        const localStorage = {
+            getItem: (key: string) => storage.get(key) ?? null,
+            setItem: (key: string, value: string) => storage.set(key, value),
+            removeItem: (key: string) => storage.delete(key),
+        };
+        vi.stubGlobal('localStorage', localStorage);
+        vi.stubGlobal('window', {localStorage});
+
+        const auth = renderAuth();
+        auth.login('token', 123);
+
+        expect(Sentry.setUser).toHaveBeenCalledWith({id: '123'});
+        expect(storage.get('token')).toBe('token');
     });
 
     it('clears private and question queries without refetching or showing a toast', async () => {
@@ -65,6 +88,7 @@ describe('logout', () => {
         await auth.logout();
         await new Promise((resolve) => setTimeout(resolve, 0));
 
+        expect(Sentry.setUser).toHaveBeenCalledWith(null);
         expect(storage.has('token')).toBe(false);
         expect(fetchPrivate).not.toHaveBeenCalled();
         expect(getToast()).toBeNull();
