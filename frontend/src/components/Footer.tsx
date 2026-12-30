@@ -1,5 +1,4 @@
 import {useDayNavigate} from '../hooks/useDayNavigate.ts';
-import TodayButton from './TodayButton.tsx';
 import {ChevronLeft, ChevronRight} from 'lucide-react';
 import Button from './buttons/Button.tsx';
 
@@ -10,7 +9,7 @@ export default function Footer({
     showDayUi: boolean;
     showTodayButton: boolean;
 }) {
-    const {prevDay, nextDay} = useDayNavigate();
+    const {prevDay, nextDay, goToToday} = useDayNavigate();
 
     if (!showDayUi && !showTodayButton) return null;
 
@@ -39,9 +38,11 @@ export default function Footer({
                         className={`transition-[translate,opacity] duration-150 ease-out motion-reduce:transition-none ${showDayUi ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'}`}
                     />
                 </div>
-                <div className="relative z-10 rounded-full bg-background-surface">
-                    <TodayButton />
-                </div>
+                <Button
+                    onClick={() => goToToday()}
+                    label="Aujourd'hui"
+                    size={'lg'}
+                />
                 <div
                     className={`shrink-0 transition-[width] duration-150 ease-out motion-reduce:transition-none ${showDayUi ? 'w-13' : 'w-0'}`}
                     inert={!showDayUi}
