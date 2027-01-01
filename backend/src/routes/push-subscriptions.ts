@@ -163,6 +163,6 @@ export default async function pushSubscriptionRoutes(fastify: FastifyInstance) {
         await prisma.push_subscriptions.deleteMany({
             where: {endpoint_hash: hash, user_id: userId},
         });
-        return {removed: true};
+        return reply.status(204).send();
     });
 }

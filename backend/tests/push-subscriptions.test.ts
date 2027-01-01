@@ -69,7 +69,7 @@ describe('Push subscriptions', () => {
             .auth(token, {type: 'bearer'});
         expect(response.statusCode).toBe(503);
     });
-    it('✔️ 200 registers, checks and removes only the current user’s subscription', async () => {
+    it('✔️ 204 removes only the current user’s subscription and is idempotent', async () => {
         const first = app.jwt.sign({userId: '1'});
         const second = app.jwt.sign({userId: '2'});
         const post = (path: string, token: string, body: object) =>
@@ -91,18 +91,26 @@ describe('Push subscriptions', () => {
         expect((await post('status', first, subscription)).body).toEqual({
             enabled: true,
         });
-        expect((await post('unsubscribe', second, subscription)).body).toEqual({
-            removed: true,
-        });
+        const otherUserUnsubscribe = await post(
+            'unsubscribe',
+            second,
+            subscription,
+        );
+        expect(otherUserUnsubscribe.statusCode).toBe(204);
+        expect(otherUserUnsubscribe.text).toBe('');
         expect((await post('status', first, subscription)).body).toEqual({
             enabled: true,
         });
-        expect((await post('unsubscribe', first, subscription)).body).toEqual({
-            removed: true,
-        });
-        expect((await post('unsubscribe', first, subscription)).body).toEqual({
-            removed: true,
-        });
+        const unsubscribe = await post('unsubscribe', first, subscription);
+        expect(unsubscribe.statusCode).toBe(204);
+        expect(unsubscribe.text).toBe('');
+        const repeatedUnsubscribe = await post(
+            'unsubscribe',
+            first,
+            subscription,
+        );
+        expect(repeatedUnsubscribe.statusCode).toBe(204);
+        expect(repeatedUnsubscribe.text).toBe('');
         expect((await post('status', first, subscription)).body).toEqual({
             enabled: false,
         });
