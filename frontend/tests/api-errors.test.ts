@@ -9,27 +9,50 @@ describe('API request errors', () => {
 
     it('marks a rejected fetch as a network error', async () => {
         vi.stubGlobal('localStorage', {getItem: () => null});
-        vi.stubGlobal('window', {location: {origin: 'https://journal.tomalmarcha.fr'}});
-        vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+        vi.stubGlobal('window', {
+            location: {origin: 'https://journal.tomalmarcha.fr'},
+            navigator: {
+                userAgent: 'TestBrowser/1.0',
+                platform: 'TestOS',
+                onLine: true,
+            },
+        });
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockRejectedValue(new TypeError('Failed to fetch')),
+        );
 
         await expect(api('/test')).rejects.toBeInstanceOf(NetworkError);
-        expect(vi.mocked(Sentry.captureException)).toHaveBeenCalledWith(expect.any(TypeError), {
-            tags: expect.objectContaining({
-                api_method: 'GET',
-                api_path: '/v1/test',
-                client_origin: 'https://journal.tomalmarcha.fr',
-            }),
-        });
+        expect(vi.mocked(Sentry.captureException)).toHaveBeenCalledWith(
+            expect.any(TypeError),
+            {
+                tags: expect.objectContaining({
+                    api_method: 'GET',
+                    api_path: '/v1/test',
+                    client_origin: 'https://journal.tomalmarcha.fr',
+                }),
+                contexts: {
+                    client_diagnostics: {
+                        user_agent: 'TestBrowser/1.0',
+                        platform: 'TestOS',
+                        online: true,
+                    },
+                },
+            },
+        );
     });
 
     it('keeps server responses distinct from network errors', async () => {
         vi.stubGlobal('localStorage', {getItem: () => null});
-        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-            ok: false,
-            status: 500,
-            statusText: 'Internal Server Error',
-            json: () => Promise.resolve({}),
-        }));
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue({
+                ok: false,
+                status: 500,
+                statusText: 'Internal Server Error',
+                json: () => Promise.resolve({}),
+            }),
+        );
 
         await expect(api('/test')).rejects.toMatchObject({status: 500});
     });
