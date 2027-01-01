@@ -1,38 +1,10 @@
 import '../instrument';
 import * as Sentry from '@sentry/node';
 import {prisma} from '../prisma/prisma';
-import {createSafePushAgent} from '../services/pushDestination';
-import {configurePushDelivery, sendPush} from '../services/pushDelivery';
-import {reminderRepository} from '../services/reminderRepository';
-import {runReminderScheduler} from '../services/reminderScheduler';
+import {runReminderJob} from '../services/reminderJob';
 
 async function main() {
-    Sentry.logger.info('reminder_job_started');
-    configurePushDelivery();
-    const totals = await runReminderScheduler({
-        repository: reminderRepository,
-        createAgent: createSafePushAgent,
-        now: () => new Date(),
-        send: sendPush,
-        report: (event, subscriptionId, statusCode) => {
-            const attributes =
-                statusCode === undefined
-                    ? {subscriptionId}
-                    : {subscriptionId, statusCode};
-            if (
-                event === 'invalid_time_zone' ||
-                event === 'question_not_found' ||
-                event.endsWith('_failed')
-            ) {
-                console.error(JSON.stringify({event, ...attributes}));
-                Sentry.logger.error(event, attributes);
-            } else {
-                Sentry.logger.info(event, attributes);
-            }
-        },
-    });
-    console.log(JSON.stringify({event: 'reminder_job_complete', ...totals}));
-    Sentry.logger.info('reminder_job_complete', totals);
+    const totals = await runReminderJob();
     if (totals.failed > 0) process.exitCode = 1;
 }
 

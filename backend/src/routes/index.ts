@@ -8,6 +8,7 @@ import adminAuthenticationRoutes from './admin-authentication';
 import adminStatsRoutes from './admin-stats';
 import pushSubscriptionRoutes from './push-subscriptions';
 import reminderPreferenceRoutes from './reminder-preferences';
+import reminderJobRoutes from './reminder-job';
 
 export default async function routes(fastify: FastifyInstance) {
     await fastify.register(healthRoutes);
@@ -19,4 +20,5 @@ export default async function routes(fastify: FastifyInstance) {
     await fastify.register(calendarRoutes);
     await fastify.register(pushSubscriptionRoutes);
     await fastify.register(reminderPreferenceRoutes);
+    await fastify.register(reminderJobRoutes);
 }
