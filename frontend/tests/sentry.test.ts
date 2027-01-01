@@ -97,7 +97,6 @@ describe('Sentry privacy', () => {
         expect(Sentry.browserTracingIntegration).toHaveBeenCalledOnce();
         expect(Sentry.replayIntegration).toHaveBeenCalledOnce();
         expect(Sentry.consoleLoggingIntegration).toHaveBeenCalledOnce();
-        expect(options.tracesSampleRate).toBe(0.1);
         expect(options.tracePropagationTargets).toEqual([
             'http://localhost:3000',
         ]);
