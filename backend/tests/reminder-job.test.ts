@@ -62,7 +62,10 @@ describe('reminder job endpoint', () => {
         });
 
         expect(response.statusCode).toBe(200);
-        expect(response.json()).toEqual({
+        expect(response.json()).toMatchObject({
+            timestamp: expect.stringMatching(
+                /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/,
+            ),
             event: 'reminder_job_complete',
             ...totals,
         });

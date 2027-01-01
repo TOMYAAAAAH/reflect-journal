@@ -41,9 +41,11 @@ export default async function reminderJobRoutes(fastify: FastifyInstance) {
         isRunning = true;
         try {
             const totals = await runReminderJob();
-            return reply
-                .status(totals.failed > 0 ? 500 : 200)
-                .send({event: 'reminder_job_complete', ...totals});
+            return reply.status(totals.failed > 0 ? 500 : 200).send({
+                timestamp: new Date().toISOString(),
+                event: 'reminder_job_complete',
+                ...totals,
+            });
         } finally {
             isRunning = false;
         }

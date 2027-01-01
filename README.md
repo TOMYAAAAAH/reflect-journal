@@ -151,6 +151,17 @@ cd /home/USER/BACKEND_DIRECTORY && /ABSOLUTE/PATH/TO/NODE src/jobs/run-reminders
 
 Click **Add New Cron Job**. The cron server's time zone does not determine
 delivery time; the scheduler uses each user's stored time zone.
+If the cron host calls the HTTP endpoint instead, append a newline after each
+response so successive `curl` outputs stay on separate lines:
+
+```sh
+curl --fail --silent --show-error --max-time 240 --request POST \
+  --header "Authorization: Bearer YOUR_REMINDER_JOB_TOKEN" \
+  "https://YOUR_API_HOST/v1/internal/jobs/reminders" \
+  >> /home/USER/reminders.log 2>&1
+printf '\n' >> /home/USER/reminders.log
+```
+
 The deployed backend has compiled JavaScript under `src/`; a local TypeScript
 build uses `dist/jobs/run-reminders.js` instead. Cron does not necessarily
 inherit environment variables configured for the hosted Node app: make the
