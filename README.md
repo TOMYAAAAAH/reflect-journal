@@ -160,6 +160,8 @@ database and VAPID variables available to cron, for example in a server-only
 cron log or Sentry Logs for `reminder_job_complete`; a nonzero exit means
 configuration, database, or delivery failures. Sentry logs include job events,
 each subscription's outcome and ID, and provider status codes on failure.
+Cron output is newline-delimited JSON; each line includes an ISO UTC
+`timestamp` and one event.
 `push_sent` means the push service accepted the notification, not that the
 device displayed it. Logs do not include notification contents, subscription
 URLs, or keys. Each run logs skipped subscriptions too, so log volume grows with

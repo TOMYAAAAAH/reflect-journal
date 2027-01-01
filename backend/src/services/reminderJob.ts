@@ -22,14 +22,26 @@ export async function runReminderJob() {
                 event === 'question_not_found' ||
                 event.endsWith('_failed')
             ) {
-                console.error(JSON.stringify({event, ...attributes}));
+                console.error(
+                    JSON.stringify({
+                        timestamp: new Date().toISOString(),
+                        event,
+                        ...attributes,
+                    }),
+                );
                 Sentry.logger.error(event, attributes);
             } else {
                 Sentry.logger.info(event, attributes);
             }
         },
     });
-    console.log(JSON.stringify({event: 'reminder_job_complete', ...totals}));
+    console.log(
+        JSON.stringify({
+            timestamp: new Date().toISOString(),
+            event: 'reminder_job_complete',
+            ...totals,
+        }),
+    );
     Sentry.logger.info('reminder_job_complete', totals);
     return totals;
 }

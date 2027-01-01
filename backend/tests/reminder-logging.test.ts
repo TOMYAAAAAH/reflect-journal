@@ -55,6 +55,36 @@ describe('reminder logging', () => {
                     failed: 1,
                 },
             );
+            expect(consoleLog).toHaveBeenCalledOnce();
+            expect(JSON.parse(consoleLog.mock.calls[0][0])).toMatchObject({
+                timestamp: expect.stringMatching(
+                    /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/,
+                ),
+                event: 'reminder_job_complete',
+                sent: 1,
+                skipped: 0,
+                failed: 1,
+            });
+            const errorLogs = consoleError.mock.calls.map(([line]) =>
+                JSON.parse(line),
+            );
+            expect(errorLogs).toEqual(
+                expect.arrayContaining([
+                    expect.objectContaining({
+                        timestamp: expect.stringMatching(
+                            /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/,
+                        ),
+                        event: 'push_send_failed',
+                    }),
+                ]),
+            );
+            expect(
+                errorLogs.every((log) =>
+                    /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(
+                        log.timestamp,
+                    ),
+                ),
+            ).toBe(true);
         } finally {
             process.exitCode = previousExitCode;
             consoleError.mockRestore();

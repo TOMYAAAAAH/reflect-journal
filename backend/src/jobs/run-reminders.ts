@@ -11,7 +11,11 @@ async function main() {
 main()
     .catch(() => {
         console.error(
-            'Reminder job failed; check configuration and database availability.',
+            JSON.stringify({
+                timestamp: new Date().toISOString(),
+                event: 'reminder_job_failed',
+                message: 'Check configuration and database availability.',
+            }),
         );
         Sentry.logger.error('reminder_job_failed');
         process.exitCode = 1;
@@ -20,15 +24,30 @@ main()
         try {
             await prisma.$disconnect();
         } catch {
-            console.error('Unable to close the reminder database connection.');
+            console.error(
+                JSON.stringify({
+                    timestamp: new Date().toISOString(),
+                    event: 'reminder_database_disconnect_failed',
+                }),
+            );
             Sentry.logger.error('reminder_database_disconnect_failed');
             process.exitCode = 1;
         }
         try {
             if (!(await Sentry.flush(2000))) {
-                console.error('Unable to flush reminder logs to Sentry.');
+                console.error(
+                    JSON.stringify({
+                        timestamp: new Date().toISOString(),
+                        event: 'reminder_log_flush_failed',
+                    }),
+                );
             }
         } catch {
-            console.error('Unable to flush reminder logs to Sentry.');
+            console.error(
+                JSON.stringify({
+                    timestamp: new Date().toISOString(),
+                    event: 'reminder_log_flush_failed',
+                }),
+            );
         }
     });
