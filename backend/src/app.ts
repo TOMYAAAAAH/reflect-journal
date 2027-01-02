@@ -108,7 +108,16 @@ export function buildApp(): FastifyInstance {
                 ? statusCode
                 : 500;
         if (responseStatusCode >= 500) {
-            app.log.error(error);
+            app.log.error(
+                {
+                    event: 'api_request_failed',
+                    status_code: responseStatusCode,
+                    method: request.method,
+                    route: request.routeOptions.url ?? 'unknown',
+                    request_id: request.id,
+                },
+                'API request failed',
+            );
             captureServerError(error, request);
         }
         await reply.status(responseStatusCode).send({

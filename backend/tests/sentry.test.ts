@@ -3,7 +3,11 @@ import Fastify from 'fastify';
 import * as Sentry from '@sentry/node';
 import {captureServerError} from '../src/helper/captureServerError';
 
-vi.mock('@sentry/node', () => ({init: vi.fn(), captureException: vi.fn()}));
+vi.mock('@sentry/node', () => ({
+    init: vi.fn(),
+    captureException: vi.fn(),
+    pinoIntegration: vi.fn(() => ({name: 'Pino'})),
+}));
 vi.mock('dotenv', () => ({default: {config: vi.fn()}}));
 
 describe('Sentry privacy', () => {
@@ -38,6 +42,9 @@ describe('Sentry privacy', () => {
         expect(result).not.toHaveProperty('extra');
         expect(options.dataCollection?.httpBodies).toEqual([]);
         expect(options.maxBreadcrumbs).toBe(0);
+        expect(options.integrations).toEqual([
+            expect.objectContaining({name: 'Pino'}),
+        ]);
     });
 
     it('marks login, registration and answer submissions as sensitive', async () => {
