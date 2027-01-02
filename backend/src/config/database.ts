@@ -1,5 +1,5 @@
 import fp from 'fastify-plugin';
-import { FastifyInstance, FastifyPluginOptions } from 'fastify';
+import {FastifyInstance, FastifyPluginOptions} from 'fastify';
 import fastifyMysql from '@fastify/mysql';
 import dotenv from 'dotenv';
 
@@ -7,7 +7,7 @@ dotenv.config();
 
 async function databaseConnector(
     fastify: FastifyInstance,
-    options: FastifyPluginOptions
+    options: FastifyPluginOptions,
 ): Promise<void> {
     await fastify.register(fastifyMysql, {
         promise: true, // ← IMPORTANT: Enable promise support
@@ -18,8 +18,8 @@ async function databaseConnector(
         try {
             await fastify.mysql.query('SELECT 1');
             console.log('✅ Database connected successfully');
-        } catch (err) {
-            console.error('❌ Database connection error:', err);
+        } catch {
+            console.error('❌ Database connection error');
             process.exit(1);
         }
     });

@@ -70,7 +70,7 @@ export default async function answersRoutes(fastify: FastifyInstance) {
             }
             return reply.status(200).send({answers: answersDto});
         } catch (err) {
-            console.error(err);
+            console.error('Answer retrieval failed');
             captureServerError(err, request);
             return reply.status(500).send({error: 'Failed to fetch question'});
         }
@@ -179,7 +179,7 @@ export default async function answersRoutes(fastify: FastifyInstance) {
                     .status(200)
                     .send({answer: {...answer, answer_text: content}});
             } catch (err) {
-                console.error(err);
+                console.error('Answer submission failed');
                 captureServerError(err, request);
                 return reply.status(500).send({error: 'Failed to post answer'});
             }

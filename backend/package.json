@@ -7,6 +7,7 @@
         "coverage": "vitest run --coverage",
         "build": "tsc && npm run sentry:sourcemaps",
         "start": "npx ts-node src/server.ts",
+        "reminders:trigger": "node src/jobs/trigger-reminders.js",
         "test:push": "tsc && node dist/jobs/send-test-push.js",
         "sentry:sourcemaps": "sentry sourcemap upload ./dist"
     },

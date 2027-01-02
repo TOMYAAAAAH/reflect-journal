@@ -45,7 +45,7 @@ export default async function questionsRoutes(fastify: FastifyInstance) {
 
             return reply.status(200).send({question});
         } catch (err) {
-            console.error(err);
+            console.error('Question request failed');
             captureServerError(err, request);
             return reply.status(500).send({error: 'Failed to fetch question'});
         }

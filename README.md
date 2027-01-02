@@ -35,7 +35,9 @@ Sentry reports unexpected frontend errors and backend server errors when
 `VITE_SENTRY_DSN` and `SENTRY_DSN` are configured. Request bodies and
 breadcrumbs are excluded; frontend error messages and messages from login,
 registration, and answer submission are redacted. Tracing and session replay
-are not enabled. The reminder job sends structured logs to Sentry. The frontend
+are not enabled. Backend console and Fastify/Pino logs are sent to Sentry; logs
+that include exceptions use generic messages to avoid sending private error
+details. The reminder job also sends structured logs to Sentry. The frontend
 DSN is public and is embedded at build time.
 The frontend deployment workflow sets its DSN at build time. For the backend,
 set `SENTRY_DSN` and `NODE_ENV=production` in the hosting environment; the
@@ -161,6 +163,18 @@ curl --fail --silent --show-error --max-time 240 --request POST \
   >> /home/USER/reminders.log 2>&1
 printf '\n' >> /home/USER/reminders.log
 ```
+
+For a one-off production run, set `REMINDER_JOB_URL` to the full endpoint URL
+and `REMINDER_JOB_TOKEN` to the configured job token in the backend environment
+or its server-only `.env` file. From the backend directory, run:
+
+```sh
+npm run reminders:trigger
+```
+
+The command prints the endpoint response and exits with a nonzero status if the
+request fails. It runs the normal production scheduler and can send real
+notifications to subscriptions currently inside their reminder window.
 
 The deployed backend has compiled JavaScript under `src/`; a local TypeScript
 build uses `dist/jobs/run-reminders.js` instead. Cron does not necessarily

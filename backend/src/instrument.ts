@@ -6,7 +6,10 @@ dotenv.config();
 Sentry.init({
     dsn: process.env.SENTRY_DSN,
     environment: process.env.NODE_ENV,
-    integrations: [Sentry.pinoIntegration()],
+    integrations: [
+        Sentry.consoleLoggingIntegration(),
+        Sentry.pinoIntegration(),
+    ],
     defaultIntegrations: false,
     maxBreadcrumbs: 0,
     dataCollection: {

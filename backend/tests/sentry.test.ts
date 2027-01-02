@@ -6,6 +6,7 @@ import {captureServerError} from '../src/helper/captureServerError';
 vi.mock('@sentry/node', () => ({
     init: vi.fn(),
     captureException: vi.fn(),
+    consoleLoggingIntegration: vi.fn(() => ({name: 'ConsoleLogs'})),
     pinoIntegration: vi.fn(() => ({name: 'Pino'})),
 }));
 vi.mock('dotenv', () => ({default: {config: vi.fn()}}));
@@ -43,6 +44,7 @@ describe('Sentry privacy', () => {
         expect(options.dataCollection?.httpBodies).toEqual([]);
         expect(options.maxBreadcrumbs).toBe(0);
         expect(options.integrations).toEqual([
+            expect.objectContaining({name: 'ConsoleLogs'}),
             expect.objectContaining({name: 'Pino'}),
         ]);
     });
