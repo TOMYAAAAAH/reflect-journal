@@ -29,7 +29,7 @@ export function updateReminderPreferences(
     changes: ReminderChanges,
 ): Promise<ReminderPreferences> {
     return api('/reminder-preferences', {
-        method: 'PATCH',
+        method: 'POST',
         body: JSON.stringify(changes),
     });
 }

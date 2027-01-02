@@ -74,11 +74,10 @@ Authenticated reminder preference endpoints (under `/v1`):
 - `GET /reminder-preferences` returns `reminderMinutes` (minutes after
   midnight), `weekdays` (lowercase English weekday names), `resumeDate`
   (`YYYY-MM-DD` or `null`), and `timeZone`.
-- `PUT /reminder-preferences` accepts `reminderMinutes`, `weekdays`, and an
-  optional `timeZone`. The time must be 0–1425 in increments of 15; an empty
-  weekday array disables reminders.
-- `PATCH /reminder-preferences` accepts any non-empty subset of
+- `POST /reminder-preferences` accepts any non-empty subset of
   `reminderMinutes`, `weekdays`, and `timeZone`, updating only those fields.
+  The time must be 0–1425 in increments of 15; an empty weekday array disables
+  reminders.
 - `POST /reminder-preferences/snooze` accepts `{"days": 3}` (1–30). Today
   counts as the first local calendar day, and the response contains the date
   reminders may resume.

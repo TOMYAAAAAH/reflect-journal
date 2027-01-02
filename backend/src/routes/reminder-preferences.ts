@@ -124,7 +124,7 @@ export default async function reminderPreferenceRoutes(
     });
 
     fastify.route({
-        method: ['PUT', 'PATCH'],
+        method: 'POST',
         url: '/reminder-preferences',
         handler: async (request, reply) => {
             const body = request.body as {
@@ -135,18 +135,17 @@ export default async function reminderPreferenceRoutes(
             const minutes = body?.reminderMinutes;
             const days = body?.weekdays;
             const timeZone = body?.timeZone;
-            const isPut = request.method === 'PUT';
             if (
                 (minutes === undefined &&
                     days === undefined &&
                     timeZone === undefined) ||
-                ((isPut || minutes !== undefined) &&
+                (minutes !== undefined &&
                     (typeof minutes !== 'number' ||
                         !Number.isInteger(minutes) ||
                         minutes < 0 ||
                         minutes > 1425 ||
                         minutes % 15 !== 0)) ||
-                ((isPut || days !== undefined) &&
+                (days !== undefined &&
                     (!Array.isArray(days) ||
                         days.some(
                             (day) =>

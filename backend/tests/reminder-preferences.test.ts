@@ -59,7 +59,7 @@ describe('reminder preferences', () => {
             timeZone: 'America/Los_Angeles',
         });
         const updated = await request(app.server)
-            .put('/v1/reminder-preferences')
+            .post('/v1/reminder-preferences')
             .auth(token(), {type: 'bearer'})
             .send({
                 reminderMinutes: 495,
@@ -78,7 +78,7 @@ describe('reminder preferences', () => {
         expect(other.body.reminderMinutes).toBe(1080);
         expect((await preferences()).body).toEqual(updated.body);
         const repeated = await request(app.server)
-            .put('/v1/reminder-preferences')
+            .post('/v1/reminder-preferences')
             .auth(token(), {type: 'bearer'})
             .send({
                 reminderMinutes: 495,
@@ -86,7 +86,7 @@ describe('reminder preferences', () => {
             });
         expect(repeated.statusCode).toBe(200);
         const disabled = await request(app.server)
-            .put('/v1/reminder-preferences')
+            .post('/v1/reminder-preferences')
             .auth(token(), {type: 'bearer'})
             .send({reminderMinutes: 0, weekdays: []});
         expect(disabled.statusCode).toBe(200);
@@ -104,7 +104,7 @@ describe('reminder preferences', () => {
             {reminderMinutes: 0, weekdays: [], timeZone: 'Invalid/Zone'},
         ]) {
             const response = await request(app.server)
-                .put('/v1/reminder-preferences')
+                .post('/v1/reminder-preferences')
                 .auth(token(), {type: 'bearer'})
                 .send(body);
             expect(response.statusCode).toBe(400);
@@ -113,19 +113,29 @@ describe('reminder preferences', () => {
 
     it('✔️ 200 updates only supplied preference fields', async () => {
         const response = await request(app.server)
-            .patch('/v1/reminder-preferences')
+            .post('/v1/reminder-preferences')
             .auth(token(), {type: 'bearer'})
             .send({timeZone: 'Europe/Paris'});
         expect(response.statusCode).toBe(200);
         expect(response.body.timeZone).toBe('Europe/Paris');
         const updated = await request(app.server)
-            .patch('/v1/reminder-preferences')
+            .post('/v1/reminder-preferences')
             .auth(token(), {type: 'bearer'})
             .send({reminderMinutes: 540});
         expect(updated.statusCode).toBe(200);
         expect(updated.body.reminderMinutes).toBe(540);
         expect(updated.body.timeZone).toBe('Europe/Paris');
         expect(updated.body.weekdays).toEqual(response.body.weekdays);
+    });
+
+    it('✖️ 404 rejects PUT and PATCH updates', async () => {
+        for (const method of ['put', 'patch'] as const) {
+            const response = await request(app.server)
+                [method]('/v1/reminder-preferences')
+                .auth(token(), {type: 'bearer'})
+                .send({reminderMinutes: 600});
+            expect(response.statusCode).toBe(404);
+        }
     });
 
     it('✖️ 400 rejects empty and invalid partial updates', async () => {
@@ -136,7 +146,7 @@ describe('reminder preferences', () => {
             {timeZone: 'Invalid/Zone'},
         ]) {
             const response = await request(app.server)
-                .patch('/v1/reminder-preferences')
+                .post('/v1/reminder-preferences')
                 .auth(token(), {type: 'bearer'})
                 .send(body);
             expect(response.statusCode).toBe(400);
@@ -147,14 +157,14 @@ describe('reminder preferences', () => {
         const response = await request(app.server)
             .options('/v1/reminder-preferences')
             .set('Origin', 'https://journal.tomalmarcha.fr')
-            .set('Access-Control-Request-Method', 'PATCH')
+            .set('Access-Control-Request-Method', 'POST')
             .set(
                 'Access-Control-Request-Headers',
                 'authorization,content-type',
             );
         expect(response.statusCode).toBe(204);
         expect(response.headers['access-control-allow-methods']).toContain(
-            'PATCH',
+            'POST',
         );
     });
 
