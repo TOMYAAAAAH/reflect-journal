@@ -1,9 +1,10 @@
-import {useNavigate} from 'react-router-dom';
+import {useLocation, useNavigate} from 'react-router-dom';
 import {useDayContext} from './useDayContext.ts';
 import getShiftedDay from '../utils/getShiftedDay.ts';
 
 export function useDayNavigate() {
     const navigate = useNavigate();
+    const {pathname} = useLocation();
     const {currentDay} = useDayContext();
 
     const goToToday = () => {
@@ -23,6 +24,9 @@ export function useDayNavigate() {
 
         navigate('/', {
             replace: true,
+            viewTransition:
+                (pathname === '/month' || pathname === '/year') &&
+                !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
             ...(direction && {
                 state: {dayNavigationDirection: direction},
             }),
